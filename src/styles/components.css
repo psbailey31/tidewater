@@ -135,3 +135,41 @@
 .tw-tree__row.on, .tw-tree__row:hover { background: var(--surface-2); }
 .tw-tree__twist { width: 20px; border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0; }
 .tw-tree__name { flex: 1; text-align: left; border: 0; background: none; cursor: pointer; padding: 2px 0; }
+
+/* ---------- Kit components (screens 3 and 4) ---------- */
+.tw-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface-2); border-left: 3px solid var(--bad); }
+.tw-banner--warn { border-left-color: var(--warn); } .tw-banner--ok { border-left-color: var(--ok); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+.tw-tile { padding: 14px 16px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); display: grid; gap: 4px; }
+.tw-tile__value { font-size: 30px; font-weight: 300; letter-spacing: -.03em; }
+.tw-runs { display: inline-flex; gap: 2px; height: 16px; align-items: stretch; }
+.tw-runs span { width: 4px; border-radius: 1px; background: var(--accent); opacity: .75; }
+.tw-runs .bad { background: var(--bad); opacity: 1; } .tw-runs .warn { background: var(--warn); opacity: 1; } .tw-runs .idle { background: var(--line); }
+.tw-stepper { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.tw-stepper button { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); padding: 6px 12px; border-radius: 999px; cursor: pointer; color: var(--muted); }
+.tw-stepper .on button { color: var(--text); border-color: var(--accent); }
+.tw-stepper__n { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: var(--surface-2); }
+.tw-stepper .on .tw-stepper__n, .tw-stepper .done .tw-stepper__n { background: var(--accent); color: var(--accent-ink); }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.tw-choice { text-align: left; display: grid; gap: 4px; padding: 14px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+.tw-choice[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.tw-pager { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; }
+.tw-filter { height: 30px; padding: 0 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+.tw-feed { list-style: none; margin: 0; padding: 0; display: grid; }
+.tw-feed li { display: grid; grid-template-columns: 14px 1fr auto; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.tw-feed__dot { width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--muted); }
+.tw-feed__dot.bad { background: var(--bad); } .tw-feed__dot.ok { background: var(--ok); }
+.tw-table--compact td { padding: 5px 12px; } .tw-table--compact .tw-sub { display: inline; margin-left: 8px; }
+.split { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; align-items: start; }
+.split--chat { grid-template-columns: 240px 1fr; }
+.chatlist { display: grid; gap: 2px; } .chatlist button { text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: var(--r-sm); cursor: pointer; color: var(--muted); }
+.chatlist button.on, .chatlist button:hover { background: var(--surface-2); color: var(--text); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 12px; }
+.evidence { display: grid; gap: 0; border-radius: var(--r-md); background: var(--bg); padding: 4px 12px; }
+.evidence div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; } .evidence div:last-child { border: 0; }
+.app-icon { width: 34px; height: 34px; border-radius: var(--r-md); display: grid; place-items: center; background: var(--surface-2); font-weight: 600; }
+.person { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.stepcard { display: grid; grid-template-columns: 28px 34px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.stepcard__n { font-family: var(--mono); color: var(--muted); }
+@media (max-width: 900px) { .split, .split--chat { grid-template-columns: 1fr; } }
