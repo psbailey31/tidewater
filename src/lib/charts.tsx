@@ -133,8 +133,8 @@ export function TideChart({ data, labels, ...hover }: { data: number[]; labels?:
       <line className="tw-grid" x1={P.l} x2={W - P.r} y1={base} y2={base} />
       {hs.map((h, i) => (
         <g key={i}>
-          <rect x={x(i, data.length) - bw / 2} y={base - h} width={bw} height={h} rx={bw / 2} fill="var(--accent)" />
-          <rect x={x(i, data.length) - bw / 2} y={base + 3} width={bw} height={h * 0.45} rx={bw / 2} fill={`url(#${id})`} />
+          <rect x={x(i, data.length) - bw / 2} y={base - h} width={bw} height={h} rx={Math.min(bw / 2, h / 2)} fill="var(--accent)" />
+          <rect x={x(i, data.length) - bw / 2} y={base + 3} width={bw} height={h * 0.45} rx={Math.min(bw / 2, h * 0.225)} fill={`url(#${id})`} />
         </g>
       ))}
       {labels?.map((l, i) => (

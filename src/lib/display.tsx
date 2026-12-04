@@ -91,7 +91,7 @@ export function PageTitle({ crumbs, title, subtitle, actions }: { crumbs?: strin
 export function ErrorState({ title = "Something went wrong", detail, onRetry }: { title?: string; detail?: string; onRetry?: () => void }) {
   return (
     <div className="tw-empty tw-error" role="alert">
-      <span className="tw-error__icon" aria-hidden="true">!</span>
+      <Icon name="error" size={20} className="tw-error__icon" />
       <strong>{title}</strong>{detail}
       {onRetry && <div style={{ marginTop: 12 }}><Button size="sm" onClick={onRetry}>Try again</Button></div>}
     </div>

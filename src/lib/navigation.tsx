@@ -107,7 +107,7 @@ export function DataTable<R>({ columns, rows, rowKey, selectable, selected, onSe
         {loading && Array.from({ length: 4 }, (_, i) => (
           <tr key={`sk${i}`}>{Array.from({ length: span }, (_, j) => <td key={j}><span className="tw-skeleton" style={{ width: j === 0 ? "70%" : "50%", height: 10 }} /></td>)}</tr>
         ))}
-        {!loading && sorted.length === 0 && <tr><td colSpan={span}>{empty ?? <div className="tw-empty">No rows</div>}</td></tr>}
+        {!loading && sorted.length === 0 && <tr className="is-empty"><td colSpan={span}>{empty ?? <div className="tw-empty">No rows</div>}</td></tr>}
         {!loading && sorted.map((r) => {
           const id = rowKey(r);
           return (

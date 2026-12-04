@@ -85,7 +85,7 @@ export function Pagination({ page, pages, onChange, note }: { page: number; page
 /* Filter select, small pill with a native select inside */
 export function Filter({ label, options, value, onChange }: { label: string; options: string[]; value: string; onChange: (v: string) => void }) {
   return (
-    <select className="tw-filter" aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
+    <select className="tw-select tw-filter" aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
       {options.map((o) => <option key={o}>{o}</option>)}
     </select>
   );

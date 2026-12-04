@@ -25,6 +25,7 @@ export function Calendar({ value, onChange, range, onRangeChange, min, max, week
   const [focus, setFocus] = useState<Date>(anchor);
   const [hover, setHover] = useState<Date | null>(null);
   const grid = useRef<HTMLDivElement>(null);
+  const keyed = useRef(false);
   const today = new Date();
 
   const days = useMemo(() => {
@@ -51,8 +52,12 @@ export function Calendar({ value, onChange, range, onRangeChange, min, max, week
     } else onChange?.(d);
   };
   const go = (d: Date) => { setFocus(d); if (d.getMonth() !== month.getMonth() || d.getFullYear() !== month.getFullYear()) setMonth(startOfMonth(d)); };
-  useEffect(() => { grid.current?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus({ preventScroll: true }); }, [focus]);
+  useEffect(() => {
+    if (!keyed.current) return;
+    grid.current?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus({ preventScroll: true });
+  }, [focus, month]);
   const onKey = (e: KeyboardEvent) => {
+    keyed.current = true;
     const map: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
     if (e.key in map) { e.preventDefault(); go(addDays(focus, map[e.key])); }
     else if (e.key === "PageUp" || e.key === "PageDown") { e.preventDefault(); go(new Date(focus.getFullYear(), focus.getMonth() + (e.key === "PageUp" ? -1 : 1), focus.getDate())); }

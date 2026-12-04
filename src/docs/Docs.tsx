@@ -87,7 +87,7 @@ export function Docs() {
   return (
     <div className="docs">
       <PageTitle crumbs={["Tidewater", "Library"]} title="Component library"
-        subtitle={`Theme ${theme} · accent ${accent} · press ⌘K for the command palette`}
+        subtitle={`Theme ${theme} · accent ${accent || "theme default"} · press ⌘K for the command palette`}
         actions={<><Button onClick={openPalette}>Command palette <Kbd>⌘K</Kbd></Button></>} />
       <nav className="doc-index">{DOC_SECTIONS.map(([id, t]) => <a key={id} href={`#${id}`}>{t}</a>)}</nav>
 
