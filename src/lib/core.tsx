@@ -1,185 +1,277 @@
-import { createContext, useCallback, useContext, useEffect, useId, useState } from "react";
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
+import { createContext, forwardRef, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, KeyboardEvent, ReactNode, SelectHTMLAttributes } from "react";
+import { Portal, useEscape, useFocusTrap, usePresence, useScrollLock } from "./a11y";
 
-const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(" ");
+export const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(" ");
+export type Tone = "neutral" | "ok" | "warn" | "bad" | "accent";
 
-/* Button */
-type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+/* ---------- Button ---------- */
+export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "default" | "primary" | "ghost" | "danger";
-  size?: "md" | "sm";
+  size?: "sm" | "md" | "lg";
   loading?: boolean;
   icon?: ReactNode;
+  iconRight?: ReactNode;
+  block?: boolean;
 };
-export function Button({ variant = "default", size = "md", loading, icon, className, children, disabled, ...p }: BtnProps) {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  { variant = "default", size = "md", loading, icon, iconRight, block, className, children, disabled, type = "button", ...p }, ref) {
   return (
-    <button
-      {...p}
-      disabled={disabled || loading}
-      aria-busy={loading || undefined}
-      className={cx("tw-btn", variant !== "default" && `tw-btn--${variant}`, size === "sm" && "tw-btn--sm", className)}
-    >
+    <button ref={ref} type={type} {...p} disabled={disabled || loading} aria-busy={loading || undefined}
+      className={cx("tw-btn", variant !== "default" && `tw-btn--${variant}`, size !== "md" && `tw-btn--${size}`, block && "tw-btn--block", className)}>
       {loading ? <span className="tw-spinner tw-spinner--sm" aria-hidden="true" /> : icon}
-      {children}
+      {children !== undefined && children !== null && <span className="tw-btn__text">{children}</span>}
+      {iconRight}
     </button>
   );
-}
+});
 
-/** Square button for a single icon. `label` is required for screen readers. */
-export function IconButton({ label, children, ...p }: Omit<BtnProps, "icon"> & { label: string }) {
-  return <Button {...p} aria-label={label} title={label} className={cx("tw-btn--icon", p.className)}>{children}</Button>;
-}
+/** Square button for a single icon. `label` is read by screen readers and shown as a native tooltip. */
+export const IconButton = forwardRef<HTMLButtonElement, Omit<ButtonProps, "icon" | "iconRight"> & { label: string }>(
+  function IconButton({ label, children, className, ...p }, ref) {
+    return <Button ref={ref} {...p} aria-label={label} title={label} className={cx("tw-btn--icon", className)} icon={children} />;
+  });
 
-/* Card */
-export function Card({ title, actions, children }: { title?: ReactNode; actions?: ReactNode; children: ReactNode }) {
+/* ---------- Card ---------- */
+export type CardProps = Omit<HTMLAttributes<HTMLElement>, "title"> & {
+  title?: ReactNode; subtitle?: ReactNode; actions?: ReactNode; footer?: ReactNode;
+  padding?: "none" | "sm" | "md"; interactive?: boolean;
+};
+export function Card({ title, subtitle, actions, footer, children, padding = "md", interactive, className, ...p }: CardProps) {
   return (
-    <section className="tw-card">
+    <section {...p} className={cx("tw-card", interactive && "tw-card--interactive", className)}>
       {(title || actions) && (
         <header className="tw-card__head">
-          <h3 className="tw-card__title">{title}</h3>
-          {actions}
+          <div>{title && <h3 className="tw-card__title">{title}</h3>}{subtitle && <div className="tw-card__sub">{subtitle}</div>}</div>
+          {actions && <div className="tw-card__actions">{actions}</div>}
         </header>
       )}
-      <div className="tw-card__body">{children}</div>
+      <div className={cx("tw-card__body", padding !== "md" && `tw-card__body--${padding}`)}>{children}</div>
+      {footer && <footer className="tw-card__foot">{footer}</footer>}
     </section>
   );
 }
 
-/* Badge, Kbd, Avatar */
-export function Badge({ tone = "neutral", children }: { tone?: "neutral" | "ok" | "warn" | "bad" | "accent"; children: ReactNode }) {
-  return <span className={cx("tw-badge", tone !== "neutral" && `tw-badge--${tone}`)}>{children}</span>;
+/* ---------- Badge / Kbd / Avatar ---------- */
+export function Badge({ tone = "neutral", dot = true, children, className }: { tone?: Tone; dot?: boolean; children: ReactNode; className?: string }) {
+  return <span className={cx("tw-badge", tone !== "neutral" && `tw-badge--${tone}`, !dot && "tw-badge--nodot", className)}>{children}</span>;
 }
 export const Kbd = ({ children }: { children: ReactNode }) => <kbd className="tw-kbd">{children}</kbd>;
-export const Avatar = ({ name }: { name: string }) => (
-  <span className="tw-avatar" aria-label={name}>{name.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>
-);
 
-/* Form controls */
-export function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: (id: string) => ReactNode }) {
+const HUES = [168, 228, 38, 8, 280, 130];
+export function Avatar({ name, src, size = "md" }: { name: string; src?: string; size?: "sm" | "md" | "lg" }) {
+  const initials = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const hue = HUES[[...name].reduce((s, c) => s + c.charCodeAt(0), 0) % HUES.length];
+  return (
+    <span className={cx("tw-avatar", size !== "md" && `tw-avatar--${size}`)} role="img" aria-label={name}
+      style={src ? undefined : { ["--av-h" as string]: hue }}>
+      {src ? <img src={src} alt="" /> : initials}
+    </span>
+  );
+}
+
+/* ---------- Form controls ---------- */
+export function Field({ label, hint, error, required, children }: { label: string; hint?: string; error?: string; required?: boolean; children: (id: string) => ReactNode }) {
   const id = useId();
   return (
-    <div className="tw-field">
-      <label className="tw-label" htmlFor={id}>{label}</label>
+    <div className={cx("tw-field", error && "is-invalid")}>
+      <label className="tw-label" htmlFor={id}>{label}{required && <span className="tw-req" aria-hidden="true"> *</span>}</label>
       {children(id)}
-      {(error || hint) && <span className={cx("tw-hint", error && "tw-hint--error")}>{error ?? hint}</span>}
+      {(error || hint) && <span id={`${id}-msg`} className={cx("tw-hint", error && "tw-hint--error")} role={error ? "alert" : undefined}>{error ?? hint}</span>}
     </div>
   );
 }
-export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className={cx("tw-input", p.className)} />;
-export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={cx("tw-select", p.className)} />;
-export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
-  return <button role="switch" aria-checked={checked} aria-label={label} className="tw-switch" onClick={() => onChange(!checked)} />;
+export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }>(
+  function Input({ className, invalid, ...p }, ref) {
+    return <input ref={ref} {...p} aria-invalid={invalid || p["aria-invalid"] || undefined} className={cx("tw-input", className)} />;
+  });
+export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }>(
+  function Select({ className, invalid, ...p }, ref) {
+    return <select ref={ref} {...p} aria-invalid={invalid || p["aria-invalid"] || undefined} className={cx("tw-select", className)} />;
+  });
+export function Switch({ checked, onChange, label, disabled, size = "md" }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean; size?: "sm" | "md" }) {
+  return <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled}
+    className={cx("tw-switch", size === "sm" && "tw-switch--sm")} onClick={() => onChange(!checked)} />;
 }
 
-/* Tabs and segmented control */
-export function Tabs<T extends string>({ items, value, onChange }: { items: { id: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+/* Arrow-key movement shared by Tabs and Segmented (roving tabindex). */
+function useRoving<T extends string>(ids: T[], value: T, onChange: (v: T) => void) {
+  const refs = useRef(new Map<T, HTMLButtonElement>());
+  const onKeyDown = (e: KeyboardEvent) => {
+    const i = ids.indexOf(value);
+    const next = e.key === "ArrowRight" ? ids[(i + 1) % ids.length] : e.key === "ArrowLeft" ? ids[(i - 1 + ids.length) % ids.length]
+      : e.key === "Home" ? ids[0] : e.key === "End" ? ids[ids.length - 1] : null;
+    if (!next) return;
+    e.preventDefault();
+    onChange(next);
+    refs.current.get(next)?.focus();
+  };
+  const bind = (id: T) => ({ ref: (el: HTMLButtonElement | null) => { if (el) refs.current.set(id, el); }, tabIndex: id === value ? 0 : -1 });
+  return { onKeyDown, bind };
+}
+
+/* ---------- Tabs ---------- */
+export type TabItem<T extends string> = { id: T; label: ReactNode; count?: number; disabled?: boolean };
+export function Tabs<T extends string>({ items, value, onChange, label = "Tabs" }: { items: TabItem<T>[]; value: T; onChange: (v: T) => void; label?: string }) {
+  const { onKeyDown, bind } = useRoving(items.filter((i) => !i.disabled).map((i) => i.id), value, onChange);
   return (
-    <div className="tw-tabs" role="tablist">
+    <div className="tw-tabs" role="tablist" aria-label={label} onKeyDown={onKeyDown}>
       {items.map((i) => (
-        <button key={i.id} role="tab" aria-selected={value === i.id} className="tw-tab" onClick={() => onChange(i.id)}>
-          {i.label}
+        <button key={i.id} type="button" role="tab" aria-selected={value === i.id} disabled={i.disabled} className="tw-tab" {...bind(i.id)} onClick={() => onChange(i.id)}>
+          {i.label}{i.count !== undefined && <span className="tw-tab__count">{i.count}</span>}
         </button>
       ))}
     </div>
   );
 }
-export function Segmented<T extends string>({ items, value, onChange }: { items: { id: T; label: ReactNode }[]; value: T; onChange: (v: T) => void }) {
+
+/* ---------- Segmented ---------- */
+export function Segmented<T extends string>({ items, value, onChange, label = "Options", size = "md" }: { items: { id: T; label: ReactNode }[]; value: T; onChange: (v: T) => void; label?: string; size?: "sm" | "md" }) {
+  const { onKeyDown, bind } = useRoving(items.map((i) => i.id), value, onChange);
+  const idx = Math.max(0, items.findIndex((i) => i.id === value));
   return (
-    <div className="tw-seg">
+    <div className={cx("tw-seg", size === "sm" && "tw-seg--sm")} role="radiogroup" aria-label={label} onKeyDown={onKeyDown}
+      style={{ ["--n" as string]: items.length, ["--i" as string]: idx }}>
+      <span className="tw-seg__thumb" aria-hidden="true" />
       {items.map((i) => (
-        <button key={i.id} aria-pressed={value === i.id} onClick={() => onChange(i.id)}>{i.label}</button>
+        <button key={i.id} type="button" role="radio" aria-checked={value === i.id} {...bind(i.id)} onClick={() => onChange(i.id)}>{i.label}</button>
       ))}
     </div>
   );
 }
 
-/* Table */
-export type Column<R> = { key: string; header: string; render: (row: R) => ReactNode };
-export function Table<R>({ columns, rows, rowKey, empty }: { columns: Column<R>[]; rows: R[]; rowKey: (r: R) => string; empty?: ReactNode }) {
+/* ---------- Table ---------- */
+export type Column<R> = { key: string; header: string; render: (row: R) => ReactNode; align?: "left" | "right" };
+export function Table<R>({ columns, rows, rowKey, empty, onRowClick }: { columns: Column<R>[]; rows: R[]; rowKey: (r: R) => string; empty?: ReactNode; onRowClick?: (r: R) => void }) {
   if (!rows.length) return <>{empty ?? <EmptyState title="Nothing here" hint="No rows match." />}</>;
   return (
-    <table className="tw-table">
-      <thead><tr>{columns.map((c) => <th key={c.key}>{c.header}</th>)}</tr></thead>
-      <tbody>
-        {rows.map((r) => (
-          <tr key={rowKey(r)}>{columns.map((c) => <td key={c.key}>{c.render(r)}</td>)}</tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-export const EmptyState = ({ title, hint }: { title: string; hint?: string }) => (
-  <div className="tw-empty"><strong>{title}</strong>{hint}</div>
-);
-
-/* Modal */
-export function Modal({ open, title, onClose, children, actions }: { open: boolean; title: string; onClose: () => void; children: ReactNode; actions?: ReactNode }) {
-  useEffect(() => {
-    if (!open) return;
-    const h = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [open, onClose]);
-  if (!open) return null;
-  return (
-    <div className="tw-overlay" onMouseDown={onClose}>
-      <div className="tw-card tw-modal" role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.stopPropagation()}>
-        <h3 className="tw-card__title">{title}</h3>
-        <div style={{ marginTop: 10, color: "var(--muted)" }}>{children}</div>
-        <div className="tw-modal__actions">{actions}</div>
-      </div>
+    <div className="tw-table-wrap">
+      <table className="tw-table">
+        <thead><tr>{columns.map((c) => <th key={c.key} style={{ textAlign: c.align }}>{c.header}</th>)}</tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={rowKey(r)} className={onRowClick ? "is-clickable" : undefined} onClick={onRowClick && (() => onRowClick(r))}>
+              {columns.map((c) => <td key={c.key} style={{ textAlign: c.align }}>{c.render(r)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
 
-/* Toasts */
-type Toast = { id: number; text: string };
-const ToastCtx = createContext<(t: string) => void>(() => {});
+export function EmptyState({ title, hint, icon, action }: { title: string; hint?: ReactNode; icon?: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="tw-empty">
+      <span className="tw-empty__icon" aria-hidden="true">{icon ?? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M3 9h18" /></svg>}</span>
+      <strong>{title}</strong>{hint && <span>{hint}</span>}
+      {action && <div className="tw-empty__action">{action}</div>}
+    </div>
+  );
+}
+
+/* ---------- Modal ---------- */
+export function Modal({ open, title, description, onClose, children, actions, size = "md" }: {
+  open: boolean; title: string; description?: ReactNode; onClose: () => void; children?: ReactNode; actions?: ReactNode; size?: "sm" | "md" | "lg";
+}) {
+  const { mounted, state } = usePresence(open);
+  const ref = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  useEscape(open, onClose);
+  useScrollLock(open);
+  useFocusTrap(ref, open && mounted);
+  if (!mounted) return null;
+  return (
+    <Portal>
+      <div className="tw-overlay" data-state={state} onMouseDown={onClose}>
+        <div ref={ref} tabIndex={-1} className={cx("tw-card", "tw-modal", `tw-modal--${size}`)} role="dialog" aria-modal="true" aria-labelledby={titleId}
+          data-state={state} onMouseDown={(e) => e.stopPropagation()}>
+          <h3 id={titleId} className="tw-modal__title">{title}</h3>
+          {description && <p className="tw-modal__desc">{description}</p>}
+          {children && <div className="tw-modal__body">{children}</div>}
+          {actions && <div className="tw-modal__actions">{actions}</div>}
+        </div>
+      </div>
+    </Portal>
+  );
+}
+
+/* ---------- Toasts ---------- */
+export type ToastOptions = { tone?: "neutral" | "ok" | "bad" | "warn"; description?: string; action?: { label: string; onClick: () => void }; duration?: number };
+type ToastItem = ToastOptions & { id: number; text: string; leaving?: boolean };
+type ToastFn = (text: string, opts?: ToastOptions) => void;
+const ToastCtx = createContext<ToastFn>(() => {});
+
+/** `toast("Saved")` or `toast("Run failed", { tone: "bad", action: { label: "Retry", onClick } })`. */
 export const useToast = () => useContext(ToastCtx);
+
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<Toast[]>([]);
-  const push = useCallback((text: string) => {
-    const id = Date.now() + Math.random();
-    setItems((x) => [...x, { id, text }]);
-    setTimeout(() => setItems((x) => x.filter((t) => t.id !== id)), 3200);
+  const [items, setItems] = useState<ToastItem[]>([]);
+  const dismiss = useCallback((id: number) => {
+    setItems((x) => x.map((t) => (t.id === id ? { ...t, leaving: true } : t)));
+    setTimeout(() => setItems((x) => x.filter((t) => t.id !== id)), 180);
   }, []);
+  const push = useCallback<ToastFn>((text, opts = {}) => {
+    const id = Date.now() + Math.random();
+    setItems((x) => [...x.slice(-3), { id, text, ...opts }]);
+    setTimeout(() => dismiss(id), opts.duration ?? (opts.action ? 6000 : 3600));
+  }, [dismiss]);
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div className="tw-toasts" role="status" aria-live="polite">
-        {items.map((t) => <div key={t.id} className="tw-toast">{t.text}</div>)}
-      </div>
+      <Portal>
+        <div className="tw-toasts" role="region" aria-label="Notifications">
+          {items.map((t) => (
+            <div key={t.id} className={cx("tw-toast", t.tone && t.tone !== "neutral" && `tw-toast--${t.tone}`)} data-state={t.leaving ? "closed" : "open"}
+              role={t.tone === "bad" ? "alert" : "status"}>
+              <div className="tw-toast__text"><strong>{t.text}</strong>{t.description && <span>{t.description}</span>}</div>
+              {t.action && <button type="button" className="tw-toast__action" onClick={() => { t.action!.onClick(); dismiss(t.id); }}>{t.action.label}</button>}
+              <button type="button" className="tw-toast__x" aria-label="Dismiss" onClick={() => dismiss(t.id)}>×</button>
+            </div>
+          ))}
+        </div>
+      </Portal>
     </ToastCtx.Provider>
   );
 }
 
-/* Dropdown (grouped menu) */
+/* ---------- Dropdown (grouped single-select) ---------- */
 export type MenuGroup<T extends string> = { group: string; items: { id: T; label: string }[] };
-export function Dropdown<T extends string>({ label, value, groups, onChange }: { label: string; value: T; groups: MenuGroup<T>[]; onChange: (v: T) => void }) {
+export function Dropdown<T extends string>({ label, value, groups, onChange, placement = "bottom" }: {
+  label: string; value: T; groups: MenuGroup<T>[]; onChange: (v: T) => void; placement?: "top" | "bottom";
+}) {
   const [open, setOpen] = useState(false);
-  const current = groups.flatMap((g) => g.items).find((i) => i.id === value)?.label;
-  useEffect(() => {
-    if (!open) return;
-    const h = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [open]);
+  const flat = useMemo(() => groups.flatMap((g) => g.items), [groups]);
+  const current = flat.find((i) => i.id === value)?.label;
+  const list = useRef<HTMLUListElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  const close = () => { setOpen(false); btn.current?.focus(); };
+  useEscape(open, close);
+  useEffect(() => { if (open) list.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus(); }, [open]);
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const opts = [...(list.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? [])];
+    const i = opts.indexOf(document.activeElement as HTMLButtonElement);
+    opts[(i + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length]?.focus();
+  };
   return (
     <div className="tw-dd">
-      <button className="tw-dd__btn" aria-haspopup="listbox" aria-expanded={open} aria-label={label} onClick={() => setOpen((o) => !o)}>
-        <span className="tw-dd__label">{label}</span>{current}<span aria-hidden="true">▾</span>
+      <button ref={btn} type="button" className="tw-dd__btn" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span className="tw-dd__label">{label}</span><span className="tw-dd__value">{current}</span>
+        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
       </button>
       {open && (
         <>
-          <div className="tw-dd__scrim" onMouseDown={() => setOpen(false)} />
-          <ul className="tw-dd__menu" role="listbox">
+          <div className="tw-scrim" onMouseDown={() => setOpen(false)} />
+          <ul ref={list} className={cx("tw-dd__menu", `tw-dd__menu--${placement}`)} role="listbox" aria-label={label} onKeyDown={onKey}>
             {groups.map((g) => (
               <li key={g.group} role="presentation">
-                <div className="tw-dd__group">{g.group}</div>
+                <div className="tw-menu__label">{g.group}</div>
                 {g.items.map((i) => (
-                  <button key={i.id} role="option" aria-selected={i.id === value} className="tw-dd__item"
-                    onClick={() => { onChange(i.id); setOpen(false); }}>
-                    {i.label}{i.id === value && <span aria-hidden="true">✓</span>}
+                  <button key={i.id} type="button" role="option" aria-selected={i.id === value} className="tw-menu__item"
+                    onClick={() => { onChange(i.id); close(); }}>
+                    <span>{i.label}</span>{i.id === value && <span aria-hidden="true" className="tw-menu__check">✓</span>}
                   </button>
                 ))}
               </li>

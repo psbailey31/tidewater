@@ -1,4 +1,5 @@
 import "./tokens.css";
+import "./base.css";
 import "./components.css";
 
 export { ThemeProvider, useTheme } from "./theme";
@@ -6,9 +7,10 @@ export type { ThemeName } from "./theme";
 
 export {
   Button, IconButton, Card, Badge, Kbd, Avatar, Field, Input, Select, Switch,
-  Tabs, Segmented, Table, EmptyState, Modal, ToastProvider, useToast, Dropdown,
+  Tabs, Segmented, Table, EmptyState, Modal, ToastProvider, useToast, Dropdown, cx,
 } from "./core";
-export type { Column, MenuGroup } from "./core";
+export type { ButtonProps, CardProps, Column, MenuGroup, TabItem, Tone, ToastOptions } from "./core";
+export { Portal, useFocusTrap, useScrollLock, useEscape } from "./a11y";
 
 export { Checkbox, RadioGroup, Textarea, SearchInput, Slider } from "./forms";
 

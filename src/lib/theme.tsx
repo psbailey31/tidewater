@@ -1,33 +1,57 @@
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { ToastProvider } from "./core";
+import { PortalCtx } from "./a11y";
 
 export type ThemeName = "dusk" | "sand";
 type ThemeCtx = { theme: ThemeName; setTheme: (t: ThemeName) => void; accent: string; setAccent: (c: string) => void };
 const Ctx = createContext<ThemeCtx | null>(null);
 
-/** Hook to read or switch theme and accent from anywhere under <ThemeProvider>. */
+/** Read or switch the theme and accent from anywhere under <ThemeProvider>. */
 export function useTheme() {
   const c = useContext(Ctx);
   if (!c) throw new Error("useTheme must be used inside <ThemeProvider>");
   return c;
 }
 
+/* Picks black or white text for a given accent so primary buttons stay readable. */
+function inkFor(hex: string) {
+  const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex.trim());
+  if (!m) return undefined;
+  const [r, g, b] = m.slice(1).map((h) => parseInt(h, 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4 ? "#0b0f14" : "#ffffff";
+}
+
 /**
- * Wrap your app once. Sets the theme, accent colour and base styles, and provides toasts.
- * Pass `fullHeight` to make the wrapper fill the viewport.
+ * Wrap your app once. Sets theme, accent and base styles, hosts overlays and toasts.
+ * `theme="system"` follows the OS light/dark setting.
  */
 export function ThemeProvider({ children, theme: initialTheme = "dusk", accent: initialAccent = "#7fd6c2", fullHeight, className, style }: {
-  children: ReactNode; theme?: ThemeName; accent?: string; fullHeight?: boolean; className?: string; style?: CSSProperties;
+  children: ReactNode; theme?: ThemeName | "system"; accent?: string; fullHeight?: boolean; className?: string; style?: CSSProperties;
 }) {
-  const [theme, setTheme] = useState<ThemeName>(initialTheme);
+  const sys = () => (typeof matchMedia !== "undefined" && matchMedia("(prefers-color-scheme: light)").matches ? "sand" : "dusk");
+  const [theme, setTheme] = useState<ThemeName>(() => (initialTheme === "system" ? sys() : initialTheme));
   const [accent, setAccent] = useState(initialAccent);
+  const [portal, setPortal] = useState<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (initialTheme !== "system") return;
+    const mq = matchMedia("(prefers-color-scheme: light)");
+    const h = () => setTheme(mq.matches ? "sand" : "dusk");
+    mq.addEventListener("change", h);
+    return () => mq.removeEventListener("change", h);
+  }, [initialTheme]);
+
   const value = useMemo(() => ({ theme, setTheme, accent, setAccent }), [theme, accent]);
+  const vars = { ["--accent" as string]: accent, ["--accent-ink" as string]: inkFor(accent) } as CSSProperties;
   return (
     <Ctx.Provider value={value}>
       <div data-theme={theme} className={`tw-root${className ? ` ${className}` : ""}`}
-        style={{ ["--accent" as string]: accent, minHeight: fullHeight ? "100vh" : undefined, ...style }}>
-        <ToastProvider>{children}</ToastProvider>
+        style={{ ...vars, minHeight: fullHeight ? "100vh" : undefined, colorScheme: theme === "sand" ? "light" : "dark", ...style }}>
+        <PortalCtx.Provider value={portal}>
+          <ToastProvider>{children}</ToastProvider>
+        </PortalCtx.Provider>
+        <div ref={setPortal} className="tw-portal" />
       </div>
     </Ctx.Provider>
   );

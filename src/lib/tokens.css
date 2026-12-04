@@ -2,39 +2,60 @@
    Themes: data-theme="dusk" (dark, default) or "sand" (light), on any element.
    Override any token on any element, e.g. style="--accent: #b9c6ff". */
 :root, [data-theme="dusk"] {
-  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --font: "Inter", "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --r-sm: 6px;
   --r-md: 10px;
   --r-lg: 16px;
   --accent: #7fd6c2;
   --accent-ink: #06231d;
-  --ok: #7fd6a0;
-  --warn: #f2c46d;
-  --bad: #f2877d;
-  --bg: #0e1116;
-  --surface: #151a21;
-  --surface-2: #1c222b;
-  --line: #28303b;
-  --text: #e8ecf1;
-  --muted: #8b96a5;
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.35);
-  --overlay: rgba(0, 0, 0, 0.55);
+  --ok: #6fd3a0;
+  --warn: #f0c26a;
+  --bad: #f28479;
+
+  --bg: #0c0e12;
+  --surface: #13161c;
+  --surface-2: #1a1e25;
+  --surface-3: #21262e;
+  --field: #0f1216;
+  --hover: rgba(255, 255, 255, 0.025);
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.12);
+  --text: #e9ecf1;
+  --muted: #8a94a3;
+  --muted-2: #5d6673;
+
+  --sheen: rgba(255, 255, 255, 0.025);
+  --inner: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -8px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 60px -12px rgba(0, 0, 0, 0.6), 0 8px 20px -6px rgba(0, 0, 0, 0.4);
+  --overlay: rgba(4, 6, 9, 0.6);
 }
 
 [data-theme="sand"] {
-  --bg: #f4f1ea;
-  --surface: #fffdf9;
-  --surface-2: #efebe2;
-  --line: #ddd6c8;
-  --text: #1d2229;
-  --muted: #6b7380;
-  --shadow: 0 1px 2px rgba(40, 30, 10, 0.06), 0 8px 24px rgba(40, 30, 10, 0.07);
-  --ok: #2f9e63;
-  --warn: #b7791f;
-  --bad: #c9473b;
   --accent-ink: #ffffff;
-  --overlay: rgba(30, 25, 15, 0.35);
+  --ok: #24935a;
+  --warn: #b07418;
+  --bad: #c8463a;
+
+  --bg: #f5f3ee;
+  --surface: #fffefb;
+  --surface-2: #f2efe8;
+  --surface-3: #ffffff;
+  --field: #ffffff;
+  --hover: rgba(40, 30, 10, 0.025);
+  --line: rgba(40, 30, 10, 0.09);
+  --line-strong: rgba(40, 30, 10, 0.15);
+  --text: #1b1f26;
+  --muted: #687080;
+  --muted-2: #a0a6b0;
+
+  --sheen: rgba(255, 255, 255, 0.6);
+  --inner: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow: 0 1px 2px rgba(40, 30, 10, 0.05), 0 8px 24px -10px rgba(40, 30, 10, 0.12);
+  --shadow-lg: 0 24px 60px -16px rgba(40, 30, 10, 0.28), 0 6px 16px -6px rgba(40, 30, 10, 0.12);
+  --overlay: rgba(30, 25, 15, 0.3);
 }
 
 /* Applied by <ThemeProvider>. Add class="tw-root" yourself if you skip the provider. */
@@ -42,10 +63,13 @@
   background: var(--bg);
   color: var(--text);
   font: 14px/1.45 var(--font);
+  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 .tw-root *, .tw-root *::before, .tw-root *::after { box-sizing: border-box; }
 .tw-root button, .tw-root input, .tw-root select, .tw-root textarea { font: inherit; color: inherit; }
+.tw-root ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
   .tw-root *, .tw-root *::before, .tw-root *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

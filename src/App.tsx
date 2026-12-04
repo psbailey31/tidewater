@@ -83,7 +83,7 @@ export function App() {
       </main>
 
       <div className="pbar">
-        <Dropdown label="Screen" value={screen} groups={MENU} onChange={(s) => go(s)()} />
+        <Dropdown label="Screen" value={screen} groups={MENU} onChange={(s) => go(s)()} placement="top" />
         <Segmented value={theme} onChange={setTheme} items={[{ id: "dusk", label: "Dusk" }, { id: "sand", label: "Sand" }]} />
         {screen === "overview" && (
           <Segmented value={chart} onChange={setChart} items={[{ id: "tide", label: "Tide" }, { id: "bars", label: "Bars" }, { id: "area", label: "Area" }, { id: "line", label: "Line" }]} />

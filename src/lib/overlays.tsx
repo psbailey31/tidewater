@@ -1,48 +1,51 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent as RKeyboardEvent, ReactNode } from "react";
+import { Portal, useEscape, useFocusTrap, usePresence, useScrollLock } from "./a11y";
 
-function useEscape(open: boolean, close: () => void) {
-  useEffect(() => {
-    if (!open) return;
-    const h = (e: KeyboardEvent) => e.key === "Escape" && close();
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [open, close]);
-}
+const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(" ");
 
 export type MenuItem =
   | { type?: "item"; label: string; onSelect: () => void; shortcut?: string; danger?: boolean; disabled?: boolean; icon?: ReactNode }
   | { type: "divider" }
   | { type: "label"; label: string };
 
-/** Action menu opened from any trigger element. Arrow keys move, Enter selects, Esc closes. */
-export function Menu({ trigger, items, align = "start" }: { trigger: (p: { onClick: () => void; "aria-expanded": boolean; "aria-haspopup": "menu" }) => ReactNode; items: MenuItem[]; align?: "start" | "end" }) {
+type TriggerProps = { onClick: () => void; "aria-expanded": boolean; "aria-haspopup": "menu" | "dialog" };
+
+/** Action menu opened from any trigger. Arrow keys, Home and End move; Enter selects; Esc closes and refocuses the trigger. */
+export function Menu({ trigger, items, align = "start" }: { trigger: (p: TriggerProps) => ReactNode; items: MenuItem[]; align?: "start" | "end" }) {
   const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLSpanElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const close = () => setOpen(false);
+  const close = (refocus = true) => {
+    setOpen(false);
+    if (refocus) wrap.current?.querySelector<HTMLElement>("[aria-expanded]")?.focus();
+  };
   useEscape(open, close);
   useEffect(() => { if (open) list.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus(); }, [open]);
-  const onKey = (e: React.KeyboardEvent) => {
-    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-    e.preventDefault();
+  const onKey = (e: RKeyboardEvent) => {
     const btns = [...(list.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? [])];
     const i = btns.indexOf(document.activeElement as HTMLButtonElement);
-    btns[(i + (e.key === "ArrowDown" ? 1 : -1) + btns.length) % btns.length]?.focus();
+    const to = e.key === "ArrowDown" ? (i + 1) % btns.length : e.key === "ArrowUp" ? (i - 1 + btns.length) % btns.length
+      : e.key === "Home" ? 0 : e.key === "End" ? btns.length - 1 : e.key === "Tab" ? -2 : -1;
+    if (to === -2) { close(false); return; }
+    if (to < 0) return;
+    e.preventDefault();
+    btns[to]?.focus();
   };
   return (
-    <span className="tw-menu">
+    <span className="tw-menu" ref={wrap}>
       {trigger({ onClick: () => setOpen((o) => !o), "aria-expanded": open, "aria-haspopup": "menu" })}
       {open && (
         <>
-          <span className="tw-scrim" onMouseDown={close} />
+          <span className="tw-scrim" onMouseDown={() => close(false)} />
           <div ref={list} role="menu" className={`tw-menu__list tw-menu__list--${align}`} onKeyDown={onKey}>
             {items.map((it, i) =>
               it.type === "divider" ? <div key={i} className="tw-menu__sep" role="separator" />
               : it.type === "label" ? <div key={i} className="tw-menu__label">{it.label}</div>
               : (
-                <button key={i} role="menuitem" disabled={it.disabled} className={`tw-menu__item${it.danger ? " is-danger" : ""}`}
-                  onClick={() => { it.onSelect(); close(); }}>
-                  {it.icon}<span>{it.label}</span>{it.shortcut && <kbd className="tw-kbd">{it.shortcut}</kbd>}
+                <button key={i} type="button" role="menuitem" disabled={it.disabled} className={cx("tw-menu__item", it.danger && "is-danger")}
+                  onClick={() => { close(); it.onSelect(); }}>
+                  {it.icon && <span className="tw-menu__icon">{it.icon}</span>}<span>{it.label}</span>{it.shortcut && <kbd className="tw-kbd">{it.shortcut}</kbd>}
                 </button>
               ))}
           </div>
@@ -53,85 +56,143 @@ export function Menu({ trigger, items, align = "start" }: { trigger: (p: { onCli
 }
 
 /** Click-to-open panel anchored to a trigger. */
-export function Popover({ trigger, children, align = "start" }: { trigger: (p: { onClick: () => void; "aria-expanded": boolean }) => ReactNode; children: ReactNode; align?: "start" | "end" }) {
+export function Popover({ trigger, children, align = "start", title }: { trigger: (p: TriggerProps) => ReactNode; children: ReactNode; align?: "start" | "end"; title?: string }) {
   const [open, setOpen] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
   const close = () => setOpen(false);
   useEscape(open, close);
+  useFocusTrap(panel, open);
   return (
     <span className="tw-menu">
-      {trigger({ onClick: () => setOpen((o) => !o), "aria-expanded": open })}
-      {open && <><span className="tw-scrim" onMouseDown={close} /><div role="dialog" className={`tw-popover tw-menu__list--${align}`}>{children}</div></>}
+      {trigger({ onClick: () => setOpen((o) => !o), "aria-expanded": open, "aria-haspopup": "dialog" })}
+      {open && (
+        <>
+          <span className="tw-scrim" onMouseDown={close} />
+          <div ref={panel} tabIndex={-1} role="dialog" aria-label={title} className={`tw-popover tw-menu__list--${align}`}>
+            {title && <div className="tw-popover__title">{title}</div>}{children}
+          </div>
+        </>
+      )}
     </span>
   );
 }
 
-/** Side panel sliding in from the right. */
-export function Drawer({ open, title, onClose, children, footer }: { open: boolean; title: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
+/** Side panel. Traps focus, locks page scroll, closes on Esc or outside click. */
+export function Drawer({ open, title, description, onClose, children, footer, side = "right", width = 420 }: {
+  open: boolean; title: string; description?: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; side?: "left" | "right"; width?: number;
+}) {
+  const { mounted, state } = usePresence(open, 220);
+  const ref = useRef<HTMLElement>(null);
+  const titleId = useId();
   useEscape(open, onClose);
-  if (!open) return null;
+  useScrollLock(open);
+  useFocusTrap(ref, open && mounted);
+  if (!mounted) return null;
   return (
-    <div className="tw-overlay tw-overlay--drawer" onMouseDown={onClose}>
-      <aside className="tw-drawer" role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.stopPropagation()}>
-        <header className="tw-drawer__head"><h3 className="tw-card__title">{title}</h3>
-          <button className="tw-btn tw-btn--ghost tw-btn--icon" aria-label="Close" onClick={onClose}>×</button></header>
-        <div className="tw-drawer__body">{children}</div>
-        {footer && <footer className="tw-drawer__foot">{footer}</footer>}
-      </aside>
-    </div>
+    <Portal>
+      <div className={`tw-overlay tw-overlay--drawer tw-overlay--${side}`} data-state={state} onMouseDown={onClose}>
+        <aside ref={ref} tabIndex={-1} className={`tw-drawer tw-drawer--${side}`} data-state={state} role="dialog" aria-modal="true" aria-labelledby={titleId}
+          style={{ width: `min(${width}px, 92vw)` }} onMouseDown={(e) => e.stopPropagation()}>
+          <header className="tw-drawer__head">
+            <div><h3 id={titleId} className="tw-modal__title">{title}</h3>{description && <p className="tw-modal__desc">{description}</p>}</div>
+            <button type="button" className="tw-btn tw-btn--ghost tw-btn--icon tw-btn--sm" aria-label="Close" onClick={onClose}>×</button>
+          </header>
+          <div className="tw-drawer__body">{children}</div>
+          {footer && <footer className="tw-drawer__foot">{footer}</footer>}
+        </aside>
+      </div>
+    </Portal>
   );
 }
 
-export type Command = { id: string; label: string; group?: string; hint?: string; run: () => void };
+export type Command = { id: string; label: string; group?: string; hint?: string; keywords?: string; icon?: ReactNode; run: () => void };
 
-/** Command palette. Filters as you type; arrows move, Enter runs. Open it with useHotkey("k"). */
+/* Simple fuzzy score: all query characters in order. Earlier and contiguous matches score higher. */
+function score(text: string, q: string) {
+  if (!q) return 1;
+  const t = text.toLowerCase();
+  const direct = t.indexOf(q);
+  if (direct >= 0) return 1000 - direct;
+  let ti = 0, s = 0;
+  for (const ch of q) {
+    const f = t.indexOf(ch, ti);
+    if (f < 0) return 0;
+    s += f === ti ? 3 : 1;
+    ti = f + 1;
+  }
+  return s;
+}
+
+/** Command palette with fuzzy search. Arrows move, Enter runs, Esc closes. Open it with `useHotkey("k", ...)`. */
 export function CommandPalette({ open, onClose, commands, placeholder = "Type a command or search…" }: { open: boolean; onClose: () => void; commands: Command[]; placeholder?: string }) {
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
+  const { mounted, state } = usePresence(open);
+  const ref = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const listId = useId();
   useEscape(open, onClose);
+  useScrollLock(open);
+  useFocusTrap(ref, open && mounted);
   useEffect(() => { if (open) { setQ(""); setActive(0); } }, [open]);
-  const hits = useMemo(() => commands.filter((c) => c.label.toLowerCase().includes(q.toLowerCase())), [commands, q]);
-  if (!open) return null;
-  const run = (c?: Command) => { if (c) { c.run(); onClose(); } };
-  const groups = [...new Set(hits.map((h) => h.group ?? ""))];
+  const hits = useMemo(() => {
+    const query = q.trim().toLowerCase();
+    return commands.map((c) => ({ c, s: score(`${c.label} ${c.keywords ?? ""} ${c.group ?? ""}`, query) }))
+      .filter((h) => h.s > 0).sort((a, b) => (query ? b.s - a.s : 0)).map((h) => h.c);
+  }, [commands, q]);
+  useEffect(() => { listRef.current?.querySelector(`[data-i="${active}"]`)?.scrollIntoView({ block: "nearest" }); }, [active]);
+  if (!mounted) return null;
+  const run = (c?: Command) => { if (c) { onClose(); c.run(); } };
+  const groups = q ? [""] : [...new Set(hits.map((h) => h.group ?? ""))];
   return (
-    <div className="tw-overlay tw-overlay--top" onMouseDown={onClose}>
-      <div className="tw-card tw-palette" role="dialog" aria-modal="true" aria-label="Command palette" onMouseDown={(e) => e.stopPropagation()}>
-        <input autoFocus className="tw-palette__input" placeholder={placeholder} value={q} aria-label="Search commands"
-          onChange={(e) => { setQ(e.target.value); setActive(0); }}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, hits.length - 1)); }
-            if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
-            if (e.key === "Enter") run(hits[active]);
-          }} />
-        <div className="tw-palette__list" role="listbox">
-          {hits.length === 0 && <div className="tw-empty">No matches for “{q}”</div>}
-          {groups.map((g) => (
-            <div key={g}>
-              {g && <div className="tw-menu__label">{g}</div>}
-              {hits.filter((h) => (h.group ?? "") === g).map((c) => {
-                const i = hits.indexOf(c);
-                return (
-                  <button key={c.id} role="option" aria-selected={i === active} className="tw-menu__item"
-                    onMouseEnter={() => setActive(i)} onClick={() => run(c)}>
-                    <span>{c.label}</span>{c.hint && <kbd className="tw-kbd">{c.hint}</kbd>}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+    <Portal>
+      <div className="tw-overlay tw-overlay--top" data-state={state} onMouseDown={onClose}>
+        <div ref={ref} className="tw-card tw-palette tw-modal" data-state={state} role="dialog" aria-modal="true" aria-label="Command palette" onMouseDown={(e) => e.stopPropagation()}>
+          <div className="tw-palette__bar">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M11 11l3.5 3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+            <input autoFocus className="tw-palette__input" placeholder={placeholder} value={q} role="combobox" aria-expanded="true" aria-controls={listId}
+              aria-activedescendant={hits[active] ? `${listId}-${hits[active].id}` : undefined}
+              onChange={(e) => { setQ(e.target.value); setActive(0); }}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, hits.length - 1)); }
+                if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
+                if (e.key === "Enter") { e.preventDefault(); run(hits[active]); }
+              }} />
+            <kbd className="tw-kbd">Esc</kbd>
+          </div>
+          <div className="tw-palette__list" role="listbox" id={listId} ref={listRef}>
+            {hits.length === 0 && <div className="tw-palette__empty">No matches for “{q}”</div>}
+            {groups.map((g) => (
+              <div key={g || "all"} role="group" aria-label={g || undefined}>
+                {g && <div className="tw-menu__label">{g}</div>}
+                {hits.filter((h) => !g || (h.group ?? "") === g).map((c) => {
+                  const i = hits.indexOf(c);
+                  return (
+                    <div key={c.id} id={`${listId}-${c.id}`} data-i={i} role="option" aria-selected={i === active} className="tw-menu__item"
+                      onMouseMove={() => setActive(i)} onClick={() => run(c)}>
+                      {c.icon && <span className="tw-menu__icon">{c.icon}</span>}<span>{c.label}</span>{c.hint && <kbd className="tw-kbd">{c.hint}</kbd>}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+          <div className="tw-palette__foot"><span><kbd className="tw-kbd">↑</kbd><kbd className="tw-kbd">↓</kbd> move</span><span><kbd className="tw-kbd">↵</kbd> run</span></div>
         </div>
       </div>
-    </div>
+    </Portal>
   );
 }
 
 /** Calls `fn` on Cmd/Ctrl + key. */
 export function useHotkey(key: string, fn: () => void) {
+  const cb = useRef(fn);
+  cb.current = fn;
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === key.toLowerCase()) { e.preventDefault(); fn(); }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === key.toLowerCase()) { e.preventDefault(); cb.current(); }
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, [key, fn]);
+  }, [key]);
 }
