@@ -38,24 +38,9 @@
   --bad: #ef7d6e;
   --info: var(--accent);
 
-  /* Derived steps. Change --accent or a status colour and these follow. */
-  --accent-soft: color-mix(in srgb, var(--accent) 15%, var(--surface));
-  --accent-line: color-mix(in srgb, var(--accent) 45%, var(--line));
-  --accent-text: color-mix(in srgb, var(--accent) 75%, var(--text));
-  --ok-soft: color-mix(in srgb, var(--ok) 13%, var(--surface));
-  --warn-soft: color-mix(in srgb, var(--warn) 13%, var(--surface));
-  --bad-soft: color-mix(in srgb, var(--bad) 13%, var(--surface));
 
   /* Shape by role. --rf scales every radius at once (set by data-radius). */
   --rf: 1;
-  --r-chip: calc(4px * var(--rf));
-  --r-control: calc(7px * var(--rf));
-  --r-panel: calc(10px * var(--rf));
-  --r-float: calc(10px * var(--rf));
-  --r-modal: calc(14px * var(--rf));
-  --r-sm: var(--r-chip);
-  --r-md: var(--r-control);
-  --r-lg: var(--r-panel);
 
   /* Size. Controls follow density. */
   --h-control: 34px;
@@ -66,7 +51,6 @@
   --shadow: none;
   --shadow-float: 0 8px 24px -6px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--line-strong);
   --shadow-modal: 0 24px 64px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line-strong);
-  --shadow-lg: var(--shadow-float);
   --ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
   --overlay: rgba(10, 9, 8, 0.72);
 
@@ -98,11 +82,34 @@
   --warn: #a86a0c;
   --bad: #c2412f;
 
-  --accent-text: color-mix(in srgb, var(--accent) 85%, var(--text));
   --shadow-float: 0 8px 24px -8px rgba(30, 25, 15, 0.22), 0 0 0 1px var(--line);
   --shadow-modal: 0 24px 64px -16px rgba(30, 25, 15, 0.3), 0 0 0 1px var(--line);
   --ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
   --overlay: rgba(28, 27, 25, 0.38);
+}
+
+/* Tokens computed from other tokens. Custom properties resolve where they are declared,
+   so these must be re-declared on every element that changes theme, accent or radius;
+   declaring them once on :root would freeze them to the dark theme's values. */
+:root, [data-theme], [data-radius], [data-density], .tw-root, [style*="--accent"] {
+  --accent-soft: color-mix(in srgb, var(--accent) 15%, var(--surface));
+  --accent-line: color-mix(in srgb, var(--accent) 45%, var(--line));
+  --accent-text: color-mix(in srgb, var(--accent) 75%, var(--text));
+  --ok-soft: color-mix(in srgb, var(--ok) 13%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 13%, var(--surface));
+  --bad-soft: color-mix(in srgb, var(--bad) 13%, var(--surface));
+  --shadow-lg: var(--shadow-float);
+  --r-chip: calc(4px * var(--rf));
+  --r-control: calc(7px * var(--rf));
+  --r-panel: calc(10px * var(--rf));
+  --r-float: calc(10px * var(--rf));
+  --r-modal: calc(14px * var(--rf));
+  --r-sm: var(--r-chip);
+  --r-md: var(--r-control);
+  --r-lg: var(--r-panel);
+}
+[data-theme="sand"], [data-theme="sand"] [data-radius], [data-theme="sand"] [style*="--accent"] {
+  --accent-text: color-mix(in srgb, var(--accent) 85%, var(--text));
 }
 
 [data-radius="none"] { --rf: 0; }
@@ -119,10 +126,11 @@
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
-.tw-root *, .tw-root *::before, .tw-root *::after { box-sizing: border-box; }
-.tw-root button, .tw-root input, .tw-root select, .tw-root textarea { font: inherit; color: inherit; }
+/* :where() keeps these resets at zero specificity so any component class overrides them. */
+:where(.tw-root) *, :where(.tw-root) *::before, :where(.tw-root) *::after { box-sizing: border-box; }
+:where(.tw-root) :where(button, input, select, textarea) { font: inherit; color: inherit; }
 .tw-root ::selection { background: var(--accent-soft); color: var(--text); }
-.tw-root h1, .tw-root h2, .tw-root h3 { font-family: var(--font-display); }
+:where(.tw-root) :where(h1, h2, h3) { font-family: var(--font-display); }
 
 /* Type helpers: mono is for data (IDs, times, counts), never for labels. */
 .tw-mono { font-family: var(--font-mono); font-size: 12px; }

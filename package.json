@@ -1,6 +1,6 @@
 {
   "name": "tidewater",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Tidewater: a React + TypeScript dashboard component library with dark and light themes and SVG charts.",
   "type": "module",
   "main": "./dist/index.js",
