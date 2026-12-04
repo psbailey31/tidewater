@@ -140,3 +140,41 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     </ToastCtx.Provider>
   );
 }
+
+/* Dropdown (grouped menu) */
+export type MenuGroup<T extends string> = { group: string; items: { id: T; label: string }[] };
+export function Dropdown<T extends string>({ label, value, groups, onChange }: { label: string; value: T; groups: MenuGroup<T>[]; onChange: (v: T) => void }) {
+  const [open, setOpen] = useState(false);
+  const current = groups.flatMap((g) => g.items).find((i) => i.id === value)?.label;
+  useEffect(() => {
+    if (!open) return;
+    const h = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [open]);
+  return (
+    <div className="tw-dd">
+      <button className="tw-dd__btn" aria-haspopup="listbox" aria-expanded={open} aria-label={label} onClick={() => setOpen((o) => !o)}>
+        <span className="tw-dd__label">{label}</span>{current}<span aria-hidden="true">▾</span>
+      </button>
+      {open && (
+        <>
+          <div className="tw-dd__scrim" onMouseDown={() => setOpen(false)} />
+          <ul className="tw-dd__menu" role="listbox">
+            {groups.map((g) => (
+              <li key={g.group} role="presentation">
+                <div className="tw-dd__group">{g.group}</div>
+                {g.items.map((i) => (
+                  <button key={i.id} role="option" aria-selected={i.id === value} className="tw-dd__item"
+                    onClick={() => { onChange(i.id); setOpen(false); }}>
+                    {i.label}{i.id === value && <span aria-hidden="true">✓</span>}
+                  </button>
+                ))}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
