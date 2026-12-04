@@ -6,8 +6,17 @@ import {
   Legend, LineChart, Menu, Modal, PageTitle, Pagination, Popover, Progress, RadioGroup, RidgelineChart, RunBars, SearchInput,
   Segmented, Select, Skeleton, Slider, Sparkline, Spinner, StatTile, StatusChip, Stepper, Switch, Tabs, Tag, Textarea,
   TideChart, Tooltip, Tree, useHotkey, useTheme, useToast,
+  Accordion, Calendar, Combobox, DatePicker, FileDrop, Icon, iconNames, MultiSelect, NumberInput, ToggleGroup,
 } from "../lib";
-import type { DataColumn } from "../lib";
+import type { DataColumn, DateRange, Option } from "../lib";
+
+const OWNERS: Option[] = [
+  { value: "dana", label: "Dana Kim", description: "Ops lead" }, { value: "priya", label: "Priya Shah", description: "Finance" },
+  { value: "tomas", label: "Tomás Rivera", description: "IT" }, { value: "leo", label: "Leo Park", description: "People ops" },
+  { value: "mia", label: "Mia Chen", description: "Contractor", disabled: true },
+];
+const APPS: Option[] = ["Stripe", "NetSuite", "Slack", "Okta", "Rippling", "Gusto", "Ramp", "DocuSign", "Linear"].map((a) => ({ value: a.toLowerCase(), label: a }));
+const HOUR_LABELS = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, "0")}:00`);
 
 const RUNS = [2, 3, 2, 4, 6, 9, 14, 22, 30, 38, 44, 40, 36, 33, 38, 42, 35, 28, 22, 18, 14, 10, 6, 4];
 const HOURS = ["00", "06", "12", "18", "24"];
@@ -26,7 +35,7 @@ const Ex = ({ label, children, wide }: { label: string; children: ReactNode; wid
 );
 
 export const DOC_SECTIONS = [
-  ["foundations", "Foundations"], ["buttons", "Buttons"], ["forms", "Form controls"], ["display", "Status and display"],
+  ["foundations", "Foundations"], ["icons", "Icons"], ["buttons", "Buttons"], ["forms", "Form controls"], ["pickers", "Pickers"], ["display", "Status and display"],
   ["feedback", "Feedback and loading"], ["navigation", "Navigation"], ["overlays", "Overlays"], ["data", "Data"],
   ["patterns", "Patterns"], ["charts", "Charts"],
 ] as const;
@@ -57,6 +66,13 @@ export function Docs() {
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [owner, setOwner] = useState<string | null>("dana");
+  const [apps, setApps] = useState<string[]>(["stripe", "netsuite"]);
+  const [date, setDate] = useState<Date | null>(new Date());
+  const [range, setRange] = useState<DateRange>({ start: null, end: null });
+  const [retries, setRetries] = useState<number | null>(3);
+  const [filters, setFilters] = useState<string[]>(["failed"]);
+  const [files, setFiles] = useState<File[]>([]);
   const openPalette = useCallback(() => setPalette(true), []);
   useHotkey("k", openPalette);
 
@@ -108,10 +124,18 @@ export function Docs() {
         </Ex>
       </Section>
 
+      <Section id="icons" title="Icons" desc="Icon. Drawn for this kit on a 16px grid, 1.5px stroke. Pass size and, when it is a control's only content, label.">
+        <Ex label={`${iconNames.length} icons`} wide>
+          <div className="doc-icons">
+            {iconNames.map((n) => <div key={n}><Icon name={n} size={20} /><code>{n}</code></div>)}
+          </div>
+        </Ex>
+      </Section>
+
       <Section id="buttons" title="Buttons" desc="Button, IconButton. Variants, sizes, loading and disabled.">
         <Ex label="Variants"><div className="row"><Button variant="primary">Primary</Button><Button>Default</Button><Button variant="accent">Accent</Button><Button variant="soft">Soft</Button><Button variant="ghost">Ghost</Button><Button variant="danger">Danger</Button></div></Ex>
-        <Ex label="States"><div className="row"><Button disabled>Disabled</Button><Button variant="primary" loading>Saving</Button><Button size="sm">Small</Button><Button icon={<span>＋</span>}>With icon</Button></div></Ex>
-        <Ex label="IconButton"><div className="row"><IconButton label="Refresh">↻</IconButton><IconButton label="More" variant="ghost">⋯</IconButton><IconButton label="Delete" size="sm" variant="danger">×</IconButton></div></Ex>
+        <Ex label="States"><div className="row"><Button disabled>Disabled</Button><Button variant="primary" loading>Saving</Button><Button size="sm">Small</Button><Button icon={<Icon name="plus" />}>New workflow</Button><Button iconRight={<Icon name="chevron-down" />}>Export</Button></div></Ex>
+        <Ex label="IconButton"><div className="row"><IconButton label="Refresh"><Icon name="refresh" /></IconButton><IconButton label="More" variant="ghost"><Icon name="more" /></IconButton><IconButton label="Delete" size="sm" variant="danger"><Icon name="trash" /></IconButton></div></Ex>
       </Section>
 
       <Section id="forms" title="Form controls" desc="Field, Input, SearchInput, Textarea, Select, Checkbox, RadioGroup, Switch, Slider, Segmented, ChoiceCard.">
@@ -152,6 +176,39 @@ export function Docs() {
             <ChoiceCard title="Daily" text="Runs every weekday" selected={choice === "a"} onSelect={() => setChoice("a")} />
             <ChoiceCard title="Webhook" text="Runs when Stripe sends an event" selected={choice === "b"} onSelect={() => setChoice("b")} />
           </div>
+        </Ex>
+      </Section>
+
+      <Section id="pickers" title="Pickers" desc="Combobox, MultiSelect, DatePicker, Calendar, NumberInput, ToggleGroup, Accordion, FileDrop.">
+        <Ex label="Combobox (type to filter)">
+          <Field label="Owner">{() => <Combobox label="Owner" options={OWNERS} value={owner} onChange={setOwner} placeholder="Choose an owner" />}</Field>
+        </Ex>
+        <Ex label="MultiSelect (Backspace removes the last tag)">
+          <Field label="Connected apps">{() => <MultiSelect label="Connected apps" options={APPS} value={apps} onChange={setApps} />}</Field>
+        </Ex>
+        <Ex label="DatePicker">
+          <Field label="Start date" hint={date ? date.toDateString() : "No date"}>{() => <DatePicker label="Start date" value={date} onChange={setDate} />}</Field>
+        </Ex>
+        <Ex label={`Calendar, range mode${range.start ? `: ${range.start.toLocaleDateString()} – ${range.end?.toLocaleDateString() ?? "…"}` : ""}`}>
+          <Calendar range={range} onRangeChange={setRange} />
+        </Ex>
+        <Ex label="NumberInput and ToggleGroup">
+          <div style={{ display: "grid", gap: 14 }}>
+            <Field label="Retries">{() => <NumberInput value={retries} onChange={setRetries} min={0} max={10} unit="×" aria-label="Retries" />}</Field>
+            <ToggleGroup label="Show" value={filters} onChange={setFilters} items={[
+              { id: "failed", label: "Failed", icon: "error" }, { id: "slow", label: "Slow", icon: "clock" }, { id: "mine", label: "Mine", icon: "user" },
+            ]} />
+          </div>
+        </Ex>
+        <Ex label="FileDrop">
+          <FileDrop files={files} onChange={setFiles} accept=".csv,.json,application/pdf" maxSize={5 * 1024 * 1024} hint="CSV, JSON or PDF, up to 5 MB" />
+        </Ex>
+        <Ex label="Accordion" wide>
+          <Accordion defaultOpen={["retry"]} items={[
+            { id: "retry", title: "Retry policy", meta: "3 tries", content: "Failed steps retry 3 times, five minutes apart, then the run fails and #finance-ops is told." },
+            { id: "approvals", title: "Approvals", meta: "Over €1,000", content: "Two people approve any refund over €1,000 before it posts to the ledger." },
+            { id: "alerts", title: "Alerts", content: "Slack #finance-ops when a run fails or is 3× slower than its median." },
+          ]} />
         </Ex>
       </Section>
 
@@ -212,10 +269,10 @@ export function Docs() {
 
       <Section id="overlays" title="Overlays" desc="Menu, Popover, Modal, Drawer, CommandPalette. All close with Esc or a click outside.">
         <Ex label="Menu (arrow keys work)">
-          <Menu trigger={(p) => <Button {...p}>Actions ▾</Button>} items={[
-            { type: "label", label: "Run" }, { label: "Run now", shortcut: "R", onSelect: () => toast("Run started") },
-            { label: "Duplicate", onSelect: () => toast("Duplicated") }, { label: "Archive", disabled: true, onSelect: () => {} },
-            { type: "divider" }, { label: "Delete", danger: true, onSelect: () => toast("Deleted") },
+          <Menu trigger={(p) => <Button {...p} iconRight={<Icon name="chevron-down" />}>Actions</Button>} items={[
+            { type: "label", label: "Run" }, { label: "Run now", icon: <Icon name="play" />, shortcut: "R", onSelect: () => toast("Run started") },
+            { label: "Duplicate", icon: <Icon name="copy" />, onSelect: () => toast("Duplicated") }, { label: "Archive", icon: <Icon name="folder" />, disabled: true, onSelect: () => {} },
+            { type: "divider" }, { label: "Delete", icon: <Icon name="trash" />, danger: true, onSelect: () => toast("Deleted") },
           ]} />
         </Ex>
         <Ex label="Popover">
@@ -249,14 +306,14 @@ export function Docs() {
       </Section>
 
       <Section id="charts" title="Charts" desc="Plain SVG, no chart library. Colours follow the accent.">
-        <Ex label="TideChart"><TideChart data={RUNS} labels={HOURS} /></Ex>
+        <Ex label="TideChart (hover, or focus and use arrow keys)"><TideChart data={RUNS} labels={HOURS} pointLabels={HOUR_LABELS} format={(v) => `${v} runs`} /></Ex>
         <Ex label="HalftoneChart"><HalftoneChart data={RUNS} labels={HOURS} /></Ex>
         <Ex label="RidgelineChart">
           <RidgelineChart series={["Mon", "Tue", "Wed", "Thu", "Fri"].map((d, k) => ({ label: d, data: RUNS.map((v, i) => Math.max(1, v * (0.6 + ((i * (k + 3)) % 7) / 10))) }))} />
         </Ex>
-        <Ex label="BarChart"><BarChart data={RUNS.slice(4, 16)} highlight={6} /></Ex>
-        <Ex label="AreaChart"><AreaChart data={RUNS} labels={HOURS} /></Ex>
-        <Ex label="LineChart and Legend"><Legend items={[{ label: "Runs", color: "var(--accent)" }]} /><LineChart data={RUNS} labels={HOURS} /></Ex>
+        <Ex label="BarChart"><BarChart data={RUNS.slice(4, 16)} highlight={6} pointLabels={HOUR_LABELS.slice(4, 16)} format={(v) => `${v} runs`} /></Ex>
+        <Ex label="AreaChart"><AreaChart data={RUNS} labels={HOURS} pointLabels={HOUR_LABELS} /></Ex>
+        <Ex label="LineChart and Legend"><Legend items={[{ label: "Runs", color: "var(--accent)" }]} /><LineChart data={RUNS} labels={HOURS} pointLabels={HOUR_LABELS} /></Ex>
         <Ex label="Donut"><div className="row"><Donut parts={[{ label: "Done", value: 310, color: "var(--accent)" }, { label: "Queued", value: 22, color: "var(--warn)" }, { label: "Failed", value: 8, color: "var(--bad)" }]} /><Legend items={[{ label: "Done", color: "var(--accent)" }, { label: "Queued", color: "var(--warn)" }, { label: "Failed", color: "var(--bad)" }]} /></div></Ex>
         <Ex label="Sparkline"><div className="row"><Sparkline data={RUNS} /><Sparkline data={[...RUNS].reverse()} width={160} height={36} /></div></Ex>
       </Section>

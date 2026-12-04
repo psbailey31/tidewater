@@ -1,6 +1,7 @@
 import { createContext, forwardRef, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, KeyboardEvent, ReactNode, SelectHTMLAttributes } from "react";
 import { Portal, useEscape, useFocusTrap, usePresence, useScrollLock } from "./a11y";
+import { Icon } from "./icons";
 
 export const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(" ");
 export type Tone = "neutral" | "ok" | "warn" | "bad" | "accent";
@@ -229,7 +230,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <ToneIcon tone={t.tone} className="tw-toast__icon" />
               <div className="tw-toast__text"><strong>{t.text}</strong>{t.description && <span>{t.description}</span>}</div>
               {t.action && <button type="button" className="tw-toast__action" onClick={() => { t.action!.onClick(); dismiss(t.id); }}>{t.action.label}</button>}
-              <button type="button" className="tw-toast__x" aria-label="Dismiss" onClick={() => dismiss(t.id)}>×</button>
+              <button type="button" className="tw-toast__x" aria-label="Dismiss" onClick={() => dismiss(t.id)}><Icon name="x" size={14} /></button>
             </div>
           ))}
         </div>
@@ -262,7 +263,7 @@ export function Dropdown<T extends string>({ label, value, groups, onChange, pla
     <div className="tw-dd">
       <button ref={btn} type="button" className="tw-dd__btn" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <span className="tw-dd__label">{label}</span><span className="tw-dd__value">{current}</span>
-        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+        <Icon name="chevron-down" size={14} />
       </button>
       {open && (
         <>
@@ -274,7 +275,7 @@ export function Dropdown<T extends string>({ label, value, groups, onChange, pla
                 {g.items.map((i) => (
                   <button key={i.id} type="button" role="option" aria-selected={i.id === value} className="tw-menu__item"
                     onClick={() => { onChange(i.id); close(); }}>
-                    <span>{i.label}</span>{i.id === value && <span aria-hidden="true" className="tw-menu__check">✓</span>}
+                    <span>{i.label}</span>{i.id === value && <Icon name="check" size={14} className="tw-menu__check" />}
                   </button>
                 ))}
               </li>
@@ -286,11 +287,8 @@ export function Dropdown<T extends string>({ label, value, groups, onChange, pla
   );
 }
 
-/* Small line icons for tones. Shape differs per tone so colour is not the only signal. */
+/* Tone icons. Each tone has its own shape, so tone reads without colour. */
+const TONE_ICON = { ok: "success", bad: "error", warn: "warning", neutral: "info", accent: "info" } as const;
 export function ToneIcon({ tone = "neutral", className }: { tone?: "neutral" | "ok" | "warn" | "bad" | "accent"; className?: string }) {
-  const common = { width: 16, height: 16, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true, className };
-  if (tone === "ok") return <svg {...common}><circle cx="8" cy="8" r="6.25" /><path d="M5.5 8.2l1.8 1.8 3.2-3.6" /></svg>;
-  if (tone === "bad") return <svg {...common}><circle cx="8" cy="8" r="6.25" /><path d="M8 4.8v3.7M8 10.9v.1" /></svg>;
-  if (tone === "warn") return <svg {...common}><path d="M8 2.2l6.2 11H1.8z" /><path d="M8 6.5v3M8 11.3v.1" /></svg>;
-  return <svg {...common}><circle cx="8" cy="8" r="6.25" /><path d="M8 7.3v3.9M8 4.9v.1" /></svg>;
+  return <Icon name={TONE_ICON[tone]} className={className} />;
 }

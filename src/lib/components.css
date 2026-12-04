@@ -292,3 +292,137 @@
 
 .tw-feed__dot { width: 7px; height: 7px; margin-top: 7px; border-radius: 50%; background: var(--line-strong); }
 .tw-feed__dot.bad { background: var(--bad); } .tw-feed__dot.ok { background: var(--ok); }
+
+/* ---------- 0.5: icons ---------- */
+.tw-icon { flex: none; display: inline-block; vertical-align: -3px; }
+.tw-btn .tw-icon { vertical-align: 0; }
+.tw-btn--icon { gap: 0; }
+.tw-th-sort .tw-icon { color: var(--muted-2); }
+.tw-th-sort[aria-sort] .tw-icon, .tw-th-sort:hover .tw-icon { color: var(--text); }
+.tw-th-sort__idle { opacity: .6; }
+.tw-tag__x { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: var(--r-chip); }
+.tw-tag__x:hover { background: var(--surface-3); }
+.tw-tree__twist { display: inline-grid; place-items: center; height: 20px; }
+.tw-toast__x { display: inline-grid; place-items: center; width: 22px; height: 22px; }
+.tw-search__clear { display: inline-grid; place-items: center; }
+.tw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Combobox / MultiSelect / DatePicker field ---------- */
+.tw-combo { position: relative; width: 100%; }
+.tw-combo.is-disabled { opacity: .5; pointer-events: none; }
+.tw-combo__field {
+  display: flex; align-items: center; gap: 6px; width: 100%; min-height: var(--h-control); padding: 0 8px 0 11px;
+  border-radius: var(--r-control); background: var(--field); border: 1px solid var(--line-strong); cursor: text; text-align: left;
+  transition: border-color .12s, box-shadow .12s;
+}
+.tw-combo__field:hover { border-color: var(--muted-2); }
+.tw-combo__field:focus-within, .tw-date__btn:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.tw-combo__field[aria-invalid="true"] { border-color: var(--bad); }
+.tw-combo__field--multi { flex-wrap: wrap; padding: 4px 8px 4px 4px; gap: 4px; }
+.tw-combo__field--multi .tw-tag { height: 24px; background: var(--surface-2); border: 0; }
+.tw-combo__input { flex: 1; min-width: 60px; height: calc(var(--h-control) - 2px); border: 0; background: none; outline: none; padding: 0; color: var(--text); }
+.tw-combo__field--multi .tw-combo__input { height: 24px; padding-left: 6px; }
+.tw-combo__input::placeholder { color: var(--ph, var(--muted-2)); }
+.tw-combo__btn { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 0; border-radius: var(--r-chip); background: none; color: var(--muted); cursor: pointer; }
+.tw-combo__btn:hover { background: var(--surface-2); color: var(--text); }
+.tw-combo__chev { color: var(--muted); }
+.tw-combo__list { width: 100%; min-width: 220px; }
+.tw-combo__opt { cursor: pointer; }
+.tw-combo__opt.is-active { background: var(--surface-2); }
+.tw-combo__opt[aria-disabled] { opacity: .45; cursor: not-allowed; }
+.tw-combo__label { flex: 1; display: grid; }
+.tw-combo__empty { padding: 10px; color: var(--muted); font-size: 13px; }
+.tw-date__btn { cursor: pointer; color: var(--text); font: inherit; }
+.tw-date__btn > span:not(.tw-combo__btn) { flex: 1; }
+.tw-date__ph { color: var(--muted-2); }
+.tw-date__pop { padding: 10px; min-width: 0; }
+
+/* ---------- Calendar ---------- */
+.tw-cal { width: 252px; }
+.tw-cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.tw-cal__title { font-weight: 600; }
+.tw-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px 0; }
+.tw-cal__wd { text-align: center; font-size: 12px; color: var(--muted); padding: 4px 0; }
+.tw-cal__day {
+  height: 32px; border: 0; background: none; border-radius: var(--r-control); cursor: pointer;
+  font-variant-numeric: tabular-nums; font-size: 13px; color: var(--text); position: relative;
+}
+.tw-cal__day:hover { background: var(--surface-2); }
+.tw-cal__day:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.tw-cal__day.is-out { color: var(--muted-2); }
+.tw-cal__day.is-today::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+.tw-cal__day.is-range { background: var(--accent-soft); border-radius: 0; }
+.tw-cal__day.is-sel { background: var(--ink); color: var(--ink-text); }
+.tw-cal__day[aria-disabled] { color: var(--muted-2); text-decoration: line-through; cursor: not-allowed; background: none; }
+
+/* ---------- NumberInput ---------- */
+.tw-num-input {
+  display: inline-flex; align-items: stretch; height: var(--h-control); border-radius: var(--r-control);
+  background: var(--field); border: 1px solid var(--line-strong); overflow: hidden; transition: border-color .12s, box-shadow .12s;
+}
+.tw-num-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.tw-num-input[aria-invalid="true"] { border-color: var(--bad); }
+.tw-num-input[data-disabled] { opacity: .5; }
+.tw-num-input__field { width: 64px; border: 0; background: none; outline: none; text-align: center; padding: 0 4px; }
+.tw-num-input__unit { display: grid; place-items: center; padding-right: 4px; color: var(--muted); font-size: 13px; }
+.tw-num-input__btn { display: grid; place-items: center; width: 30px; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.tw-num-input__btn:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+.tw-num-input__btn:disabled { opacity: .35; cursor: not-allowed; }
+.tw-num-input__btn:first-child { border-right: 1px solid var(--line); }
+.tw-num-input__btn:last-child { border-left: 1px solid var(--line); }
+
+/* ---------- ToggleGroup ---------- */
+.tw-toggles { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.tw-toggle {
+  display: inline-flex; align-items: center; gap: 6px; height: var(--h-control-sm); padding: 0 10px; border-radius: var(--r-control);
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: background-color .12s, color .12s, border-color .12s;
+}
+.tw-toggle:hover { color: var(--text); background: var(--surface-2); }
+.tw-toggle[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ink-text); }
+.tw-toggle:focus-visible { outline: none; box-shadow: var(--ring); }
+.tw-toggle:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---------- Accordion ---------- */
+.tw-accordion { border-top: 1px solid var(--line); }
+.tw-accordion__item { border-bottom: 1px solid var(--line); }
+.tw-accordion__h { margin: 0; font: inherit; }
+.tw-accordion__btn {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 4px; border: 0; background: none;
+  text-align: left; cursor: pointer; font-weight: 500; color: var(--text); border-radius: var(--r-chip);
+}
+.tw-accordion__btn:hover { background: var(--hover); }
+.tw-accordion__btn:focus-visible { outline: none; box-shadow: var(--ring); }
+.tw-accordion__btn:disabled { opacity: .45; cursor: not-allowed; }
+.tw-accordion__title { flex: 1; }
+.tw-accordion__chev { color: var(--muted); transition: transform .15s ease-out; }
+.tw-accordion__item[data-open] .tw-accordion__chev { transform: rotate(90deg); }
+.tw-accordion__panel { padding: 0 4px 14px 26px; color: var(--muted); }
+
+/* ---------- FileDrop ---------- */
+.tw-filedrop-wrap { display: grid; gap: 8px; }
+.tw-filedrop {
+  display: grid; justify-items: center; gap: 4px; padding: 22px 16px; text-align: center;
+  border: 1px dashed var(--line-strong); border-radius: var(--r-panel); background: var(--surface); transition: border-color .12s, background-color .12s;
+}
+.tw-filedrop[data-over] { border-color: var(--accent); border-style: solid; background: var(--accent-soft); }
+.tw-filedrop__icon { color: var(--muted); margin-bottom: 4px; }
+.tw-filedrop strong { font-weight: 600; }
+.tw-filedrop__browse { border: 0; background: none; padding: 0; color: var(--accent-text); font-weight: 500; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.tw-filedrop__browse:focus-visible { outline: none; box-shadow: var(--ring); border-radius: 2px; }
+.tw-filelist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.tw-filelist li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--r-control); background: var(--surface-2); color: var(--muted); }
+.tw-filelist__name { flex: 1; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Chart hover ---------- */
+.tw-chartwrap { position: relative; outline: none; border-radius: var(--r-control); }
+.tw-chartwrap:focus-visible { box-shadow: var(--ring); }
+.tw-chart__guide { stroke: var(--line-strong); stroke-width: 1; }
+.tw-chart__dot { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+.tw-chart-tip {
+  position: absolute; z-index: 5; transform: translate(-50%, calc(-100% - 10px)); pointer-events: none;
+  display: grid; gap: 0; padding: 5px 8px; border-radius: var(--r-chip); white-space: nowrap;
+  background: var(--ink); color: var(--ink-text); font-size: 12px; line-height: 1.35;
+}
+.tw-chart-tip span { opacity: .7; }
+.tw-chart-tip strong { font-weight: 600; font-size: 13px; }

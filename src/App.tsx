@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Badge, Button, Dropdown, Modal, NavGroup, NavItem, Segmented, Sidebar, useTheme, useToast } from "./lib";
+import { Badge, Button, Dropdown, Icon, Modal, NavGroup, NavItem, Segmented, Sidebar, useTheme, useToast } from "./lib";
 import type { MenuGroup } from "./lib";
 import { Docs } from "./docs/Docs";
 import { APPROVALS, Approvals, Gallery, Overview, RunDetail } from "./screens";
@@ -51,16 +51,16 @@ export function App() {
       <div className="side">
         <Sidebar brand={<><span className="side__logo" />Tidewater</>}>
           <NavGroup label="Library">
-            <NavItem label="Component library" active={screen === "library"} onClick={go("library")} />
+            <NavItem icon={<Icon name="overview" />} label="Component library" active={screen === "library"} onClick={go("library")} />
           </NavGroup>
           <NavGroup label="Examples">
-            <NavItem label="Overview" active={screen === "overview"} onClick={go("overview")} />
-            <NavItem label="Workflows" count={24} active={screen === "workflows"} onClick={go("workflows")} />
-            <NavItem label="Approvals" count={pending.length ? <Badge tone="accent">{pending.length}</Badge> : undefined} active={screen === "approvals"} onClick={go("approvals")} />
-            <NavItem label="Live queue" count={41} active={screen === "live-queue"} onClick={go("live-queue")} />
-            <NavItem label="Folder" active={screen === "folder"} onClick={go("folder")} />
-            <NavItem label="Assistant" active={screen === "assistant"} onClick={go("assistant")} />
-            <NavItem label="Integrations" active={screen === "integrations"} onClick={go("integrations")} />
+            <NavItem icon={<Icon name="overview" />} label="Overview" active={screen === "overview"} onClick={go("overview")} />
+            <NavItem icon={<Icon name="workflow" />} label="Workflows" count={24} active={screen === "workflows"} onClick={go("workflows")} />
+            <NavItem icon={<Icon name="approvals" />} label="Approvals" count={pending.length ? <Badge tone="accent">{pending.length}</Badge> : undefined} active={screen === "approvals"} onClick={go("approvals")} />
+            <NavItem icon={<Icon name="queue" />} label="Live queue" count={41} active={screen === "live-queue"} onClick={go("live-queue")} />
+            <NavItem icon={<Icon name="folder" />} label="Folder" active={screen === "folder"} onClick={go("folder")} />
+            <NavItem icon={<Icon name="assistant" />} label="Assistant" active={screen === "assistant"} onClick={go("assistant")} />
+            <NavItem icon={<Icon name="integrations" />} label="Integrations" active={screen === "integrations"} onClick={go("integrations")} />
           </NavGroup>
         </Sidebar>
       </div>

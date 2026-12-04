@@ -1,5 +1,6 @@
 import { forwardRef, useId } from "react";
 import type { InputHTMLAttributes, ReactNode, Ref, TextareaHTMLAttributes } from "react";
+import { Icon } from "./icons";
 
 const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(" ");
 function setRef<T>(r: Ref<T> | undefined, v: T) { if (typeof r === "function") r(v); else if (r) (r as { current: T }).current = v; }
@@ -49,9 +50,9 @@ export const SearchInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTML
     const hasValue = p.value !== undefined && p.value !== "";
     return (
       <div className={cx("tw-search", className)}>
-        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M11 11l3.5 3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+        <Icon name="search" size={14} />
         <input ref={ref} type="search" {...p} className="tw-search__input" />
-        {hasValue && onClear ? <button type="button" className="tw-search__clear" aria-label="Clear search" onClick={onClear}>×</button>
+        {hasValue && onClear ? <button type="button" className="tw-search__clear" aria-label="Clear search" onClick={onClear}><Icon name="x" size={12} /></button>
           : shortcut && <kbd className="tw-kbd">{shortcut}</kbd>}
       </div>
     );

@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as RKeyboardEvent, ReactNode } from "react";
 import { Portal, useEscape, useFocusTrap, usePresence, useScrollLock } from "./a11y";
+import { Icon } from "./icons";
 
 const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(" ");
 
@@ -95,7 +96,7 @@ export function Drawer({ open, title, description, onClose, children, footer, si
           style={{ width: `min(${width}px, 92vw)` }} onMouseDown={(e) => e.stopPropagation()}>
           <header className="tw-drawer__head">
             <div><h3 id={titleId} className="tw-modal__title">{title}</h3>{description && <p className="tw-modal__desc">{description}</p>}</div>
-            <button type="button" className="tw-btn tw-btn--ghost tw-btn--icon tw-btn--sm" aria-label="Close" onClick={onClose}>×</button>
+            <button type="button" className="tw-btn tw-btn--ghost tw-btn--icon tw-btn--sm" aria-label="Close" onClick={onClose}><Icon name="x" /></button>
           </header>
           <div className="tw-drawer__body">{children}</div>
           {footer && <footer className="tw-drawer__foot">{footer}</footer>}
@@ -149,7 +150,7 @@ export function CommandPalette({ open, onClose, commands, placeholder = "Type a 
       <div className="tw-overlay tw-overlay--top" data-state={state} onMouseDown={onClose}>
         <div ref={ref} className="tw-card tw-palette tw-modal" data-state={state} role="dialog" aria-modal="true" aria-label="Command palette" onMouseDown={(e) => e.stopPropagation()}>
           <div className="tw-palette__bar">
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M11 11l3.5 3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+            <Icon name="search" />
             <input autoFocus className="tw-palette__input" placeholder={placeholder} value={q} role="combobox" aria-expanded="true" aria-controls={listId}
               aria-activedescendant={hits[active] ? `${listId}-${hits[active].id}` : undefined}
               onChange={(e) => { setQ(e.target.value); setActive(0); }}

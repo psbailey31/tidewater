@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import { Avatar, Button } from "./core";
+import { Icon } from "./icons";
 
 export type Status = "running" | "queued" | "done" | "failed" | "paused" | "waiting" | "scheduled";
 const STATUS: Record<Status, { label: string; tone: string }> = {
@@ -24,7 +25,7 @@ export function Tag({ children, onRemove }: { children: ReactNode; onRemove?: ()
   return (
     <span className="tw-tag">
       {children}
-      {onRemove && <button className="tw-tag__x" aria-label={`Remove ${typeof children === "string" ? children : "tag"}`} onClick={onRemove}>×</button>}
+      {onRemove && <button className="tw-tag__x" aria-label={`Remove ${typeof children === "string" ? children : "tag"}`} onClick={onRemove}><Icon name="x" size={12} /></button>}
     </span>
   );
 }

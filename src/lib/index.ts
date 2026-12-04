@@ -10,6 +10,8 @@ export {
   Tabs, Segmented, Table, EmptyState, Modal, ToastProvider, useToast, Dropdown, ToneIcon, cx,
 } from "./core";
 export type { ButtonProps, CardProps, Column, MenuGroup, TabItem, Tone, ToastOptions } from "./core";
+export { Icon, iconNames } from "./icons";
+export type { IconName, IconProps } from "./icons";
 export { Portal, useFocusTrap, useScrollLock, useEscape } from "./a11y";
 
 export { Checkbox, RadioGroup, Textarea, SearchInput, Slider } from "./forms";
@@ -26,6 +28,14 @@ export { Sidebar, NavGroup, NavItem, Tree, TableHeader, DataTable } from "./navi
 export type { TreeNode, DataColumn } from "./navigation";
 
 export { Head, Banner, StatTile, RunBars, Stepper, ChoiceCard, Pagination, Filter, Feed } from "./kit";
+
+export { Combobox, MultiSelect } from "./combobox";
+export type { Option } from "./combobox";
+export { Calendar, DatePicker } from "./date";
+export type { DateRange } from "./date";
+export { NumberInput, ToggleGroup, Accordion, FileDrop } from "./controls";
+export type { AccordionItem } from "./controls";
+export type { ChartHoverProps } from "./charts";
 
 export {
   LineChart, AreaChart, BarChart, TideChart, Donut, Sparkline, HalftoneChart, RidgelineChart, Legend,

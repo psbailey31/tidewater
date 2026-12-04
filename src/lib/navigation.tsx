@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { Icon } from "./icons";
 
 /* ---------- Sidebar ---------- */
 export function Sidebar({ brand, children, footer }: { brand?: ReactNode; children: ReactNode; footer?: ReactNode }) {
@@ -32,7 +33,7 @@ function Branch({ node, depth, selected, onSelect, open, toggle }: { node: TreeN
     <li role="treeitem" aria-expanded={node.children ? isOpen : undefined} aria-selected={selected === node.id}>
       <div className={`tw-tree__row${selected === node.id ? " on" : ""}`} style={{ paddingLeft: 6 + depth * 16 }}>
         <button className="tw-tree__twist" tabIndex={-1} aria-hidden={!node.children} disabled={!node.children} onClick={() => toggle(node.id)}>
-          {node.children ? (isOpen ? "▾" : "▸") : ""}
+          {node.children && <Icon name={isOpen ? "chevron-down" : "chevron-right"} size={14} />}
         </button>
         <button className="tw-tree__name" onClick={() => onSelect(node.id)}
           onKeyDown={(e) => { if (node.children && (e.key === "ArrowRight") !== isOpen && (e.key === "ArrowRight" || e.key === "ArrowLeft")) toggle(node.id); }}>
@@ -62,7 +63,7 @@ export function TableHeader({ label, sortable, dir, onSort, align }: { label: st
   if (!sortable) return <th style={{ textAlign: align }}>{label}</th>;
   return (
     <th aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : "none"} style={{ textAlign: align }}>
-      <button className="tw-th-sort" onClick={onSort}>{label}<span aria-hidden="true">{dir === "asc" ? "↑" : dir === "desc" ? "↓" : "↕"}</span></button>
+      <button className="tw-th-sort" onClick={onSort}>{label}<Icon name={dir === "asc" ? "arrow-up" : dir === "desc" ? "arrow-down" : "chevrons-up-down"} size={12} className={dir ? undefined : "tw-th-sort__idle"} /></button>
     </th>
   );
 }

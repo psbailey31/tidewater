@@ -1,4 +1,5 @@
-import type { ReactElement } from "react";
+import { useId, useState } from "react";
+import type { KeyboardEvent, ReactElement, ReactNode } from "react";
 /* Dependency-free SVG charts. All colours come from CSS variables. */
 const W = 480, H = 200, P = { l: 28, r: 8, t: 10, b: 22 };
 
@@ -27,57 +28,105 @@ const linePath = (data: number[]) => {
   return ys.map((y, i) => `${i ? "L" : "M"}${x(i, data.length).toFixed(1)},${y.toFixed(1)}`).join(" ");
 };
 
-export function LineChart({ data, labels }: { data: number[]; labels?: string[] }) {
+/* ---------- Hover readout shared by Line, Area, Bar and Tide ----------
+   Pointer or arrow keys move a crosshair; the readout is announced to screen readers. */
+export type ChartHoverProps = {
+  /** Name of each point, e.g. hours or dates. Falls back to the point number. */
+  pointLabels?: string[];
+  /** Formats the value in the readout. */
+  format?: (v: number) => string;
+  /** Accessible name of the chart. */
+  title?: string;
+};
+const fmt = (v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1));
+
+function Frame({ n, data, yAt, title, pointLabels, format = fmt, children }: ChartHoverProps & {
+  n: number; data: number[]; yAt: (i: number) => number; children: ReactNode;
+}) {
+  const [i, setI] = useState<number | null>(null);
+  const step = (W - P.l - P.r) / Math.max(n - 1, 1);
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); setI((c) => Math.min(n - 1, (c ?? -1) + 1)); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); setI((c) => Math.max(0, (c ?? n) - 1)); }
+    else if (e.key === "Escape") setI(null);
+  };
+  const name = i !== null ? (pointLabels?.[i] ?? `#${i + 1}`) : "";
   return (
-    <svg className="tw-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Line chart">
-      <Axes n={data.length} labels={labels} />
-      <path d={linePath(data)} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" />
-    </svg>
+    <div className="tw-chartwrap" tabIndex={0} role="group" aria-label={`${title ?? "Chart"}. Use left and right arrows to read values.`}
+      onKeyDown={onKey} onBlur={() => setI(null)} onMouseLeave={() => setI(null)}>
+      <svg className="tw-chart" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        {children}
+        {i !== null && <line className="tw-chart__guide" x1={x(i, n)} x2={x(i, n)} y1={P.t} y2={H - P.b} />}
+        {i !== null && <circle className="tw-chart__dot" cx={x(i, n)} cy={yAt(i)} r={3.5} />}
+        {Array.from({ length: n }, (_, k) => (
+          <rect key={k} x={x(k, n) - step / 2} y={0} width={step} height={H} fill="transparent" onMouseEnter={() => setI(k)} />
+        ))}
+      </svg>
+      {i !== null && (
+        <div className="tw-chart-tip" style={{ left: `${(x(i, n) / W) * 100}%`, top: `${(yAt(i) / H) * 100}%` }}>
+          <span>{name}</span><strong className="tw-num">{format(data[i])}</strong>
+        </div>
+      )}
+      <span className="tw-sr" aria-live="polite">{i !== null ? `${name}: ${format(data[i])}` : ""}</span>
+    </div>
   );
 }
 
-export function AreaChart({ data, labels }: { data: number[]; labels?: string[] }) {
+const yLine = (data: number[]) => { const hs = scale(data); return (i: number) => H - P.b - hs[i]; };
+
+export function LineChart({ data, labels, ...hover }: { data: number[]; labels?: string[] } & ChartHoverProps) {
+  return (
+    <Frame n={data.length} data={data} yAt={yLine(data)} title="Line chart" {...hover}>
+      <Axes n={data.length} labels={labels} />
+      <path d={linePath(data)} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+    </Frame>
+  );
+}
+
+export function AreaChart({ data, labels, ...hover }: { data: number[]; labels?: string[] } & ChartHoverProps) {
+  const id = useId();
   const d = linePath(data);
   const last = x(data.length - 1, data.length), first = x(0, data.length);
   return (
-    <svg className="tw-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Area chart">
+    <Frame n={data.length} data={data} yAt={yLine(data)} title="Area chart" {...hover}>
       <defs>
-        <linearGradient id="tw-area" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--accent)" stopOpacity=".45" />
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="var(--accent)" stopOpacity=".32" />
           <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
         </linearGradient>
       </defs>
       <Axes n={data.length} labels={labels} />
-      <path d={`${d} L${last},${H - P.b} L${first},${H - P.b} Z`} fill="url(#tw-area)" />
-      <path d={d} fill="none" stroke="var(--accent)" strokeWidth={2} />
-    </svg>
+      <path d={`${d} L${last},${H - P.b} L${first},${H - P.b} Z`} fill={`url(#${id})`} />
+      <path d={d} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" />
+    </Frame>
   );
 }
 
-export function BarChart({ data, labels, highlight }: { data: number[]; labels?: string[]; highlight?: number }) {
+export function BarChart({ data, labels, highlight, ...hover }: { data: number[]; labels?: string[]; highlight?: number } & ChartHoverProps) {
   const hs = scale(data);
   const bw = ((W - P.l - P.r) / data.length) * 0.62;
   return (
-    <svg className="tw-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Bar chart">
+    <Frame n={data.length} data={data} yAt={(i) => H - P.b - hs[i]} title="Bar chart" {...hover}>
       <Axes n={data.length} labels={labels} />
       {hs.map((h, i) => (
-        <rect key={i} x={x(i, data.length) - bw / 2} y={H - P.b - h} width={bw} height={h} rx={3}
+        <rect key={i} x={x(i, data.length) - bw / 2} y={H - P.b - h} width={bw} height={h} rx={2}
           fill="var(--accent)" opacity={highlight === undefined || highlight === i ? 1 : 0.35} />
       ))}
-    </svg>
+    </Frame>
   );
 }
 
-/** "Tide" chart: dense columns with a mirrored faded reflection, my take on a skyline. */
-export function TideChart({ data, labels }: { data: number[]; labels?: string[] }) {
+/** "Tide" chart: dense columns with a faded reflection below the baseline. */
+export function TideChart({ data, labels, ...hover }: { data: number[]; labels?: string[] } & ChartHoverProps) {
+  const id = useId();
   const base = P.t + (H - P.t - P.b) * 0.68;
   const hs = scale(data, (H - P.t - P.b) * 0.68);
   const bw = ((W - P.l - P.r) / data.length) * 0.7;
   return (
-    <svg className="tw-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Tide chart">
+    <Frame n={data.length} data={data} yAt={(i) => base - hs[i]} title="Tide chart" {...hover}>
       <defs>
-        <linearGradient id="tw-ref" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--accent)" stopOpacity=".35" />
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="var(--accent)" stopOpacity=".3" />
           <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
         </linearGradient>
       </defs>
@@ -85,13 +134,13 @@ export function TideChart({ data, labels }: { data: number[]; labels?: string[] 
       {hs.map((h, i) => (
         <g key={i}>
           <rect x={x(i, data.length) - bw / 2} y={base - h} width={bw} height={h} rx={bw / 2} fill="var(--accent)" />
-          <rect x={x(i, data.length) - bw / 2} y={base + 3} width={bw} height={h * 0.45} rx={bw / 2} fill="url(#tw-ref)" />
+          <rect x={x(i, data.length) - bw / 2} y={base + 3} width={bw} height={h * 0.45} rx={bw / 2} fill={`url(#${id})`} />
         </g>
       ))}
       {labels?.map((l, i) => (
         <text key={i} x={x(i * Math.floor(data.length / (labels.length - 1 || 1)), data.length)} y={H - 6} textAnchor="middle">{l}</text>
       ))}
-    </svg>
+    </Frame>
   );
 }
 
