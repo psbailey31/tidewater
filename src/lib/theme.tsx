@@ -26,12 +26,17 @@ function inkFor(hex: string) {
  * Wrap your app once. Sets theme, accent and base styles, hosts overlays and toasts.
  * `theme="system"` follows the OS light/dark setting.
  */
-export function ThemeProvider({ children, theme: initialTheme = "dusk", accent: initialAccent = "#7fd6c2", fullHeight, className, style }: {
-  children: ReactNode; theme?: ThemeName | "system"; accent?: string; fullHeight?: boolean; className?: string; style?: CSSProperties;
+export function ThemeProvider({ children, theme: initialTheme = "dusk", accent: initialAccent, radius = "medium", density = "comfortable", fullHeight, className, style }: {
+  children: ReactNode; theme?: ThemeName | "system"; accent?: string;
+  /** Scales every corner radius. */
+  radius?: "none" | "small" | "medium" | "large";
+  /** Compact lowers control heights and table row padding. */
+  density?: "comfortable" | "compact";
+  fullHeight?: boolean; className?: string; style?: CSSProperties;
 }) {
   const sys = () => (typeof matchMedia !== "undefined" && matchMedia("(prefers-color-scheme: light)").matches ? "sand" : "dusk");
   const [theme, setTheme] = useState<ThemeName>(() => (initialTheme === "system" ? sys() : initialTheme));
-  const [accent, setAccent] = useState(initialAccent);
+  const [accent, setAccent] = useState(initialAccent ?? "");
   const [portal, setPortal] = useState<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -43,10 +48,11 @@ export function ThemeProvider({ children, theme: initialTheme = "dusk", accent: 
   }, [initialTheme]);
 
   const value = useMemo(() => ({ theme, setTheme, accent, setAccent }), [theme, accent]);
-  const vars = { ["--accent" as string]: accent, ["--accent-ink" as string]: inkFor(accent) } as CSSProperties;
+  // Without an accent prop the theme's own accent applies (it differs per theme for contrast).
+  const vars = (accent ? { ["--accent" as string]: accent, ["--accent-ink" as string]: inkFor(accent) } : {}) as CSSProperties;
   return (
     <Ctx.Provider value={value}>
-      <div data-theme={theme} className={`tw-root${className ? ` ${className}` : ""}`}
+      <div data-theme={theme} data-radius={radius} data-density={density} className={`tw-root${className ? ` ${className}` : ""}`}
         style={{ ...vars, minHeight: fullHeight ? "100vh" : undefined, colorScheme: theme === "sand" ? "light" : "dark", ...style }}>
         <PortalCtx.Provider value={portal}>
           <ToastProvider>{children}</ToastProvider>

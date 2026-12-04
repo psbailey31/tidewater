@@ -7,7 +7,8 @@ import type { Chart } from "./screens";
 import { Folder, LiveQueue, WorkflowDetail, Workflows } from "./screens3";
 import { Assistant, Integrations, NewWorkflow } from "./screens4";
 
-const ACCENTS = ["#7fd6c2", "#b9c6ff", "#f2c46d", "#f2877d"];
+// "" means the theme's own accent.
+const ACCENTS = ["", "#2f9e7e", "#d0763a", "#cc4f6f"];
 
 type Screen =
   | "library" | "overview" | "live-queue" | "folder" | "assistant" | "integrations"
@@ -90,7 +91,7 @@ export function App() {
         )}
         <div className="swatches">
           {ACCENTS.map((c) => (
-            <button key={c} className="swatch" style={{ background: c }} aria-label={`Accent ${c}`} aria-pressed={accent === c} onClick={() => setAccent(c)} />
+            <button key={c} className="swatch" style={{ background: c || "var(--accent)" }} aria-label={`Accent ${c || "default"}`} aria-pressed={accent === c} onClick={() => setAccent(c)} />
           ))}
         </div>
       </div>

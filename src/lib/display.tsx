@@ -13,8 +13,8 @@ const STATUS: Record<Status, { label: string; tone: string }> = {
 export function StatusChip({ status, label }: { status: Status; label?: string }) {
   const s = STATUS[status];
   return (
-    <span className={`tw-status tw-status--${s.tone}${status === "running" ? " is-live" : ""}`}>
-      <span className="tw-status__dot" aria-hidden="true" />{label ?? s.label}
+    <span className={`tw-status tw-status--${s.tone} tw-status--${status}`}>
+      <span className="tw-status__mark" aria-hidden="true" />{label ?? s.label}
     </span>
   );
 }

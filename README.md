@@ -49,20 +49,41 @@ function Toolbar() {
 
 ## Theming
 
-Every component reads CSS variables from `src/lib/tokens.css`. Override any of them on any element:
-
-```css
-.my-brand { --accent: #ff7a59; --accent-ink: #fff; --r-lg: 8px; --font: "Söhne", sans-serif; }
+```tsx
+<ThemeProvider theme="system" accent="#2f9e7e" radius="small" density="compact">
 ```
 
-Tokens: `--bg --surface --surface-2 --line --text --muted --accent --accent-ink --ok --warn --bad --r-sm --r-md --r-lg --font --mono --shadow --overlay`.
+- `theme`: `dusk`, `sand` or `system`.
+- `accent`: used for selection, focus, links and charts. Primary buttons use **ink**, the strongest neutral, so the accent is never the loudest thing on screen. Text on accent fills switches between black and white for contrast.
+- `radius`: `none`, `small`, `medium`, `large`. Radius is set by role (chip 4, control 7, panel 10, floating 10, modal 14) and this scales them together.
+- `density`: `comfortable` or `compact` (control height and table rows).
+
+Every component reads CSS variables in `src/lib/tokens.css`, so you can also override them on any element:
+
+```css
+.my-brand {
+  --font-body: "Your Text Face", sans-serif;
+  --font-display: "Your Heading Face", serif;
+  --accent: #ff7a59;
+}
+```
+
+The library ships no web fonts. It uses the system UI face until you set `--font-body` and `--font-display`. Choosing a typeface is the quickest way to make it look like your product.
+
+### Design rules the components follow
+
+- Panels sit flat with a border. Only menus, popovers, toasts and modals get shadows.
+- Labels are in sentence case. Monospace is for data such as IDs and times (`.tw-mono`), never for labels.
+- Status uses shape as well as colour (StatusChip marks, RunBars heights, tone icons), so it reads without colour.
+- Toasts and banners show tone with an icon and a tinted ground, not a coloured edge stripe.
+- Motion eases out with no overshoot, only animates things that open, close or move, and turns off for reduced motion.
 
 ## Components
 
 | Group | Components |
 |---|---|
 | Setup | `ThemeProvider`, `useTheme`, `useToast`, `useHotkey` |
-| Actions | `Button` (default, primary, ghost, danger; sm; loading; icon), `IconButton` |
+| Actions | `Button` (primary, default, accent, soft, ghost, danger; sm, md, lg; loading; icons; block), `IconButton` |
 | Forms | `Field`, `Input`, `SearchInput`, `Textarea`, `Select`, `Checkbox` (incl. indeterminate), `RadioGroup`, `Switch`, `Slider`, `Segmented`, `ChoiceCard`, `Filter` |
 | Display | `Card`, `Badge`, `StatusChip`, `Tag`, `Avatar`, `AvatarGroup`, `Kbd`, `Divider`, `StatTile`, `RunBars`, `PageTitle`, `Head` |
 | Feedback | `Banner`, toasts, `Progress`, `Spinner`, `Skeleton`, `EmptyState`, `ErrorState`, `Tooltip` |

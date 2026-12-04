@@ -78,22 +78,38 @@ export function Docs() {
       <Section id="foundations" title="Foundations" desc="Colour tokens. Every component reads these CSS variables, so a theme is one set of overrides.">
         <Ex label="Surfaces and text" wide>
           <div className="doc-swatches">
-            {["bg", "surface", "surface-2", "line", "text", "muted", "accent", "ok", "warn", "bad"].map((t) => (
+            {["bg", "surface", "surface-2", "line", "line-strong", "text", "muted", "ink", "accent", "accent-soft", "ok", "warn", "bad"].map((t) => (
               <div key={t}><span style={{ background: `var(--${t})` }} /><code>--{t}</code></div>
             ))}
+          </div>
+        </Ex>
+        <Ex label="Shape and density (data-radius, data-density)" wide>
+          <div className="doc-cols">
+            {(["none", "small", "medium", "large"] as const).map((r) => (
+              <div key={r} data-radius={r} style={{ display: "grid", gap: 8 }}>
+                <span className="tw-sub">radius="{r}"</span>
+                <div className="row"><Button size="sm" variant="primary">Save</Button><Badge tone="accent">3 new</Badge></div>
+                <Input aria-label={`Example input, radius ${r}`} placeholder="Workflow name" />
+              </div>
+            ))}
+            <div data-density="compact" style={{ display: "grid", gap: 8 }}>
+              <span className="tw-sub">density="compact"</span>
+              <div className="row"><Button size="sm" variant="primary">Save</Button><Button size="sm">Cancel</Button></div>
+              <Input aria-label="Example input, compact" placeholder="Workflow name" />
+            </div>
           </div>
         </Ex>
         <Ex label="Type">
           <div style={{ display: "grid", gap: 6 }}>
             <span style={{ fontSize: 28, letterSpacing: "-.02em" }}>Page title 28</span>
             <span style={{ fontWeight: 600 }}>Card title 14 / 600</span><span>Body 14</span>
-            <span className="tw-sub">Mono caption 11 · R-8841</span>
+            <span className="tw-sub">Secondary 13</span><span className="tw-mono">Data in mono · R-8841 · 10:40:12</span>
           </div>
         </Ex>
       </Section>
 
       <Section id="buttons" title="Buttons" desc="Button, IconButton. Variants, sizes, loading and disabled.">
-        <Ex label="Variants"><div className="row"><Button>Default</Button><Button variant="primary">Primary</Button><Button variant="ghost">Ghost</Button><Button variant="danger">Danger</Button></div></Ex>
+        <Ex label="Variants"><div className="row"><Button variant="primary">Primary</Button><Button>Default</Button><Button variant="accent">Accent</Button><Button variant="soft">Soft</Button><Button variant="ghost">Ghost</Button><Button variant="danger">Danger</Button></div></Ex>
         <Ex label="States"><div className="row"><Button disabled>Disabled</Button><Button variant="primary" loading>Saving</Button><Button size="sm">Small</Button><Button icon={<span>＋</span>}>With icon</Button></div></Ex>
         <Ex label="IconButton"><div className="row"><IconButton label="Refresh">↻</IconButton><IconButton label="More" variant="ghost">⋯</IconButton><IconButton label="Delete" size="sm" variant="danger">×</IconButton></div></Ex>
       </Section>
@@ -140,13 +156,22 @@ export function Docs() {
       </Section>
 
       <Section id="display" title="Status and display" desc="Badge, StatusChip, Tag, Avatar, AvatarGroup, Kbd, Divider, Card, StatTile, RunBars.">
-        <Ex label="StatusChip"><div className="row">{(["running", "queued", "done", "failed", "paused", "waiting", "scheduled"] as const).map((s) => <StatusChip key={s} status={s} />)}</div></Ex>
-        <Ex label="Badge"><div className="row"><Badge>Neutral</Badge><Badge tone="ok">Healthy</Badge><Badge tone="warn">Slow</Badge><Badge tone="bad">Failed</Badge><Badge tone="accent">3 new</Badge></div></Ex>
+        <Ex label="StatusChip: the mark's shape shows the state, not only its colour"><div className="row">{(["running", "queued", "done", "failed", "paused", "waiting", "scheduled"] as const).map((s) => <StatusChip key={s} status={s} />)}</div></Ex>
+        <Ex label="Badge: soft, outline, dot for live state"><div style={{ display: "grid", gap: 8 }}>
+          <div className="row"><Badge>Neutral</Badge><Badge tone="ok">Healthy</Badge><Badge tone="warn">Slow</Badge><Badge tone="bad">Failed</Badge><Badge tone="accent">3 new</Badge></div>
+          <div className="row"><Badge variant="outline">Draft</Badge><Badge variant="outline" tone="accent">Beta</Badge><Badge tone="ok" dot>Live</Badge></div>
+        </div></Ex>
         <Ex label="Tag (removable)"><div className="row">{tags.map((t) => <Tag key={t} onRemove={() => setTags(tags.filter((x) => x !== t))}>{t}</Tag>)}{tags.length === 0 && <Button size="sm" onClick={() => setTags(["finance", "stripe", "daily"])}>Reset</Button>}</div></Ex>
         <Ex label="Avatars and keys"><div className="row"><Avatar name="Dana Kim" /><AvatarGroup names={["Dana Kim", "Priya Shah", "Tomás Rivera", "Leo Park", "Mia Chen"]} /><Kbd>⌘K</Kbd><Kbd>Esc</Kbd></div></Ex>
         <Ex label="StatTile"><StatTile label="Oldest" value="22 min" sub="R-8837 since 10:40" /></Ex>
         <Ex label="RunBars and Divider"><RunBars runs="oooooooooooooooooosffos-" /><Divider label="or" /><Divider /></Ex>
-        <Ex label="Card" wide><Card title="Card title" actions={<Button size="sm" variant="ghost">Action</Button>}>Cards group related content. Title and actions are optional.</Card></Ex>
+        <Ex label="Card: outline (default), filled, raised" wide>
+          <div className="doc-cols">
+            <Card title="Outline" actions={<Button size="sm" variant="ghost">Edit</Button>}>The default. A border, no shadow.</Card>
+            <Card variant="filled" title="Filled">A tinted ground for secondary groups.</Card>
+            <Card variant="raised" title="Raised">Only for panels that float over others.</Card>
+          </div>
+        </Ex>
       </Section>
 
       <Section id="feedback" title="Feedback and loading" desc="Banner, toast, Progress, Spinner, Skeleton, EmptyState, ErrorState, Tooltip.">

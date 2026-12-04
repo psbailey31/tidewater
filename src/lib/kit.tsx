@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Button } from "./core";
+import { Button, ToneIcon } from "./core";
 
 /* Page header used by every screen */
 export const Head = ({ crumb, title, sub, children }: { crumb: string; title: string; sub?: string; children?: ReactNode }) => (
@@ -14,11 +14,13 @@ export const Head = ({ crumb, title, sub, children }: { crumb: string; title: st
 );
 
 /* Banner: inline alert with an action */
-export function Banner({ tone = "bad", title, text, action, onAction }: { tone?: "bad" | "warn" | "ok"; title: string; text?: string; action?: string; onAction?: () => void }) {
+export function Banner({ tone = "bad", title, text, action, onAction, onDismiss }: { tone?: "bad" | "warn" | "ok" | "neutral"; title: string; text?: string; action?: string; onAction?: () => void; onDismiss?: () => void }) {
   return (
-    <div className={`tw-banner tw-banner--${tone}`} role="alert">
-      <div><strong>{title}</strong>{text && <div className="tw-sub">{text}</div>}</div>
+    <div className={`tw-banner tw-banner--${tone}`} role={tone === "bad" ? "alert" : "status"}>
+      <ToneIcon tone={tone} className="tw-banner__icon" />
+      <div className="tw-banner__text"><strong>{title}</strong>{text && <span>{text}</span>}</div>
       {action && <Button size="sm" onClick={onAction}>{action}</Button>}
+      {onDismiss && <button type="button" className="tw-toast__x" aria-label="Dismiss" onClick={onDismiss}>×</button>}
     </div>
   );
 }

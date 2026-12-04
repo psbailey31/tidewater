@@ -1,75 +1,132 @@
 /* Tidewater tokens.
-   Themes: data-theme="dusk" (dark, default) or "sand" (light), on any element.
-   Override any token on any element, e.g. style="--accent: #b9c6ff". */
+   Colour roles follow the Radix idea of giving every step one job (fill, border, text),
+   radius follows the element's role (control, chip, panel, floating) like Geist's materials.
+   Themes: data-theme="dusk" | "sand". Shape: data-radius="none|small|medium|large". Density: data-density="compact|comfortable". */
+
 :root, [data-theme="dusk"] {
-  --font: "Inter", "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "JetBrains Mono", "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 16px;
-  --accent: #7fd6c2;
-  --accent-ink: #06231d;
-  --ok: #6fd3a0;
-  --warn: #f0c26a;
-  --bad: #f28479;
+  /* Type. Body and display are separate roles so a brand can give headings their own face. */
+  --font-body: ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
+  --font: var(--font-body);
+  --mono: var(--font-mono);
 
-  --bg: #0c0e12;
-  --surface: #13161c;
-  --surface-2: #1a1e25;
-  --surface-3: #21262e;
-  --field: #0f1216;
-  --hover: rgba(255, 255, 255, 0.025);
-  --line: rgba(255, 255, 255, 0.07);
-  --line-strong: rgba(255, 255, 255, 0.12);
-  --text: #e9ecf1;
-  --muted: #8a94a3;
-  --muted-2: #5d6673;
+  /* Neutrals: warm charcoal, not blue-black, so the accent is the only cool note. */
+  --bg: #171615;
+  --surface: #1d1c1a;
+  --surface-2: #252421;
+  --surface-3: #2d2b28;
+  --field: #141312;
+  --hover: #22211e;
+  --line: #34322e;
+  --line-strong: #45423d;
+  --text: #edebe7;
+  --muted: #a6a199;      /* 6.6:1 on --surface */
+  --muted-2: #77736c;    /* placeholders and disabled only */
 
-  --sheen: rgba(255, 255, 255, 0.025);
-  --inner: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -8px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 60px -12px rgba(0, 0, 0, 0.6), 0 8px 20px -6px rgba(0, 0, 0, 0.4);
-  --overlay: rgba(4, 6, 9, 0.6);
+  /* Primary actions use ink, the strongest neutral. The accent is reserved for selection, focus, links and data. */
+  --ink: #edebe7;
+  --ink-text: #171615;
+  --ink-hover: #ffffff;
+
+  --accent: #6f9bff;
+  --accent-ink: #0d1530;
+
+  /* Status: each colour has one meaning. */
+  --ok: #6cc28e;
+  --warn: #e5b45a;
+  --bad: #ef7d6e;
+  --info: var(--accent);
+
+  /* Derived steps. Change --accent or a status colour and these follow. */
+  --accent-soft: color-mix(in srgb, var(--accent) 15%, var(--surface));
+  --accent-line: color-mix(in srgb, var(--accent) 45%, var(--line));
+  --accent-text: color-mix(in srgb, var(--accent) 75%, var(--text));
+  --ok-soft: color-mix(in srgb, var(--ok) 13%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 13%, var(--surface));
+  --bad-soft: color-mix(in srgb, var(--bad) 13%, var(--surface));
+
+  /* Shape by role. --rf scales every radius at once (set by data-radius). */
+  --rf: 1;
+  --r-chip: calc(4px * var(--rf));
+  --r-control: calc(7px * var(--rf));
+  --r-panel: calc(10px * var(--rf));
+  --r-float: calc(10px * var(--rf));
+  --r-modal: calc(14px * var(--rf));
+  --r-sm: var(--r-chip);
+  --r-md: var(--r-control);
+  --r-lg: var(--r-panel);
+
+  /* Size. Controls follow density. */
+  --h-control: 34px;
+  --h-control-sm: 28px;
+  --pad-cell: 11px;
+
+  /* Elevation only for things that float above the page. Panels sit flat. */
+  --shadow: none;
+  --shadow-float: 0 8px 24px -6px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--line-strong);
+  --shadow-modal: 0 24px 64px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line-strong);
+  --shadow-lg: var(--shadow-float);
+  --ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+  --overlay: rgba(10, 9, 8, 0.72);
+
+  /* Legacy aliases kept for 0.3 code. */
+  --inner: none;
+  --sheen: transparent;
 }
 
 [data-theme="sand"] {
-  --accent-ink: #ffffff;
-  --ok: #24935a;
-  --warn: #b07418;
-  --bad: #c8463a;
-
-  --bg: #f5f3ee;
-  --surface: #fffefb;
-  --surface-2: #f2efe8;
+  --bg: #f6f5f2;
+  --surface: #ffffff;
+  --surface-2: #f1efeb;
   --surface-3: #ffffff;
   --field: #ffffff;
-  --hover: rgba(40, 30, 10, 0.025);
-  --line: rgba(40, 30, 10, 0.09);
-  --line-strong: rgba(40, 30, 10, 0.15);
-  --text: #1b1f26;
-  --muted: #687080;
-  --muted-2: #a0a6b0;
+  --hover: #f7f6f3;
+  --line: #e2dfd9;
+  --line-strong: #cdc9c1;
+  --text: #1c1b19;
+  --muted: #625e57;      /* 6.2:1 on white */
+  --muted-2: #9a958d;
 
-  --sheen: rgba(255, 255, 255, 0.6);
-  --inner: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --shadow: 0 1px 2px rgba(40, 30, 10, 0.05), 0 8px 24px -10px rgba(40, 30, 10, 0.12);
-  --shadow-lg: 0 24px 60px -16px rgba(40, 30, 10, 0.28), 0 6px 16px -6px rgba(40, 30, 10, 0.12);
-  --overlay: rgba(30, 25, 15, 0.3);
+  --ink: #1c1b19;
+  --ink-text: #ffffff;
+  --ink-hover: #000000;
+
+  --accent: #2f5fd0;
+  --accent-ink: #ffffff;
+  --ok: #1f8a52;
+  --warn: #a86a0c;
+  --bad: #c2412f;
+
+  --accent-text: color-mix(in srgb, var(--accent) 85%, var(--text));
+  --shadow-float: 0 8px 24px -8px rgba(30, 25, 15, 0.22), 0 0 0 1px var(--line);
+  --shadow-modal: 0 24px 64px -16px rgba(30, 25, 15, 0.3), 0 0 0 1px var(--line);
+  --ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+  --overlay: rgba(28, 27, 25, 0.38);
 }
+
+[data-radius="none"] { --rf: 0; }
+[data-radius="small"] { --rf: 0.6; }
+[data-radius="large"] { --rf: 1.5; }
+[data-density="compact"] { --h-control: 30px; --h-control-sm: 24px; --pad-cell: 7px; }
 
 /* Applied by <ThemeProvider>. Add class="tw-root" yourself if you skip the provider. */
 .tw-root {
   background: var(--bg);
   color: var(--text);
-  font: 14px/1.45 var(--font);
-  font-feature-settings: "cv11", "ss01";
+  font: 14px/1.5 var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 .tw-root *, .tw-root *::before, .tw-root *::after { box-sizing: border-box; }
 .tw-root button, .tw-root input, .tw-root select, .tw-root textarea { font: inherit; color: inherit; }
-.tw-root ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+.tw-root ::selection { background: var(--accent-soft); color: var(--text); }
+.tw-root h1, .tw-root h2, .tw-root h3 { font-family: var(--font-display); }
+
+/* Type helpers: mono is for data (IDs, times, counts), never for labels. */
+.tw-mono { font-family: var(--font-mono); font-size: 12px; }
+.tw-num { font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) {
   .tw-root *, .tw-root *::before, .tw-root *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

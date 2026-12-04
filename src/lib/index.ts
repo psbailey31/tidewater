@@ -7,7 +7,7 @@ export type { ThemeName } from "./theme";
 
 export {
   Button, IconButton, Card, Badge, Kbd, Avatar, Field, Input, Select, Switch,
-  Tabs, Segmented, Table, EmptyState, Modal, ToastProvider, useToast, Dropdown, cx,
+  Tabs, Segmented, Table, EmptyState, Modal, ToastProvider, useToast, Dropdown, ToneIcon, cx,
 } from "./core";
 export type { ButtonProps, CardProps, Column, MenuGroup, TabItem, Tone, ToastOptions } from "./core";
 export { Portal, useFocusTrap, useScrollLock, useEscape } from "./a11y";

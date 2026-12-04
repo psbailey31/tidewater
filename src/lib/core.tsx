@@ -7,7 +7,7 @@ export type Tone = "neutral" | "ok" | "warn" | "bad" | "accent";
 
 /* ---------- Button ---------- */
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "default" | "primary" | "ghost" | "danger";
+  variant?: "default" | "primary" | "accent" | "soft" | "ghost" | "danger";
   size?: "sm" | "md" | "lg";
   loading?: boolean;
   icon?: ReactNode;
@@ -35,11 +35,12 @@ export const IconButton = forwardRef<HTMLButtonElement, Omit<ButtonProps, "icon"
 /* ---------- Card ---------- */
 export type CardProps = Omit<HTMLAttributes<HTMLElement>, "title"> & {
   title?: ReactNode; subtitle?: ReactNode; actions?: ReactNode; footer?: ReactNode;
-  padding?: "none" | "sm" | "md"; interactive?: boolean;
+  padding?: "none" | "sm" | "md"; interactive?: boolean; variant?: "outline" | "filled" | "raised";
 };
-export function Card({ title, subtitle, actions, footer, children, padding = "md", interactive, className, ...p }: CardProps) {
+export function Card({ title, subtitle, actions, footer, children, padding = "md", interactive, variant = "outline", className, ...p }: CardProps) {
   return (
-    <section {...p} className={cx("tw-card", interactive && "tw-card--interactive", className)}>
+    <section tabIndex={interactive ? 0 : undefined} {...p}
+      className={cx("tw-card", variant !== "outline" && `tw-card--${variant}`, interactive && "tw-card--interactive", className)}>
       {(title || actions) && (
         <header className="tw-card__head">
           <div>{title && <h3 className="tw-card__title">{title}</h3>}{subtitle && <div className="tw-card__sub">{subtitle}</div>}</div>
@@ -53,8 +54,9 @@ export function Card({ title, subtitle, actions, footer, children, padding = "md
 }
 
 /* ---------- Badge / Kbd / Avatar ---------- */
-export function Badge({ tone = "neutral", dot = true, children, className }: { tone?: Tone; dot?: boolean; children: ReactNode; className?: string }) {
-  return <span className={cx("tw-badge", tone !== "neutral" && `tw-badge--${tone}`, !dot && "tw-badge--nodot", className)}>{children}</span>;
+/** Small label. Tones carry meaning; use `dot` only when the badge reports a live state. */
+export function Badge({ tone = "neutral", variant = "soft", dot = false, children, className }: { tone?: Tone; variant?: "soft" | "outline"; dot?: boolean; children: ReactNode; className?: string }) {
+  return <span className={cx("tw-badge", tone !== "neutral" && `tw-badge--${tone}`, variant === "outline" && "tw-badge--outline", dot && "tw-badge--dot", className)}>{children}</span>;
 }
 export const Kbd = ({ children }: { children: ReactNode }) => <kbd className="tw-kbd">{children}</kbd>;
 
@@ -163,7 +165,7 @@ export function Table<R>({ columns, rows, rowKey, empty, onRowClick }: { columns
 export function EmptyState({ title, hint, icon, action }: { title: string; hint?: ReactNode; icon?: ReactNode; action?: ReactNode }) {
   return (
     <div className="tw-empty">
-      <span className="tw-empty__icon" aria-hidden="true">{icon ?? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M3 9h18" /></svg>}</span>
+      {icon && <span className="tw-empty__icon" aria-hidden="true">{icon}</span>}
       <strong>{title}</strong>{hint && <span>{hint}</span>}
       {action && <div className="tw-empty__action">{action}</div>}
     </div>
@@ -224,6 +226,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           {items.map((t) => (
             <div key={t.id} className={cx("tw-toast", t.tone && t.tone !== "neutral" && `tw-toast--${t.tone}`)} data-state={t.leaving ? "closed" : "open"}
               role={t.tone === "bad" ? "alert" : "status"}>
+              <ToneIcon tone={t.tone} className="tw-toast__icon" />
               <div className="tw-toast__text"><strong>{t.text}</strong>{t.description && <span>{t.description}</span>}</div>
               {t.action && <button type="button" className="tw-toast__action" onClick={() => { t.action!.onClick(); dismiss(t.id); }}>{t.action.label}</button>}
               <button type="button" className="tw-toast__x" aria-label="Dismiss" onClick={() => dismiss(t.id)}>×</button>
@@ -281,4 +284,13 @@ export function Dropdown<T extends string>({ label, value, groups, onChange, pla
       )}
     </div>
   );
+}
+
+/* Small line icons for tones. Shape differs per tone so colour is not the only signal. */
+export function ToneIcon({ tone = "neutral", className }: { tone?: "neutral" | "ok" | "warn" | "bad" | "accent"; className?: string }) {
+  const common = { width: 16, height: 16, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true, className };
+  if (tone === "ok") return <svg {...common}><circle cx="8" cy="8" r="6.25" /><path d="M5.5 8.2l1.8 1.8 3.2-3.6" /></svg>;
+  if (tone === "bad") return <svg {...common}><circle cx="8" cy="8" r="6.25" /><path d="M8 4.8v3.7M8 10.9v.1" /></svg>;
+  if (tone === "warn") return <svg {...common}><path d="M8 2.2l6.2 11H1.8z" /><path d="M8 6.5v3M8 11.3v.1" /></svg>;
+  return <svg {...common}><circle cx="8" cy="8" r="6.25" /><path d="M8 7.3v3.9M8 4.9v.1" /></svg>;
 }
