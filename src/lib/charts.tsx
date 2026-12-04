@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 /* Dependency-free SVG charts. All colours come from CSS variables. */
 const W = 480, H = 200, P = { l: 28, r: 8, t: 10, b: 22 };
 
@@ -123,5 +124,64 @@ export function Sparkline({ data, width = 96, height = 28 }: { data: number[]; w
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
       <polyline points={pts.join(" ")} fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+/** Halftone field: a grid of dots whose size follows the data. Original take on a dot-matrix chart. */
+export function HalftoneChart({ data, rows = 12, labels }: { data: number[]; rows?: number; labels?: string[] }) {
+  const max = Math.max(...data, 1);
+  const cw = (W - P.l - P.r) / data.length;
+  const ch = (H - P.t - P.b) / rows;
+  const dots: ReactElement[] = [];
+  data.forEach((v, i) => {
+    const fill = (v / max) * rows;
+    for (let r = 0; r < rows; r++) {
+      const level = Math.max(0, Math.min(1, fill - r));
+      const rad = Math.max(0.6, level * Math.min(cw, ch) * 0.42);
+      dots.push(<circle key={`${i}-${r}`} cx={P.l + cw * (i + 0.5)} cy={H - P.b - ch * (r + 0.5)} r={rad}
+        fill={level > 0 ? "var(--accent)" : "var(--line)"} opacity={level > 0 ? 0.35 + level * 0.65 : 1} />);
+    }
+  });
+  return (
+    <svg className="tw-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Halftone chart">
+      {dots}
+      {labels?.map((l, i) => (
+        <text key={i} x={P.l + (i / (labels.length - 1 || 1)) * (W - P.l - P.r)} y={H - 6} textAnchor="middle">{l}</text>
+      ))}
+    </svg>
+  );
+}
+
+/** Ridgeline: several series stacked as overlapping filled curves. */
+export function RidgelineChart({ series, overlap = 1.8 }: { series: { label: string; data: number[] }[]; overlap?: number }) {
+  const n = series.length;
+  const band = (H - P.t - P.b) / n;
+  const max = Math.max(...series.flatMap((s) => s.data), 1);
+  return (
+    <svg className="tw-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Ridgeline chart">
+      {series.map((s, k) => {
+        const base = P.t + band * (k + 1);
+        const pts = s.data.map((v, i) => [x(i, s.data.length), base - (v / max) * band * overlap] as const);
+        const line = pts.map(([px, py], i) => `${i ? "L" : "M"}${px.toFixed(1)},${py.toFixed(1)}`).join(" ");
+        const area = `${line} L${pts[pts.length - 1][0]},${base} L${pts[0][0]},${base} Z`;
+        return (
+          <g key={s.label}>
+            <path d={area} fill="var(--surface)" />
+            <path d={area} fill="var(--accent)" opacity={0.12 + (k / n) * 0.25} />
+            <path d={line} fill="none" stroke="var(--accent)" strokeWidth={1.4} />
+            <text x={2} y={base - 2}>{s.label}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/** Small legend row for any chart. */
+export function Legend({ items }: { items: { label: string; color: string }[] }) {
+  return (
+    <div className="tw-legend">
+      {items.map((i) => <span key={i.label}><span className="tw-legend__dot" style={{ background: i.color }} />{i.label}</span>)}
+    </div>
   );
 }

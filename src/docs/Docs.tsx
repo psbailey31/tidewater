@@ -1,0 +1,257 @@
+import { useCallback, useState } from "react";
+import type { ReactNode } from "react";
+import {
+  AreaChart, Avatar, AvatarGroup, Badge, Banner, BarChart, Breadcrumb, Button, Card, Checkbox, ChoiceCard, CommandPalette,
+  DataTable, Divider, Donut, Drawer, EmptyState, ErrorState, Feed, Field, Filter, HalftoneChart, IconButton, Input, Kbd,
+  Legend, LineChart, Menu, Modal, PageTitle, Pagination, Popover, Progress, RadioGroup, RidgelineChart, RunBars, SearchInput,
+  Segmented, Select, Skeleton, Slider, Sparkline, Spinner, StatTile, StatusChip, Stepper, Switch, Tabs, Tag, Textarea,
+  TideChart, Tooltip, Tree, useHotkey, useTheme, useToast,
+} from "../lib";
+import type { DataColumn } from "../lib";
+
+const RUNS = [2, 3, 2, 4, 6, 9, 14, 22, 30, 38, 44, 40, 36, 33, 38, 42, 35, 28, 22, 18, 14, 10, 6, 4];
+const HOURS = ["00", "06", "12", "18", "24"];
+
+/* Docs scaffolding: a section with a title, a one-line description, and labelled examples. */
+function Section({ id, title, desc, children }: { id: string; title: string; desc: string; children: ReactNode }) {
+  return (
+    <section id={id} className="doc-sec">
+      <h2>{title}</h2><p className="tw-sub">{desc}</p>
+      <div className="doc-grid">{children}</div>
+    </section>
+  );
+}
+const Ex = ({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) => (
+  <div className={`doc-ex${wide ? " doc-ex--wide" : ""}`}><div className="doc-ex__label">{label}</div><div className="doc-ex__body">{children}</div></div>
+);
+
+export const DOC_SECTIONS = [
+  ["foundations", "Foundations"], ["buttons", "Buttons"], ["forms", "Form controls"], ["display", "Status and display"],
+  ["feedback", "Feedback and loading"], ["navigation", "Navigation"], ["overlays", "Overlays"], ["data", "Data"],
+  ["patterns", "Patterns"], ["charts", "Charts"],
+] as const;
+
+type Row = { id: string; name: string; owner: string; runs: number; status: "done" | "failed" | "running" | "queued" };
+const ROWS: Row[] = [
+  { id: "R-8841", name: "Invoice reconciliation", owner: "Dana Kim", runs: 214, status: "failed" },
+  { id: "R-8839", name: "Expense sync", owner: "Priya Shah", runs: 212, status: "done" },
+  { id: "R-8846", name: "Payroll export", owner: "Dana Kim", runs: 48, status: "running" },
+  { id: "R-8848", name: "Vendor renewals", owner: "Tomás Rivera", runs: 14, status: "queued" },
+];
+
+export function Docs() {
+  const toast = useToast();
+  const { theme, accent } = useTheme();
+  const [seg, setSeg] = useState("week");
+  const [tab, setTab] = useState("active");
+  const [sw, setSw] = useState(true);
+  const [radio, setRadio] = useState("schedule");
+  const [slider, setSlider] = useState(40);
+  const [choice, setChoice] = useState("a");
+  const [tags, setTags] = useState(["finance", "stripe", "daily"]);
+  const [page, setPage] = useState(2);
+  const [step, setStep] = useState(1);
+  const [tree, setTree] = useState("recon");
+  const [sel, setSel] = useState<string[]>(["R-8839"]);
+  const [modal, setModal] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  const [palette, setPalette] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const openPalette = useCallback(() => setPalette(true), []);
+  useHotkey("k", openPalette);
+
+  const cols: DataColumn<Row>[] = [
+    { key: "id", header: "Run", render: (r) => <span className="tw-sub">{r.id}</span>, sort: (r) => r.id },
+    { key: "n", header: "Workflow", render: (r) => r.name, sort: (r) => r.name },
+    { key: "o", header: "Owner", render: (r) => r.owner, sort: (r) => r.owner },
+    { key: "r", header: "Items", render: (r) => r.runs, sort: (r) => r.runs, align: "right" },
+    { key: "s", header: "Status", render: (r) => <StatusChip status={r.status} /> },
+  ];
+
+  return (
+    <div className="docs">
+      <PageTitle crumbs={["Tidewater", "Library"]} title="Component library"
+        subtitle={`Theme ${theme} · accent ${accent} · press ⌘K for the command palette`}
+        actions={<><Button onClick={openPalette}>Command palette <Kbd>⌘K</Kbd></Button></>} />
+      <nav className="doc-index">{DOC_SECTIONS.map(([id, t]) => <a key={id} href={`#${id}`}>{t}</a>)}</nav>
+
+      <Section id="foundations" title="Foundations" desc="Colour tokens. Every component reads these CSS variables, so a theme is one set of overrides.">
+        <Ex label="Surfaces and text" wide>
+          <div className="doc-swatches">
+            {["bg", "surface", "surface-2", "line", "text", "muted", "accent", "ok", "warn", "bad"].map((t) => (
+              <div key={t}><span style={{ background: `var(--${t})` }} /><code>--{t}</code></div>
+            ))}
+          </div>
+        </Ex>
+        <Ex label="Type">
+          <div style={{ display: "grid", gap: 6 }}>
+            <span style={{ fontSize: 28, letterSpacing: "-.02em" }}>Page title 28</span>
+            <span style={{ fontWeight: 600 }}>Card title 14 / 600</span><span>Body 14</span>
+            <span className="tw-sub">Mono caption 11 · R-8841</span>
+          </div>
+        </Ex>
+      </Section>
+
+      <Section id="buttons" title="Buttons" desc="Button, IconButton. Variants, sizes, loading and disabled.">
+        <Ex label="Variants"><div className="row"><Button>Default</Button><Button variant="primary">Primary</Button><Button variant="ghost">Ghost</Button><Button variant="danger">Danger</Button></div></Ex>
+        <Ex label="States"><div className="row"><Button disabled>Disabled</Button><Button variant="primary" loading>Saving</Button><Button size="sm">Small</Button><Button icon={<span>＋</span>}>With icon</Button></div></Ex>
+        <Ex label="IconButton"><div className="row"><IconButton label="Refresh">↻</IconButton><IconButton label="More" variant="ghost">⋯</IconButton><IconButton label="Delete" size="sm" variant="danger">×</IconButton></div></Ex>
+      </Section>
+
+      <Section id="forms" title="Form controls" desc="Field, Input, SearchInput, Textarea, Select, Checkbox, RadioGroup, Switch, Slider, Segmented, ChoiceCard.">
+        <Ex label="Input states">
+          <div style={{ display: "grid", gap: 12 }}>
+            <Field label="Default" hint="Shown in runs and alerts">{(id) => <Input id={id} placeholder="Workflow name" />}</Field>
+            <Field label="Error" error="A name is required">{(id) => <Input id={id} aria-invalid defaultValue="" />}</Field>
+            <Field label="Disabled">{(id) => <Input id={id} disabled defaultValue="Locked value" />}</Field>
+          </div>
+        </Ex>
+        <Ex label="Search, textarea, select">
+          <div style={{ display: "grid", gap: 12 }}>
+            <SearchInput placeholder="Search" shortcut="⌘K" aria-label="Search" />
+            <Field label="Notes">{(id) => <Textarea id={id} placeholder="Why this workflow exists" />}</Field>
+            <Field label="Owner">{(id) => <Select id={id}><option>Dana Kim</option><option>Priya Shah</option></Select>}</Field>
+          </div>
+        </Ex>
+        <Ex label="Checkbox">
+          <div style={{ display: "grid", gap: 10 }}>
+            <Checkbox label="Checked" defaultChecked /><Checkbox label="Unchecked" description="With a description line" />
+            <Checkbox label="Indeterminate" indeterminate readOnly /><Checkbox label="Disabled" disabled />
+          </div>
+        </Ex>
+        <Ex label="RadioGroup">
+          <RadioGroup name="trigger" label="Trigger" value={radio} onChange={setRadio} options={[
+            { value: "schedule", label: "On a schedule" }, { value: "event", label: "When an app sends an event" }, { value: "manual", label: "By hand", disabled: true },
+          ]} />
+        </Ex>
+        <Ex label="Switch, slider, segmented">
+          <div style={{ display: "grid", gap: 14 }}>
+            <div className="row"><Switch checked={sw} onChange={setSw} label="Alerts" /><span>Alerts {sw ? "on" : "off"}</span></div>
+            <Slider label="Retry delay" value={slider} onChange={setSlider} max={60} unit=" s" />
+            <Segmented value={seg} onChange={setSeg} items={[{ id: "day", label: "Today" }, { id: "week", label: "7 days" }, { id: "month", label: "30 days" }]} />
+          </div>
+        </Ex>
+        <Ex label="ChoiceCard">
+          <div style={{ display: "grid", gap: 8 }} role="radiogroup" aria-label="Plan">
+            <ChoiceCard title="Daily" text="Runs every weekday" selected={choice === "a"} onSelect={() => setChoice("a")} />
+            <ChoiceCard title="Webhook" text="Runs when Stripe sends an event" selected={choice === "b"} onSelect={() => setChoice("b")} />
+          </div>
+        </Ex>
+      </Section>
+
+      <Section id="display" title="Status and display" desc="Badge, StatusChip, Tag, Avatar, AvatarGroup, Kbd, Divider, Card, StatTile, RunBars.">
+        <Ex label="StatusChip"><div className="row">{(["running", "queued", "done", "failed", "paused", "waiting", "scheduled"] as const).map((s) => <StatusChip key={s} status={s} />)}</div></Ex>
+        <Ex label="Badge"><div className="row"><Badge>Neutral</Badge><Badge tone="ok">Healthy</Badge><Badge tone="warn">Slow</Badge><Badge tone="bad">Failed</Badge><Badge tone="accent">3 new</Badge></div></Ex>
+        <Ex label="Tag (removable)"><div className="row">{tags.map((t) => <Tag key={t} onRemove={() => setTags(tags.filter((x) => x !== t))}>{t}</Tag>)}{tags.length === 0 && <Button size="sm" onClick={() => setTags(["finance", "stripe", "daily"])}>Reset</Button>}</div></Ex>
+        <Ex label="Avatars and keys"><div className="row"><Avatar name="Dana Kim" /><AvatarGroup names={["Dana Kim", "Priya Shah", "Tomás Rivera", "Leo Park", "Mia Chen"]} /><Kbd>⌘K</Kbd><Kbd>Esc</Kbd></div></Ex>
+        <Ex label="StatTile"><StatTile label="Oldest" value="22 min" sub="R-8837 since 10:40" /></Ex>
+        <Ex label="RunBars and Divider"><RunBars runs="oooooooooooooooooosffos-" /><Divider label="or" /><Divider /></Ex>
+        <Ex label="Card" wide><Card title="Card title" actions={<Button size="sm" variant="ghost">Action</Button>}>Cards group related content. Title and actions are optional.</Card></Ex>
+      </Section>
+
+      <Section id="feedback" title="Feedback and loading" desc="Banner, toast, Progress, Spinner, Skeleton, EmptyState, ErrorState, Tooltip.">
+        <Ex label="Banner" wide>
+          <div style={{ display: "grid", gap: 8 }}>
+            <Banner title="Stripe is returning 502 errors" text="41 runs are queued behind it." action="Retry now" onAction={() => toast("Retrying")} />
+            <Banner tone="warn" title="Okta token expires in 3 days" />
+            <Banner tone="ok" title="Test run passed" text="214 invoices checked, nothing posted." />
+          </div>
+        </Ex>
+        <Ex label="Toast"><div className="row"><Button onClick={() => toast("Workflow saved")}>Show toast</Button></div></Ex>
+        <Ex label="Tooltip"><div className="row"><Tooltip text="Retries every 5 minutes"><Button>Hover or focus me</Button></Tooltip><Tooltip text="Below" side="bottom"><Button variant="ghost">Bottom</Button></Tooltip></div></Ex>
+        <Ex label="Progress"><div style={{ display: "grid", gap: 12 }}><Progress label="API quota" value={72} /><Progress label="Near limit" value={94} tone="bad" /></div></Ex>
+        <Ex label="Spinner and Skeleton">
+          <div style={{ display: "grid", gap: 10 }}>
+            <div className="row"><Spinner size="sm" /><Spinner /><Spinner size="lg" /></div>
+            <div className="row"><Skeleton width={30} height={30} round /><div style={{ flex: 1, display: "grid", gap: 6 }}><Skeleton width="60%" /><Skeleton width="40%" height={10} /></div></div>
+          </div>
+        </Ex>
+        <Ex label="EmptyState"><EmptyState title="No runs yet" hint="Runs appear once a workflow fires." /></Ex>
+        <Ex label="ErrorState"><ErrorState detail="NetSuite did not answer within 30 seconds." onRetry={() => toast("Retrying")} /></Ex>
+      </Section>
+
+      <Section id="navigation" title="Navigation" desc="Tabs, Breadcrumb, Pagination, Stepper, Tree, Filter. Sidebar, NavGroup and NavItem are shown in the app shell on the left.">
+        <Ex label="Tabs" wide><Tabs value={tab} onChange={setTab} items={[{ id: "active", label: "Active · 18" }, { id: "paused", label: "Paused · 4" }, { id: "drafts", label: "Drafts · 2" }]} /></Ex>
+        <Ex label="Breadcrumb"><Breadcrumb items={[{ label: "Workflows", href: "#" }, { label: "Finance", href: "#" }, { label: "Invoice recon" }]} /></Ex>
+        <Ex label="Pagination"><Pagination page={page} pages={4} onChange={setPage} note={`Page ${page} of 4`} /></Ex>
+        <Ex label="Stepper" wide><Stepper steps={["Trigger", "Steps", "Review"]} current={step} onGo={setStep} /></Ex>
+        <Ex label="Tree">
+          <Tree selected={tree} onSelect={setTree} defaultOpen={["fin"]} nodes={[
+            { id: "fin", label: "Finance", count: 13, children: [{ id: "close", label: "Month-end close", count: 6 }, { id: "recon", label: "Invoice recon", count: 4 }] },
+            { id: "ppl", label: "People ops", count: 5, children: [{ id: "on", label: "Onboarding", count: 3 }] },
+            { id: "it", label: "IT & access", count: 6 },
+          ]} />
+        </Ex>
+        <Ex label="Filter"><div className="row"><Filter label="Folder" value="All folders" onChange={() => {}} options={["All folders", "Finance"]} /><Filter label="Owner" value="Any owner" onChange={() => {}} options={["Any owner", "Dana Kim"]} /></div></Ex>
+      </Section>
+
+      <Section id="overlays" title="Overlays" desc="Menu, Popover, Modal, Drawer, CommandPalette. All close with Esc or a click outside.">
+        <Ex label="Menu (arrow keys work)">
+          <Menu trigger={(p) => <Button {...p}>Actions ▾</Button>} items={[
+            { type: "label", label: "Run" }, { label: "Run now", shortcut: "R", onSelect: () => toast("Run started") },
+            { label: "Duplicate", onSelect: () => toast("Duplicated") }, { label: "Archive", disabled: true, onSelect: () => {} },
+            { type: "divider" }, { label: "Delete", danger: true, onSelect: () => toast("Deleted") },
+          ]} />
+        </Ex>
+        <Ex label="Popover">
+          <Popover trigger={(p) => <Button {...p}>Filters</Button>}>
+            <div style={{ display: "grid", gap: 10 }}><Checkbox label="Only failed" /><Checkbox label="Only mine" defaultChecked /></div>
+          </Popover>
+        </Ex>
+        <Ex label="Modal, Drawer, Palette"><div className="row"><Button onClick={() => setModal(true)}>Modal</Button><Button onClick={() => setDrawer(true)}>Drawer</Button><Button onClick={openPalette}>Palette</Button></div></Ex>
+      </Section>
+
+      <Section id="data" title="Data" desc="DataTable with sortable headers, row selection, compact density and loading. Table is the simpler version.">
+        <Ex label={`DataTable · ${sel.length} selected · click headers to sort`} wide>
+          <div className="row" style={{ marginBottom: 10 }}><Button size="sm" onClick={() => { setLoading(true); setTimeout(() => setLoading(false), 1500); }}>Simulate loading</Button></div>
+          <DataTable columns={cols} rows={ROWS} rowKey={(r) => r.id} selectable selected={sel} onSelectChange={setSel} loading={loading} />
+        </Ex>
+        <Ex label="Compact density, empty" wide>
+          <DataTable columns={cols} rows={ROWS.slice(0, 2)} rowKey={(r) => r.id} density="compact" />
+          <DataTable columns={cols} rows={[]} rowKey={(r) => r.id} empty={<EmptyState title="No runs match" hint="Clear the filters to see all runs." />} />
+        </Ex>
+      </Section>
+
+      <Section id="patterns" title="Patterns" desc="Feed and PageTitle, for activity lists and page headers.">
+        <Ex label="Feed">
+          <Feed items={[
+            { title: "Expense sync finished", sub: "R-8839 · 212 receipts", when: "11:00", tone: "ok" },
+            { title: "Invoice reconciliation failed", sub: "R-8841 · Stripe 502", when: "09:40", tone: "bad" },
+            { title: "Priya Shah edited Payroll export", sub: "Changed the export folder", when: "Yesterday" },
+          ]} />
+        </Ex>
+        <Ex label="PageTitle"><PageTitle crumbs={["Workflows", "Finance"]} title="Invoice recon" subtitle="stripe → netsuite" actions={<Button variant="primary" size="sm">Run now</Button>} /></Ex>
+      </Section>
+
+      <Section id="charts" title="Charts" desc="Plain SVG, no chart library. Colours follow the accent.">
+        <Ex label="TideChart"><TideChart data={RUNS} labels={HOURS} /></Ex>
+        <Ex label="HalftoneChart"><HalftoneChart data={RUNS} labels={HOURS} /></Ex>
+        <Ex label="RidgelineChart">
+          <RidgelineChart series={["Mon", "Tue", "Wed", "Thu", "Fri"].map((d, k) => ({ label: d, data: RUNS.map((v, i) => Math.max(1, v * (0.6 + ((i * (k + 3)) % 7) / 10))) }))} />
+        </Ex>
+        <Ex label="BarChart"><BarChart data={RUNS.slice(4, 16)} highlight={6} /></Ex>
+        <Ex label="AreaChart"><AreaChart data={RUNS} labels={HOURS} /></Ex>
+        <Ex label="LineChart and Legend"><Legend items={[{ label: "Runs", color: "var(--accent)" }]} /><LineChart data={RUNS} labels={HOURS} /></Ex>
+        <Ex label="Donut"><div className="row"><Donut parts={[{ label: "Done", value: 310, color: "var(--accent)" }, { label: "Queued", value: 22, color: "var(--warn)" }, { label: "Failed", value: 8, color: "var(--bad)" }]} /><Legend items={[{ label: "Done", color: "var(--accent)" }, { label: "Queued", color: "var(--warn)" }, { label: "Failed", color: "var(--bad)" }]} /></div></Ex>
+        <Ex label="Sparkline"><div className="row"><Sparkline data={RUNS} /><Sparkline data={[...RUNS].reverse()} width={160} height={36} /></div></Ex>
+      </Section>
+
+      <Modal open={modal} title="Delete workflow?" onClose={() => setModal(false)}
+        actions={<><Button onClick={() => setModal(false)}>Cancel</Button><Button variant="danger" onClick={() => { setModal(false); toast("Deleted"); }}>Delete</Button></>}>
+        Runs already finished stay in the history.
+      </Modal>
+      <Drawer open={drawer} title="Edit step" onClose={() => setDrawer(false)}
+        footer={<><Button onClick={() => setDrawer(false)}>Cancel</Button><Button variant="primary" onClick={() => setDrawer(false)}>Save</Button></>}>
+        <div style={{ display: "grid", gap: 14 }}>
+          <Field label="Step name">{(id) => <Input id={id} defaultValue="Pull refunds" />}</Field>
+          <Checkbox label="Retry failed runs" defaultChecked />
+        </div>
+      </Drawer>
+      <CommandPalette open={palette} onClose={() => setPalette(false)} commands={[
+        ...DOC_SECTIONS.map(([id, t]) => ({ id, label: `Go to ${t}`, group: "Library", run: () => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }) })),
+        { id: "toast", label: "Show a toast", group: "Actions", hint: "T", run: () => toast("Hello from the palette") },
+        { id: "modal", label: "Open modal", group: "Actions", run: () => setModal(true) },
+      ]} />
+    </div>
+  );
+}

@@ -1,0 +1,50 @@
+/* Demo and docs app only. Not part of the published library. */
+html, body, #root { margin: 0; min-height: 100%; }
+.app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+.side { position: sticky; top: 0; height: 100vh; }
+.side__logo { width: 24px; height: 24px; border-radius: 8px; background: var(--accent); }
+.main { padding: 26px 30px 110px; display: grid; gap: 18px; align-content: start; max-width: 1200px; min-width: 0; }
+
+/* Example screens */
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.top h1 { margin: 2px 0 0; font-size: 28px; font-weight: 500; letter-spacing: -.02em; }
+.crumb { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.grid2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }
+.hero { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: center; }
+.big { font-size: 64px; font-weight: 300; letter-spacing: -.04em; line-height: 1; }
+.queue { display: grid; gap: 10px; }
+.q-item { padding: 12px; border-radius: var(--r-md); background: var(--surface-2); display: grid; gap: 8px; }
+.kit { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.steps { display: grid; }
+.step { display: grid; grid-template-columns: 24px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.step__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); justify-self: center; }
+.step__dot--bad { background: var(--bad); } .step__dot--idle { background: var(--line); }
+
+/* Preview bar */
+.pbar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); max-width: 96vw; flex-wrap: wrap; justify-content: center; }
+.swatches { display: flex; gap: 6px; }
+.swatch { width: 20px; height: 20px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
+.swatch[aria-pressed="true"] { border-color: var(--text); }
+
+/* Docs page */
+.docs { display: grid; gap: 28px; }
+.doc-index { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: 0; z-index: 30; padding: 10px 0; background: var(--bg); }
+.doc-index a { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); text-decoration: none; font-size: 12px; }
+.doc-index a:hover { color: var(--text); border-color: var(--muted); }
+.doc-sec { scroll-margin-top: 56px; }
+.doc-sec h2 { margin: 0 0 2px; font-size: 18px; font-weight: 600; }
+.doc-sec > p { margin: 0 0 14px; }
+.doc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.doc-ex { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); min-width: 0; }
+.doc-ex--wide { grid-column: 1 / -1; }
+.doc-ex__label { padding: 8px 14px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.doc-ex__body { padding: 16px; overflow: visible; }
+.doc-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.doc-swatches div { display: grid; gap: 6px; }
+.doc-swatches span { height: 40px; border-radius: var(--r-md); border: 1px solid var(--line); }
+.doc-swatches code { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; } .side { display: none; }
+  .grid2, .hero { grid-template-columns: 1fr; }
+}

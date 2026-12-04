@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { AreaChart, BarChart, Donut, LineChart, Sparkline, TideChart } from "./components/charts";
+import { AreaChart, BarChart, Donut, LineChart, Sparkline, TideChart } from "./lib";
 import {
   Avatar, Badge, Button, Card, EmptyState, Field, Input, Kbd, Modal, Segmented, Select, Switch, Table, Tabs, useToast,
-} from "./components/ui";
-import type { Column } from "./components/ui";
+} from "./lib";
+import type { Column } from "./lib";
 
 export type Chart = "tide" | "bars" | "area" | "line";
 const HOURS = ["00", "06", "12", "18", "24"];

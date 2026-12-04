@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Button } from "./ui";
+import { Button } from "./core";
 
 /* Page header used by every screen */
 export const Head = ({ crumb, title, sub, children }: { crumb: string; title: string; sub?: string; children?: ReactNode }) => (

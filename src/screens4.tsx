@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Badge, Button, Card, Field, Input, Select, Switch, useToast } from "./components/ui";
-import { Banner, ChoiceCard, Head, StatTile, Stepper } from "./components/kit";
+import { Badge, Button, Card, Field, Input, Select, Switch, useToast } from "./lib";
+import { Banner, ChoiceCard, Head, StatTile, Stepper } from "./lib";
 
 /* ---------------- New workflow (3-step wizard) ---------------- */
 const STEP_NAMES = ["Trigger", "Steps", "Review"];

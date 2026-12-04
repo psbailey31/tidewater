@@ -1,5 +1,7 @@
-/* Tidewater tokens. Two themes: dusk (dark) and sand (light). Accent set via --accent. */
-:root {
+/* Tidewater tokens.
+   Themes: data-theme="dusk" (dark, default) or "sand" (light), on any element.
+   Override any token on any element, e.g. style="--accent: #b9c6ff". */
+:root, [data-theme="dusk"] {
   --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
   --r-sm: 6px;
@@ -10,9 +12,6 @@
   --ok: #7fd6a0;
   --warn: #f2c46d;
   --bad: #f2877d;
-}
-
-[data-theme="dusk"] {
   --bg: #0e1116;
   --surface: #151a21;
   --surface-2: #1c222b;
@@ -20,6 +19,7 @@
   --text: #e8ecf1;
   --muted: #8b96a5;
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.35);
+  --overlay: rgba(0, 0, 0, 0.55);
 }
 
 [data-theme="sand"] {
@@ -34,15 +34,19 @@
   --warn: #b7791f;
   --bad: #c9473b;
   --accent-ink: #ffffff;
+  --overlay: rgba(30, 25, 15, 0.35);
 }
 
-* { box-sizing: border-box; }
-html, body, #root { height: 100%; }
-body {
-  margin: 0;
+/* Applied by <ThemeProvider>. Add class="tw-root" yourself if you skip the provider. */
+.tw-root {
   background: var(--bg);
   color: var(--text);
   font: 14px/1.45 var(--font);
   -webkit-font-smoothing: antialiased;
 }
-button, input, select { font: inherit; color: inherit; }
+.tw-root *, .tw-root *::before, .tw-root *::after { box-sizing: border-box; }
+.tw-root button, .tw-root input, .tw-root select, .tw-root textarea { font: inherit; color: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tw-root *, .tw-root *::before, .tw-root *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

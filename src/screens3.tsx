@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { ALL_FLOWS, QUEUE } from "./data";
 import type { Flow } from "./data";
-import { Avatar, Badge, Button, Card, Table, Tabs, useToast } from "./components/ui";
-import type { Column } from "./components/ui";
-import { Banner, Feed, Filter, Head, Pagination, RunBars, StatTile } from "./components/kit";
+import { Avatar, Badge, Button, Card, Table, Tabs, useToast } from "./lib";
+import type { Column } from "./lib";
+import { Banner, Feed, Filter, Head, Pagination, RunBars, StatTile } from "./lib";
 
 /* ---------------- Workflows (comfortable + compact) ---------------- */
 export function Workflows({ compact = false }: { compact?: boolean }) {

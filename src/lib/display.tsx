@@ -1,0 +1,111 @@
+import { useId, useState } from "react";
+import type { ReactNode } from "react";
+import { Avatar, Button } from "./core";
+
+export type Status = "running" | "queued" | "done" | "failed" | "paused" | "waiting" | "scheduled";
+const STATUS: Record<Status, { label: string; tone: string }> = {
+  running: { label: "Running", tone: "accent" }, queued: { label: "Queued", tone: "neutral" },
+  done: { label: "Done", tone: "ok" }, failed: { label: "Failed", tone: "bad" }, paused: { label: "Paused", tone: "warn" },
+  waiting: { label: "Waiting on you", tone: "accent" }, scheduled: { label: "Scheduled", tone: "neutral" },
+};
+
+/** Status chip for runs and workflows. `label` overrides the default text. */
+export function StatusChip({ status, label }: { status: Status; label?: string }) {
+  const s = STATUS[status];
+  return (
+    <span className={`tw-status tw-status--${s.tone}${status === "running" ? " is-live" : ""}`}>
+      <span className="tw-status__dot" aria-hidden="true" />{label ?? s.label}
+    </span>
+  );
+}
+
+/** Removable tag. */
+export function Tag({ children, onRemove }: { children: ReactNode; onRemove?: () => void }) {
+  return (
+    <span className="tw-tag">
+      {children}
+      {onRemove && <button className="tw-tag__x" aria-label={`Remove ${typeof children === "string" ? children : "tag"}`} onClick={onRemove}>×</button>}
+    </span>
+  );
+}
+
+export function AvatarGroup({ names, max = 3 }: { names: string[]; max?: number }) {
+  const rest = names.length - max;
+  return (
+    <span className="tw-avatars">
+      {names.slice(0, max).map((n) => <Avatar key={n} name={n} />)}
+      {rest > 0 && <span className="tw-avatar tw-avatar--more" aria-label={`${rest} more`}>+{rest}</span>}
+    </span>
+  );
+}
+
+export const Divider = ({ label }: { label?: string }) =>
+  label ? <div className="tw-divider tw-divider--label" role="separator"><span>{label}</span></div> : <hr className="tw-divider" />;
+
+export const Spinner = ({ size = "md", label = "Loading" }: { size?: "sm" | "md" | "lg"; label?: string }) =>
+  <span className={`tw-spinner tw-spinner--${size}`} role="status" aria-label={label} />;
+
+/** Placeholder block while content loads. */
+export const Skeleton = ({ width = "100%", height = 12, round }: { width?: number | string; height?: number; round?: boolean }) =>
+  <span className="tw-skeleton" aria-hidden="true" style={{ width, height, borderRadius: round ? 999 : undefined }} />;
+
+export function Progress({ value, tone = "accent", label }: { value: number; tone?: "accent" | "ok" | "warn" | "bad"; label?: string }) {
+  return (
+    <div className="tw-field">
+      {label && <div className="tw-slider__head"><span className="tw-label">{label}</span><span className="tw-sub">{Math.round(value)}%</span></div>}
+      <div className="tw-progress" role="progressbar" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
+        <span className={`tw-progress__bar tw-progress__bar--${tone}`} style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+      </div>
+    </div>
+  );
+}
+
+export function Breadcrumb({ items }: { items: { label: string; href?: string }[] }) {
+  return (
+    <nav aria-label="Breadcrumb">
+      <ol className="tw-crumbs">
+        {items.map((i, n) => (
+          <li key={i.label}>{i.href && n < items.length - 1 ? <a href={i.href}>{i.label}</a> : <span aria-current={n === items.length - 1 ? "page" : undefined}>{i.label}</span>}</li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+/** Page title block: breadcrumb, title, subtitle and actions. */
+export function PageTitle({ crumbs, title, subtitle, actions }: { crumbs?: string[]; title: string; subtitle?: string; actions?: ReactNode }) {
+  return (
+    <div className="tw-pagetitle">
+      <div>
+        {crumbs && <div className="tw-pagetitle__crumb">{crumbs.join(" / ")}</div>}
+        <h1>{title}</h1>
+        {subtitle && <div className="tw-sub">{subtitle}</div>}
+      </div>
+      {actions && <div className="tw-pagetitle__actions">{actions}</div>}
+    </div>
+  );
+}
+
+/** Error panel with a retry action. */
+export function ErrorState({ title = "Something went wrong", detail, onRetry }: { title?: string; detail?: string; onRetry?: () => void }) {
+  return (
+    <div className="tw-empty tw-error" role="alert">
+      <span className="tw-error__icon" aria-hidden="true">!</span>
+      <strong>{title}</strong>{detail}
+      {onRetry && <div style={{ marginTop: 12 }}><Button size="sm" onClick={onRetry}>Try again</Button></div>}
+    </div>
+  );
+}
+
+/** Hover/focus tooltip. Wraps one focusable child. */
+export function Tooltip({ text, children, side = "top" }: { text: string; children: ReactNode; side?: "top" | "bottom" }) {
+  const id = useId();
+  const [show, setShow] = useState(false);
+  return (
+    <span className="tw-tip" onMouseEnter={() => setShow(true)} onMouseLeave={() => setShow(false)}
+      onFocus={() => setShow(true)} onBlur={() => setShow(false)} aria-describedby={show ? id : undefined}>
+      {children}
+      {show && <span id={id} role="tooltip" className={`tw-tip__box tw-tip__box--${side}`}>{text}</span>}
+    </span>
+  );
+}

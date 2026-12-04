@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Badge, Button, Dropdown, Modal, Segmented, useToast } from "./components/ui";
-import type { MenuGroup } from "./components/ui";
+import { Badge, Button, Dropdown, Modal, NavGroup, NavItem, Segmented, Sidebar, useTheme, useToast } from "./lib";
+import type { MenuGroup } from "./lib";
+import { Docs } from "./docs/Docs";
 import { APPROVALS, Approvals, Gallery, Overview, RunDetail } from "./screens";
 import type { Chart } from "./screens";
 import { Folder, LiveQueue, WorkflowDetail, Workflows } from "./screens3";
@@ -9,60 +10,62 @@ import { Assistant, Integrations, NewWorkflow } from "./screens4";
 const ACCENTS = ["#7fd6c2", "#b9c6ff", "#f2c46d", "#f2877d"];
 
 type Screen =
-  | "overview" | "live-queue" | "folder" | "assistant" | "integrations"
+  | "library" | "overview" | "live-queue" | "folder" | "assistant" | "integrations"
   | "workflows" | "workflow-detail" | "new-trigger" | "new-steps" | "new-review" | "workflows-compact"
   | "approvals" | "run" | "components";
 
 const MENU: MenuGroup<Screen>[] = [
-  { group: "Workspace", items: [
+  { group: "Library", items: [{ id: "library", label: "Component library" }] },
+  { group: "Example screens", items: [
     { id: "overview", label: "Overview" }, { id: "live-queue", label: "Live queue" }, { id: "folder", label: "Folder" },
     { id: "assistant", label: "Assistant" }, { id: "integrations", label: "Integrations" },
-  ] },
-  { group: "Workflows", items: [
     { id: "workflows", label: "Workflows" }, { id: "workflow-detail", label: "Workflow detail" },
     { id: "new-trigger", label: "New workflow · Trigger" }, { id: "new-steps", label: "New workflow · Steps" },
     { id: "new-review", label: "New workflow · Review" }, { id: "workflows-compact", label: "Workflows · Compact" },
+    { id: "approvals", label: "Approvals" }, { id: "run", label: "Run detail" },
   ] },
-  { group: "Runs", items: [{ id: "approvals", label: "Approvals" }, { id: "run", label: "Run detail" }] },
-  { group: "Kit", items: [{ id: "components", label: "Components" }] },
-];
-
-const NAV: { id: Screen; label: string }[] = [
-  { id: "overview", label: "Overview" }, { id: "workflows", label: "Workflows" }, { id: "approvals", label: "Approvals" },
-  { id: "live-queue", label: "Live queue" }, { id: "folder", label: "Folder" }, { id: "assistant", label: "Assistant" },
-  { id: "integrations", label: "Integrations" }, { id: "components", label: "Components" },
 ];
 
 export function App() {
   const toast = useToast();
-  const [screen, setScreen] = useState<Screen>(() => (location.hash.slice(1) as Screen) || "overview");
-  const [theme, setTheme] = useState<"dusk" | "sand">("dusk");
-  const [accent, setAccent] = useState(ACCENTS[0]);
+  const { theme, setTheme, accent, setAccent } = useTheme();
+  const [screen, setScreen] = useState<Screen>(() => {
+    const h = location.hash.slice(1);
+    return MENU.some((g) => g.items.some((i) => i.id === h)) ? (h as Screen) : "library";
+  });
   const [chart, setChart] = useState<Chart>("tide");
   const [modal, setModal] = useState(false);
   const [pending, setPending] = useState(APPROVALS);
 
-  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
-  useEffect(() => { document.documentElement.style.setProperty("--accent", accent); }, [accent]);
-  useEffect(() => { history.replaceState(null, "", `#${screen}`); }, [screen]);
+  useEffect(() => { if (screen !== "library") history.replaceState(null, "", `#${screen}`); }, [screen]);
 
   const decide = (id: string, verb: string) => {
     setPending((p) => p.filter((a) => a.id !== id));
     toast(`${id} ${verb}`);
   };
+  const go = (s: Screen) => () => { setScreen(s); window.scrollTo(0, 0); };
 
   return (
     <div className="app">
-      <aside className="side">
-        <div className="side__brand"><span className="side__logo" />Tidewater</div>
-        {NAV.map((n) => (
-          <a key={n.id} href={`#${n.id}`} className={screen === n.id ? "on" : ""} onClick={(e) => { e.preventDefault(); setScreen(n.id); }}>
-            {n.label} {n.id === "approvals" && pending.length > 0 && <Badge tone="accent">{pending.length}</Badge>}
-          </a>
-        ))}
-      </aside>
+      <div className="side">
+        <Sidebar brand={<><span className="side__logo" />Tidewater</>}>
+          <NavGroup label="Library">
+            <NavItem label="Component library" active={screen === "library"} onClick={go("library")} />
+          </NavGroup>
+          <NavGroup label="Examples">
+            <NavItem label="Overview" active={screen === "overview"} onClick={go("overview")} />
+            <NavItem label="Workflows" count={24} active={screen === "workflows"} onClick={go("workflows")} />
+            <NavItem label="Approvals" count={pending.length ? <Badge tone="accent">{pending.length}</Badge> : undefined} active={screen === "approvals"} onClick={go("approvals")} />
+            <NavItem label="Live queue" count={41} active={screen === "live-queue"} onClick={go("live-queue")} />
+            <NavItem label="Folder" active={screen === "folder"} onClick={go("folder")} />
+            <NavItem label="Assistant" active={screen === "assistant"} onClick={go("assistant")} />
+            <NavItem label="Integrations" active={screen === "integrations"} onClick={go("integrations")} />
+          </NavGroup>
+        </Sidebar>
+      </div>
 
       <main className="main" key={screen}>
+        {screen === "library" && <Docs />}
         {screen === "overview" && <Overview chart={chart} setChart={setChart} pending={pending} decide={decide} openModal={() => setModal(true)} />}
         {screen === "live-queue" && <LiveQueue />}
         {screen === "folder" && <Folder />}
@@ -80,9 +83,11 @@ export function App() {
       </main>
 
       <div className="pbar">
-        <Dropdown label="Screen" value={screen} groups={MENU} onChange={setScreen} />
+        <Dropdown label="Screen" value={screen} groups={MENU} onChange={(s) => go(s)()} />
         <Segmented value={theme} onChange={setTheme} items={[{ id: "dusk", label: "Dusk" }, { id: "sand", label: "Sand" }]} />
-        <Segmented value={chart} onChange={setChart} items={[{ id: "tide", label: "Tide" }, { id: "bars", label: "Bars" }, { id: "area", label: "Area" }, { id: "line", label: "Line" }]} />
+        {screen === "overview" && (
+          <Segmented value={chart} onChange={setChart} items={[{ id: "tide", label: "Tide" }, { id: "bars", label: "Bars" }, { id: "area", label: "Area" }, { id: "line", label: "Line" }]} />
+        )}
         <div className="swatches">
           {ACCENTS.map((c) => (
             <button key={c} className="swatch" style={{ background: c }} aria-label={`Accent ${c}`} aria-pressed={accent === c} onClick={() => setAccent(c)} />

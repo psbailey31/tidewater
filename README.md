@@ -1,0 +1,83 @@
+# Tidewater
+
+A React + TypeScript component library for dashboards. Dark (`dusk`) and light (`sand`) themes, a swappable accent colour, and SVG charts with no chart dependency. React 18+ is a peer dependency; nothing else is pulled in.
+
+## Install in another project
+
+Pick one:
+
+```bash
+# A. Link the folder (picks up rebuilds straight away)
+npm install /Users/home/dashkit
+
+# B. Install a fixed snapshot
+cd /Users/home/dashkit && npm pack          # makes tidewater-0.2.0.tgz
+cd /path/to/your-app && npm install /Users/home/dashkit/tidewater-0.2.0.tgz
+
+# C. From your Gitea (once pushed). `prepare` builds dist on install.
+npm install git+https://git.psbailey.uk/Admin/tidewater.git
+```
+
+With option A, keep `"skipLibCheck": true` in the app's tsconfig (the Vite default). Without it, TypeScript sees two copies of React's types through the symlink.
+
+## Use
+
+```tsx
+import "tidewater/style.css";
+import { ThemeProvider, Button, StatusChip, useToast } from "tidewater";
+
+export function App() {
+  return (
+    <ThemeProvider theme="dusk" accent="#b9c6ff" fullHeight>
+      <Toolbar />
+    </ThemeProvider>
+  );
+}
+
+function Toolbar() {
+  const toast = useToast();
+  return (
+    <>
+      <StatusChip status="running" />
+      <Button variant="primary" onClick={() => toast("Saved")}>Save</Button>
+    </>
+  );
+}
+```
+
+`ThemeProvider` sets the theme, the accent and base styles, and provides toasts. `useTheme()` reads and switches theme and accent at runtime.
+
+## Theming
+
+Every component reads CSS variables from `src/lib/tokens.css`. Override any of them on any element:
+
+```css
+.my-brand { --accent: #ff7a59; --accent-ink: #fff; --r-lg: 8px; --font: "Söhne", sans-serif; }
+```
+
+Tokens: `--bg --surface --surface-2 --line --text --muted --accent --accent-ink --ok --warn --bad --r-sm --r-md --r-lg --font --mono --shadow --overlay`.
+
+## Components
+
+| Group | Components |
+|---|---|
+| Setup | `ThemeProvider`, `useTheme`, `useToast`, `useHotkey` |
+| Actions | `Button` (default, primary, ghost, danger; sm; loading; icon), `IconButton` |
+| Forms | `Field`, `Input`, `SearchInput`, `Textarea`, `Select`, `Checkbox` (incl. indeterminate), `RadioGroup`, `Switch`, `Slider`, `Segmented`, `ChoiceCard`, `Filter` |
+| Display | `Card`, `Badge`, `StatusChip`, `Tag`, `Avatar`, `AvatarGroup`, `Kbd`, `Divider`, `StatTile`, `RunBars`, `PageTitle`, `Head` |
+| Feedback | `Banner`, toasts, `Progress`, `Spinner`, `Skeleton`, `EmptyState`, `ErrorState`, `Tooltip` |
+| Navigation | `Sidebar`, `NavGroup`, `NavItem`, `Tabs`, `Breadcrumb`, `Pagination`, `Stepper`, `Tree`, `Dropdown` |
+| Overlays | `Menu`, `Popover`, `Modal`, `Drawer`, `CommandPalette` |
+| Data | `DataTable` (sort, select, compact, loading, empty), `TableHeader`, `Table`, `Feed` |
+| Charts | `TideChart`, `HalftoneChart`, `RidgelineChart`, `BarChart`, `AreaChart`, `LineChart`, `Donut`, `Sparkline`, `Legend` |
+
+Overlays close with Esc or an outside click. `Menu` and `CommandPalette` work with the arrow keys and Enter. Motion is turned off when the OS asks for reduced motion.
+
+## Work on the library
+
+```bash
+npm run dev        # docs + example screens at http://127.0.0.1:5173
+npm run build:lib  # dist/index.js, dist/style.css, dist/types
+```
+
+The library source is `src/lib/`. Everything else in `src/` is the docs page and example screens, which are not published.

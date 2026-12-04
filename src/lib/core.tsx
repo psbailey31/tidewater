@@ -7,14 +7,26 @@ const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(" ")
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "default" | "primary" | "ghost" | "danger";
   size?: "md" | "sm";
+  loading?: boolean;
+  icon?: ReactNode;
 };
-export function Button({ variant = "default", size = "md", className, ...p }: BtnProps) {
+export function Button({ variant = "default", size = "md", loading, icon, className, children, disabled, ...p }: BtnProps) {
   return (
     <button
       {...p}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={cx("tw-btn", variant !== "default" && `tw-btn--${variant}`, size === "sm" && "tw-btn--sm", className)}
-    />
+    >
+      {loading ? <span className="tw-spinner tw-spinner--sm" aria-hidden="true" /> : icon}
+      {children}
+    </button>
   );
+}
+
+/** Square button for a single icon. `label` is required for screen readers. */
+export function IconButton({ label, children, ...p }: Omit<BtnProps, "icon"> & { label: string }) {
+  return <Button {...p} aria-label={label} title={label} className={cx("tw-btn--icon", p.className)}>{children}</Button>;
 }
 
 /* Card */
