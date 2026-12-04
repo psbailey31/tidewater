@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Badge, Button, Dropdown, Icon, Modal, NavGroup, NavItem, Segmented, Sidebar, useTheme, useToast } from "./lib";
 import type { MenuGroup } from "./lib";
 import { Docs } from "./docs/Docs";
+import { Usage } from "./docs/Usage";
 import { APPROVALS, Approvals, Gallery, Overview, RunDetail } from "./screens";
 import type { Chart } from "./screens";
 import { Folder, LiveQueue, WorkflowDetail, Workflows } from "./screens3";
@@ -11,12 +12,12 @@ import { Assistant, Integrations, NewWorkflow } from "./screens4";
 const ACCENTS = ["", "#2f9e7e", "#d0763a", "#cc4f6f"];
 
 type Screen =
-  | "library" | "overview" | "live-queue" | "folder" | "assistant" | "integrations"
+  | "library" | "usage" | "overview" | "live-queue" | "folder" | "assistant" | "integrations"
   | "workflows" | "workflow-detail" | "new-trigger" | "new-steps" | "new-review" | "workflows-compact"
   | "approvals" | "run" | "components";
 
 const MENU: MenuGroup<Screen>[] = [
-  { group: "Library", items: [{ id: "library", label: "Component library" }] },
+  { group: "Library", items: [{ id: "library", label: "Component library" }, { id: "usage", label: "Usage docs" }] },
   { group: "Example screens", items: [
     { id: "overview", label: "Overview" }, { id: "live-queue", label: "Live queue" }, { id: "folder", label: "Folder" },
     { id: "assistant", label: "Assistant" }, { id: "integrations", label: "Integrations" },
@@ -31,14 +32,23 @@ export function App() {
   const toast = useToast();
   const { theme, setTheme, accent, setAccent } = useTheme();
   const [screen, setScreen] = useState<Screen>(() => {
-    const h = location.hash.slice(1);
+    const h = location.hash.slice(1).split("/")[0];
     return MENU.some((g) => g.items.some((i) => i.id === h)) ? (h as Screen) : "library";
   });
   const [chart, setChart] = useState<Chart>("tide");
   const [modal, setModal] = useState(false);
   const [pending, setPending] = useState(APPROVALS);
 
-  useEffect(() => { if (screen !== "library") history.replaceState(null, "", `#${screen}`); }, [screen]);
+  useEffect(() => { if (screen !== "library" && screen !== "usage") history.replaceState(null, "", `#${screen}`); }, [screen]);
+  // Follow links such as #usage/Combobox pasted into the address bar.
+  useEffect(() => {
+    const h = () => {
+      const s = location.hash.slice(1).split("/")[0];
+      if (MENU.some((g) => g.items.some((i) => i.id === s))) setScreen(s as Screen);
+    };
+    window.addEventListener("hashchange", h);
+    return () => window.removeEventListener("hashchange", h);
+  }, []);
 
   const decide = (id: string, verb: string) => {
     setPending((p) => p.filter((a) => a.id !== id));
@@ -52,6 +62,7 @@ export function App() {
         <Sidebar brand={<><span className="side__logo" />Tidewater</>}>
           <NavGroup label="Library">
             <NavItem icon={<Icon name="overview" />} label="Component library" active={screen === "library"} onClick={go("library")} />
+            <NavItem icon={<Icon name="file" />} label="Usage docs" active={screen === "usage"} onClick={go("usage")} />
           </NavGroup>
           <NavGroup label="Examples">
             <NavItem icon={<Icon name="overview" />} label="Overview" active={screen === "overview"} onClick={go("overview")} />
@@ -67,6 +78,7 @@ export function App() {
 
       <main className="main" key={screen}>
         {screen === "library" && <Docs />}
+        {screen === "usage" && <Usage />}
         {screen === "overview" && <Overview chart={chart} setChart={setChart} pending={pending} decide={decide} openModal={() => setModal(true)} />}
         {screen === "live-queue" && <LiveQueue />}
         {screen === "folder" && <Folder />}

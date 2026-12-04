@@ -94,6 +94,17 @@ The library ships no web fonts. It uses the system UI face until you set `--font
 
 Overlays close with Esc or an outside click. `Menu` and `CommandPalette` work with the arrow keys and Enter. Motion is turned off when the OS asks for reduced motion.
 
+## Usage docs
+
+Every component has a usage page: when to use it, a working example with copyable code, a props table and keyboard notes.
+
+- **In the browser:** `npm run dev`, then **Usage docs** in the sidebar. Link to a component with `#usage/Combobox`.
+- **As Markdown:** [`docs/README.md`](docs/README.md) indexes one file per component in `docs/components/`. These read well on Gitea and in AI coding tools.
+
+The props tables come from the TypeScript types (`react-docgen-typescript`), so types and defaults stay correct. The prose and prop descriptions live in `src/docs/meta-a.json` and `meta-b.json`. Examples live in `src/docs/examples/`, between `// #region Name` markers; the page renders them and shows the same text as code.
+
+After changing a component or its notes, run `npm run docs` to regenerate `src/docs/props.json` and the Markdown.
+
 ## Work on the library
 
 ```bash

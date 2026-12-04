@@ -1,0 +1,150 @@
+{
+  "ThemeProvider": {
+    "group": "Setup", "file": "actions",
+    "summary": "Wrap your app once. Sets the theme, accent, radius and density, hosts overlays and toasts.",
+    "when": "Always, at the root. Nest a second one to give one region a different theme.",
+    "a11y": ["Sets color-scheme so native controls and scrollbars match the theme.", "theme=\"system\" follows the OS setting and updates when it changes."],
+    "props": {
+      "theme": "dusk (dark), sand (light) or system.",
+      "accent": "Hex colour for selection, focus, links and charts. Text on accent fills switches between black and white for contrast. Omit to use the theme's own accent.",
+      "radius": "Scales every corner radius together.",
+      "density": "compact lowers control heights and table row padding.",
+      "fullHeight": "Makes the wrapper at least the viewport height."
+    },
+    "hooks": "useTheme() returns { theme, setTheme, accent, setAccent }."
+  },
+  "Button": {
+    "group": "Actions", "file": "actions",
+    "summary": "The standard action control.",
+    "when": "Use primary for the one main action in a view, default for the rest, ghost in toolbars and dense rows, danger for destructive actions.",
+    "instead": "Use IconButton when the control is only an icon. Use a link for navigation.",
+    "a11y": ["Defaults to type=\"button\", so it never submits a form by accident. Pass type=\"submit\" when it should.", "loading disables the button and sets aria-busy."],
+    "props": {
+      "variant": "primary is ink (the strongest neutral). accent fills with the accent colour. soft is a tint.",
+      "loading": "Shows a spinner, disables the button and keeps its colour.",
+      "icon": "Element before the label, usually <Icon />.",
+      "iconRight": "Element after the label, for example a chevron.",
+      "block": "Full width."
+    }
+  },
+  "IconButton": {
+    "group": "Actions", "file": "actions", "propsOf": ["IconButton", "Button"],
+    "summary": "A square button holding one icon.",
+    "when": "Toolbars, table row actions, close buttons.",
+    "instead": "Use Button with icon when there is room for a word. A word is clearer than a symbol.",
+    "a11y": ["label is required. It becomes aria-label and the native tooltip."],
+    "props": { "label": "Accessible name and native tooltip." }
+  },
+  "Icon": {
+    "group": "Actions", "file": "actions",
+    "summary": "54 icons drawn for this kit on a 16px grid with a 1.5px stroke.",
+    "when": "Inside buttons, menus, nav items and status text. Icons inherit the text colour.",
+    "a11y": ["Hidden from screen readers by default. Pass label when the icon is the only content, or use IconButton."],
+    "props": { "name": "One of the IconName values. See the Icons section of the library page.", "size": "Pixels. The stroke stays 1.5px at any size.", "label": "Accessible name. Without it the icon is decorative." }
+  },
+  "Input": {
+    "group": "Forms", "file": "forms", "propsOf": ["Input"],
+    "summary": "Single-line text field. Accepts every native input attribute and forwards its ref.",
+    "when": "Always inside a Field, which supplies the label, hint and error.",
+    "instead": "Textarea for several lines, NumberInput for numbers, SearchInput for search, Combobox to pick from a list.",
+    "a11y": ["invalid sets aria-invalid. Field links the error message."],
+    "props": { "invalid": "Red border and aria-invalid." }
+  },
+  "Field": {
+    "group": "Forms", "file": "forms",
+    "summary": "Label, control, hint and error for one form control.",
+    "when": "Wrap every form control. The child is a function that receives the generated id.",
+    "a11y": ["The label's htmlFor points at the id you pass to the control.", "Errors use role=\"alert\" so they are announced."],
+    "props": { "children": "(id) => control. Put id on the control.", "hint": "Help text under the control.", "error": "Replaces the hint and turns the field red.", "required": "Adds a red asterisk to the label." }
+  },
+  "Select": {
+    "group": "Forms", "file": "forms",
+    "summary": "Native select, restyled. Forwards its ref.",
+    "when": "Short lists (under about 10 options) where search is not needed.",
+    "instead": "Combobox for long or searchable lists. Segmented for 2 to 4 visible options."
+  },
+  "Textarea": { "group": "Forms", "file": "forms", "summary": "Multi-line text field. Forwards its ref.", "when": "Notes, descriptions, messages." },
+  "SearchInput": {
+    "group": "Forms", "file": "forms",
+    "summary": "Text field with a search icon, an optional shortcut hint and a clear button.",
+    "a11y": ["Give it aria-label, since it usually has no visible label."],
+    "props": { "shortcut": "Key hint shown on the right, for example ⌘K. Display only.", "onClear": "Shows a clear button while there is a value." }
+  },
+  "Checkbox": {
+    "group": "Forms", "file": "forms",
+    "summary": "On/off choice with a label and optional description. Forwards its ref to the input.",
+    "instead": "Switch for settings that apply immediately. Checkbox for choices submitted with a form.",
+    "props": { "indeterminate": "Shows a dash, for a parent whose children are partly selected.", "description": "Second line under the label." }
+  },
+  "RadioGroup": {
+    "group": "Forms", "file": "forms",
+    "summary": "One choice from a short list, as a fieldset with a legend.",
+    "instead": "Segmented for compact view switches. ChoiceCard when each option needs more explanation.",
+    "a11y": ["Arrow keys move between options (native radio behaviour)."],
+    "props": { "direction": "row lays the options out horizontally." }
+  },
+  "Switch": {
+    "group": "Forms", "file": "forms",
+    "summary": "Toggle for a setting that takes effect at once.",
+    "a11y": ["role=\"switch\" with aria-checked. label is required."],
+    "props": { "label": "Accessible name.", "size": "sm for dense lists." }
+  },
+  "Slider": { "group": "Forms", "file": "forms", "summary": "Range input with the current value shown.", "when": "Approximate values where the exact number matters less than the position.", "instead": "NumberInput when people need an exact value." },
+  "Segmented": {
+    "group": "Forms", "file": "forms",
+    "summary": "One of 2 to 5 options, shown side by side, with a sliding selection.",
+    "when": "Switching a view or range: Today / 7 days / 30 days.",
+    "instead": "Tabs when each option shows a different panel of content. ToggleGroup when several can be on.",
+    "a11y": ["Left and Right arrows, Home and End move the selection. role=\"radiogroup\"."]
+  },
+  "ToggleGroup": {
+    "group": "Forms", "file": "forms",
+    "summary": "Several independent on/off buttons.",
+    "when": "Filters that combine: Failed + Slow + Mine.",
+    "instead": "Segmented when only one option can be on.",
+    "a11y": ["Each button uses aria-pressed."]
+  },
+  "ChoiceCard": {
+    "group": "Forms", "file": "forms",
+    "summary": "A large selectable option with a title and description.",
+    "when": "A few important choices that need a sentence each, like a trigger type in a wizard.",
+    "a11y": ["role=\"radio\". Wrap the group in an element with role=\"radiogroup\" and aria-label."]
+  },
+  "NumberInput": {
+    "group": "Forms", "file": "forms",
+    "summary": "Number field with minus and plus buttons.",
+    "a11y": ["Up and Down arrows step. Shift steps by 10×.", "role=\"spinbutton\" with aria-valuemin, aria-valuemax and aria-valuenow."],
+    "props": { "value": "number, or null when the field is empty.", "min": "Lower bound. The value is clamped on blur.", "max": "Upper bound.", "unit": "Text after the number, for example %." }
+  },
+  "Combobox": {
+    "group": "Pickers", "file": "pickers",
+    "summary": "Searchable single select.",
+    "when": "Long lists: people, apps, time zones.",
+    "instead": "Select for short fixed lists. MultiSelect to pick several.",
+    "a11y": ["Type to filter. Up and Down move, Enter picks, Esc closes.", "Uses role=\"combobox\" with aria-activedescendant."],
+    "props": { "value": "Selected option value, or null.", "options": "{ value, label, description?, disabled?, icon? }[]", "label": "Accessible name." }
+  },
+  "MultiSelect": {
+    "group": "Pickers", "file": "pickers",
+    "summary": "Pick several options. Selections appear as removable tags.",
+    "a11y": ["Enter toggles the highlighted option. Backspace in an empty field removes the last tag."],
+    "props": { "max": "Disables further options once this many are picked." }
+  },
+  "DatePicker": {
+    "group": "Pickers", "file": "pickers",
+    "summary": "A field that opens a Calendar. Shows the date in the user's locale.",
+    "props": { "min": "Earliest pickable date.", "max": "Latest pickable date.", "locale": "BCP 47 tag, for example en-IE. Defaults to the browser's.", "clearable": "Shows a clear button when there is a value." }
+  },
+  "Calendar": {
+    "group": "Pickers", "file": "pickers",
+    "summary": "Month grid for a single date or a date range.",
+    "a11y": ["Arrow keys move by day and week. PageUp and PageDown change month. Enter picks.", "Each day has a full spoken label, for example \"Friday, 4 December 2026\"."],
+    "props": { "range": "Pass range and onRangeChange for range mode. The first click sets the start, the second the end.", "weekStartsOn": "1 for Monday (default), 0 for Sunday." }
+  },
+  "FileDrop": {
+    "group": "Pickers", "file": "pickers",
+    "summary": "Drop zone with a browse button and a removable file list.",
+    "a11y": ["The browse button is a real button, so keyboard users never need to drag."],
+    "props": { "accept": "Same format as the input accept attribute: .csv,application/pdf,image/*", "maxSize": "Bytes. Larger files are refused with a message.", "multiple": "Set false to keep only one file." }
+  }
+}

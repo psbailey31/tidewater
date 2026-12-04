@@ -1,0 +1,138 @@
+{
+  "Card": {
+    "group": "Display", "file": "display",
+    "summary": "A panel grouping related content.",
+    "when": "outline (default) for most panels, filled for secondary groups, raised only for panels that float over others.",
+    "instead": "Avoid cards inside cards. Use spacing and a heading instead.",
+    "props": { "variant": "outline, filled or raised.", "interactive": "Makes the whole card focusable and clickable, with a hover state.", "padding": "none for tables that should run edge to edge." }
+  },
+  "Badge": {
+    "group": "Display", "file": "display",
+    "summary": "A short label with an optional tone.",
+    "when": "Counts and real states. Use sparingly, a badge on every row stops meaning anything.",
+    "instead": "StatusChip for run or workflow state.",
+    "props": { "tone": "ok, warn, bad and accent carry meaning. neutral is the default.", "dot": "Only for live state, like Live or Online." }
+  },
+  "StatusChip": {
+    "group": "Display", "file": "display",
+    "summary": "Run and workflow state. Each state has its own mark shape as well as colour.",
+    "a11y": ["The label is always visible text, so state never depends on colour alone."],
+    "props": { "status": "running, queued, done, failed, paused, waiting or scheduled.", "label": "Overrides the default text." }
+  },
+  "Tag": { "group": "Display", "file": "display", "summary": "A removable token, for labels and filter values.", "props": { "onRemove": "Shows the remove button." } },
+  "Avatar": {
+    "group": "Display", "file": "display", "propsOf": ["Avatar", "AvatarGroup"],
+    "summary": "A person's initials or photo. AvatarGroup stacks several with a +N count.",
+    "a11y": ["role=\"img\" with the person's name."],
+    "props": { "src": "Photo URL. Initials are used without it.", "max": "AvatarGroup: how many to show before +N." }
+  },
+  "Kbd": { "group": "Display", "file": "display", "summary": "A keyboard key, for shortcut hints." },
+  "Divider": { "group": "Display", "file": "display", "summary": "A horizontal rule, optionally with a centred label." },
+  "StatTile": { "group": "Display", "file": "display", "summary": "One number with a label and context line.", "when": "A row of 3 to 5 key numbers. Wrap them in an element with class tiles." },
+  "RunBars": { "group": "Display", "file": "display", "summary": "A compact history of recent runs. Failed and slow runs are shorter as well as coloured.", "props": { "runs": "One character per run: o ok, s slow, f failed, - did not run." } },
+  "PageTitle": { "group": "Display", "file": "display", "summary": "The heading block of a page: breadcrumb, title, subtitle and actions." },
+  "Toast": {
+    "group": "Feedback", "file": "feedback", "propsOf": ["ToastProvider"],
+    "summary": "Brief messages in the corner. Call toast(text, options) from useToast().",
+    "when": "Confirming an action, or reporting a background failure with a retry.",
+    "instead": "Banner for problems that persist and need attention. Modal when the user must decide.",
+    "a11y": ["Errors use role=\"alert\", everything else role=\"status\".", "Toasts with an action stay 6 seconds, others 3.6. At most 4 show at once."],
+    "hooks": "toast(text, { tone?: \"ok\" | \"bad\" | \"warn\", description?, action?: { label, onClick }, duration? }). ThemeProvider already includes ToastProvider."
+  },
+  "Banner": {
+    "group": "Feedback", "file": "feedback",
+    "summary": "A message across the top of a page or panel.",
+    "when": "A problem or notice that stays until it is fixed: an expiring token, a failing integration.",
+    "props": { "tone": "bad, warn, ok or neutral. Each has its own icon.", "onDismiss": "Shows a close button." }
+  },
+  "Progress": { "group": "Feedback", "file": "feedback", "summary": "A bar showing how far something has got.", "props": { "value": "0 to 100.", "tone": "bad or warn near a limit." } },
+  "Spinner": { "group": "Feedback", "file": "feedback", "summary": "Indeterminate loading.", "instead": "Skeleton when you know the shape of what is loading.", "props": { "label": "Spoken text, default Loading." } },
+  "Skeleton": { "group": "Feedback", "file": "feedback", "summary": "A placeholder block in the shape of content that is loading.", "a11y": ["Hidden from screen readers. Announce loading elsewhere if it matters."] },
+  "EmptyState": { "group": "Feedback", "file": "feedback", "summary": "What to show when a list or table has nothing in it.", "when": "Say why it is empty and what to do next. An action button helps." },
+  "ErrorState": { "group": "Feedback", "file": "feedback", "summary": "A panel saying something failed to load, with Try again.", "a11y": ["role=\"alert\"."] },
+  "Tooltip": {
+    "group": "Feedback", "file": "feedback",
+    "summary": "A short hint on hover or keyboard focus.",
+    "instead": "Do not put essential information in a tooltip. Touch screens cannot hover.",
+    "a11y": ["Shows on focus as well as hover. Linked with aria-describedby."]
+  },
+  "Tabs": {
+    "group": "Navigation", "file": "navigation",
+    "summary": "Switch between panels of related content.",
+    "instead": "Segmented to change how one view is filtered or ranged.",
+    "a11y": ["Left and Right arrows, Home and End move between tabs (roving tabindex)."],
+    "props": { "items": "{ id, label, count?, disabled? }[]" }
+  },
+  "Breadcrumb": { "group": "Navigation", "file": "navigation", "summary": "Where this page sits. The last item is the current page.", "a11y": ["nav landmark with aria-current=\"page\" on the last item."] },
+  "Pagination": { "group": "Navigation", "file": "navigation", "summary": "Previous and next page with a position note." },
+  "Stepper": { "group": "Navigation", "file": "navigation", "summary": "Progress through a multi-step flow, like a setup wizard.", "props": { "onGo": "Called with a step index when a step is clicked. Omit to make it display only." } },
+  "Tree": {
+    "group": "Navigation", "file": "navigation",
+    "summary": "Nested folders or categories that expand and collapse.",
+    "a11y": ["Right arrow expands, Left collapses. role=\"tree\" with aria-expanded."],
+    "props": { "defaultOpen": "Node ids that start expanded." }
+  },
+  "Sidebar": {
+    "group": "Navigation", "file": "navigation", "propsOf": ["Sidebar", "NavGroup", "NavItem"],
+    "summary": "App navigation: Sidebar holds NavGroups, which hold NavItems.",
+    "a11y": ["nav landmark. The active item has aria-current=\"page\"."],
+    "props": { "onClick": "NavItem: handle navigation yourself (for client-side routing). Without it, href is followed." }
+  },
+  "Dropdown": {
+    "group": "Navigation", "file": "navigation",
+    "summary": "A button that opens a grouped list and picks one value.",
+    "instead": "Select inside forms. Menu for actions rather than a value.",
+    "props": { "placement": "top opens the list upward, for bars at the bottom of the screen." }
+  },
+  "Filter": { "group": "Navigation", "file": "navigation", "summary": "A compact select for filter bars above tables." },
+  "Accordion": {
+    "group": "Navigation", "file": "navigation",
+    "summary": "Sections that expand and collapse.",
+    "a11y": ["Each header is a button with aria-expanded, inside a heading."],
+    "props": { "multiple": "Allow several sections open at once." }
+  },
+  "Menu": {
+    "group": "Overlays", "file": "overlays",
+    "summary": "A list of actions opened from any trigger.",
+    "a11y": ["Focus moves into the menu. Arrows, Home and End move. Esc closes and returns focus to the trigger. Tab closes."],
+    "props": { "trigger": "(props) => element. Spread props onto your button.", "items": "Actions, { type: \"divider\" } and { type: \"label\", label }." }
+  },
+  "Popover": { "group": "Overlays", "file": "overlays", "summary": "A small panel anchored to a trigger, for filters and quick settings.", "a11y": ["Focus is kept inside while open. Esc closes."] },
+  "Modal": {
+    "group": "Overlays", "file": "overlays",
+    "summary": "A dialog that blocks the page until the user responds.",
+    "when": "Confirming destructive actions or short forms that must finish before going on.",
+    "instead": "Drawer for longer forms where the page behind still matters.",
+    "a11y": ["Focus is trapped inside and returns to the trigger on close. The page behind does not scroll. Esc closes."]
+  },
+  "Drawer": { "group": "Overlays", "file": "overlays", "summary": "A side panel for editing details without leaving the page.", "a11y": ["Same focus and scroll behaviour as Modal."], "props": { "side": "left or right.", "width": "Pixels, capped at 92% of the viewport." } },
+  "CommandPalette": {
+    "group": "Overlays", "file": "overlays",
+    "summary": "Search-and-run for commands. Pair it with useHotkey(\"k\", open).",
+    "a11y": ["Fuzzy search: \"inv rec\" finds Invoice reconciliation. Arrows move, Enter runs, Esc closes."],
+    "props": { "commands": "{ id, label, run, group?, hint?, keywords?, icon? }[]" }
+  },
+  "DataTable": {
+    "group": "Data", "file": "data", "propsOf": ["DataTable", "TableHeader"],
+    "summary": "Table with sortable columns, row selection, compact density, loading and empty states.",
+    "instead": "Table for simple read-only lists.",
+    "a11y": ["Sortable headers are buttons with aria-sort. Select-all shows an indeterminate state."],
+    "props": { "columns": "{ key, header, render, sort?, align?, width? }[]. Give sort a function to make the column sortable.", "loading": "Shows skeleton rows." }
+  },
+  "Table": { "group": "Data", "file": "data", "summary": "A simple read-only table.", "props": { "onRowClick": "Makes rows clickable." } },
+  "Feed": { "group": "Data", "file": "data", "summary": "An activity list: what happened, details and when." },
+  "TideChart": {
+    "group": "Charts", "file": "charts",
+    "summary": "Dense columns with a faded reflection. Good for runs per hour.",
+    "a11y": ["Focus the chart and use Left and Right to read each value. Values are announced."],
+    "props": { "pointLabels": "Name of each point in the readout, for example 10:00.", "format": "Formats the value in the readout.", "labels": "Axis labels, spread evenly.", "title": "Accessible name." }
+  },
+  "LineChart": { "group": "Charts", "file": "charts", "summary": "A trend over time.", "a11y": ["Same keyboard readout as TideChart."] },
+  "AreaChart": { "group": "Charts", "file": "charts", "summary": "A trend where the volume matters." },
+  "BarChart": { "group": "Charts", "file": "charts", "summary": "Comparing a few categories.", "props": { "highlight": "Index of a bar to emphasise. The others fade." } },
+  "HalftoneChart": { "group": "Charts", "file": "charts", "summary": "Dot-matrix columns. A decorative take on a bar chart for hero numbers.", "props": { "rows": "Dots per column." } },
+  "RidgelineChart": { "group": "Charts", "file": "charts", "summary": "Several series stacked, to compare shapes, such as each weekday's load." },
+  "Donut": { "group": "Charts", "file": "charts", "summary": "Parts of a whole, with the total in the middle.", "instead": "Use BarChart when there are more than about 4 parts." },
+  "Sparkline": { "group": "Charts", "file": "charts", "summary": "A tiny inline trend with no axes." },
+  "Legend": { "group": "Charts", "file": "charts", "summary": "Colour key for any chart." }
+}

@@ -56,3 +56,31 @@ html, body, #root { margin: 0; min-height: 100%; }
 .doc-icons div { display: grid; justify-items: center; gap: 8px; padding: 14px 6px 10px; border-radius: var(--r-control); color: var(--text); }
 .doc-icons div:hover { background: var(--surface-2); }
 .doc-icons code { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+/* Usage docs */
+.main:has(.usage) { max-width: 1320px; }
+.usage { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 32px; align-items: start; }
+.usage__nav { position: sticky; top: 16px; display: grid; gap: 14px; max-height: calc(100vh - 32px); overflow: auto; padding-bottom: 80px; }
+.usage__nav .tw-navitem { padding: 5px 10px; font-size: 13px; }
+.usage__page { display: grid; gap: 26px; min-width: 0; max-width: 900px; }
+.usage__page .tw-pagetitle h1 { font-size: 30px; }
+.usage__page .tw-pagetitle .tw-sub { font-size: 15px; color: var(--muted); max-width: 62ch; }
+.usage__h { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+.usage__when { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0; }
+.usage__when dt { color: var(--muted); }
+.usage__when dd { margin: 0; max-width: 70ch; }
+.usage__example { border: 1px solid var(--line); border-radius: var(--r-panel); overflow: hidden; }
+.usage__preview { padding: 28px 24px; background: var(--surface); }
+.usage__bar { display: flex; gap: 4px; padding: 4px 6px; border-top: 1px solid var(--line); background: var(--surface); }
+.usage__code {
+  margin: 0; padding: 16px 18px; overflow-x: auto; background: var(--field); border-top: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; color: var(--text); tab-size: 2;
+}
+.usage__code--inline { border: 1px solid var(--line); border-radius: var(--r-panel); white-space: pre-wrap; }
+.usage__props td { vertical-align: top; }
+.usage__props td:first-child { white-space: nowrap; }
+.usage__props td:first-child .tw-badge { margin-left: 6px; }
+.usage__props td:nth-child(2) { max-width: 260px; }
+.usage__type { color: var(--accent-text); word-break: break-word; }
+.usage__list { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: 72ch; }
+@media (max-width: 900px) { .usage { grid-template-columns: 1fr; } .usage__nav { position: static; max-height: none; padding: 0; } }

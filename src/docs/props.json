@@ -1,0 +1,2324 @@
+{
+  "Portal": {
+    "description": "",
+    "props": []
+  },
+  "useFocusTrap": {
+    "description": "Keeps Tab inside `ref` while active, focuses the first field on open, and restores focus on close.",
+    "props": []
+  },
+  "useScrollLock": {
+    "description": "",
+    "props": []
+  },
+  "usePresence": {
+    "description": "Keeps a closing overlay mounted long enough to play its exit animation.",
+    "props": []
+  },
+  "LineChart": {
+    "description": "",
+    "props": [
+      {
+        "name": "data",
+        "type": "number[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": null,
+        "description": "Formats the value in the readout."
+      },
+      {
+        "name": "labels",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "pointLabels",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": "Name of each point, e.g. hours or dates. Falls back to the point number."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Accessible name of the chart."
+      }
+    ]
+  },
+  "AreaChart": {
+    "description": "",
+    "props": [
+      {
+        "name": "data",
+        "type": "number[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": null,
+        "description": "Formats the value in the readout."
+      },
+      {
+        "name": "labels",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "pointLabels",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": "Name of each point, e.g. hours or dates. Falls back to the point number."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Accessible name of the chart."
+      }
+    ]
+  },
+  "BarChart": {
+    "description": "",
+    "props": [
+      {
+        "name": "data",
+        "type": "number[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": null,
+        "description": "Formats the value in the readout."
+      },
+      {
+        "name": "highlight",
+        "type": "number",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "labels",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "pointLabels",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": "Name of each point, e.g. hours or dates. Falls back to the point number."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Accessible name of the chart."
+      }
+    ]
+  },
+  "TideChart": {
+    "description": "\"Tide\" chart: dense columns with a faded reflection below the baseline.",
+    "props": [
+      {
+        "name": "data",
+        "type": "number[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": null,
+        "description": "Formats the value in the readout."
+      },
+      {
+        "name": "labels",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "pointLabels",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": "Name of each point, e.g. hours or dates. Falls back to the point number."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Accessible name of the chart."
+      }
+    ]
+  },
+  "Donut": {
+    "description": "",
+    "props": [
+      {
+        "name": "parts",
+        "type": "{ label: string; value: number; color: string; }[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "required": false,
+        "default": "140",
+        "description": ""
+      }
+    ]
+  },
+  "Sparkline": {
+    "description": "",
+    "props": [
+      {
+        "name": "data",
+        "type": "number[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "default": "28",
+        "description": ""
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "required": false,
+        "default": "96",
+        "description": ""
+      }
+    ]
+  },
+  "HalftoneChart": {
+    "description": "Halftone field: a grid of dots whose size follows the data. Original take on a dot-matrix chart.",
+    "props": [
+      {
+        "name": "data",
+        "type": "number[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "labels",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "rows",
+        "type": "number",
+        "required": false,
+        "default": "12",
+        "description": ""
+      }
+    ]
+  },
+  "RidgelineChart": {
+    "description": "Ridgeline: several series stacked as overlapping filled curves.",
+    "props": [
+      {
+        "name": "series",
+        "type": "{ label: string; data: number[]; }[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "overlap",
+        "type": "number",
+        "required": false,
+        "default": "1.8",
+        "description": ""
+      }
+    ]
+  },
+  "Legend": {
+    "description": "Small legend row for any chart.",
+    "props": [
+      {
+        "name": "items",
+        "type": "{ label: string; color: string; }[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Combobox": {
+    "description": "Searchable single select. Type to filter, arrows to move, Enter to choose, Esc to close.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(v: T | null) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "options",
+        "type": "Option<T>[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string | null",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "emptyText",
+        "type": "string",
+        "required": false,
+        "default": "No matches",
+        "description": ""
+      },
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "default": "Select…",
+        "description": ""
+      }
+    ]
+  },
+  "MultiSelect": {
+    "description": "Multi select shown as removable tags inside the field. Backspace on an empty field removes the last tag.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(v: T[]) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "options",
+        "type": "Option<T>[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "T[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "default": "Add…",
+        "description": ""
+      }
+    ]
+  },
+  "ToggleGroup": {
+    "description": "Several independent on/off buttons, for filters and formatting. Use Segmented for one-of-many.",
+    "props": [
+      {
+        "name": "items",
+        "type": "{ id: T; label: ReactNode; icon?: \"check\" | \"x\" | \"plus\" | \"minus\" | \"search\" | \"refresh\" | \"edit\" | \"trash\" | \"copy\" | \"link\" | \"external\" | \"upload\" | \"download\" | \"filter\" | ... 39 more ... | undefined; disabled?: boolean | undefined; }[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(v: T[]) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "T[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Accordion": {
+    "description": "Disclosure list. `multiple` lets several sections stay open.",
+    "props": [
+      {
+        "name": "items",
+        "type": "AccordionItem[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "defaultOpen",
+        "type": "string[]",
+        "required": false,
+        "default": "[]",
+        "description": ""
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": ""
+      }
+    ]
+  },
+  "FileDrop": {
+    "description": "Drop zone with a browse button and a file list. Rejects files over `maxSize` bytes or outside `accept`.",
+    "props": [
+      {
+        "name": "files",
+        "type": "File[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(f: File[]) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "accept",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "maxSize",
+        "type": "number",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": ""
+      }
+    ]
+  },
+  "NumberInput": {
+    "description": "Number field with step buttons. Arrow Up/Down step; Shift steps by 10×. The value is clamped on blur.",
+    "props": [
+      {
+        "name": "onChange",
+        "type": "(v: number | null) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "number | null",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "unit",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Card": {
+    "description": "",
+    "props": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "interactive",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "padding",
+        "type": "\"none\" | \"sm\" | \"md\"",
+        "required": false,
+        "default": "md",
+        "description": ""
+      },
+      {
+        "name": "subtitle",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "variant",
+        "type": "\"outline\" | \"filled\" | \"raised\"",
+        "required": false,
+        "default": "default",
+        "description": ""
+      }
+    ]
+  },
+  "Badge": {
+    "description": "Small label. Tones carry meaning; use `dot` only when the badge reports a live state.",
+    "props": [
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "dot",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": ""
+      },
+      {
+        "name": "tone",
+        "type": "Tone",
+        "required": false,
+        "default": "neutral",
+        "description": ""
+      },
+      {
+        "name": "variant",
+        "type": "\"soft\" | \"outline\"",
+        "required": false,
+        "default": "default",
+        "description": ""
+      }
+    ]
+  },
+  "Avatar": {
+    "description": "",
+    "props": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "required": false,
+        "default": "md",
+        "description": ""
+      },
+      {
+        "name": "src",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Field": {
+    "description": "",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Switch": {
+    "description": "",
+    "props": [
+      {
+        "name": "checked",
+        "type": "boolean",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(v: boolean) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\"",
+        "required": false,
+        "default": "md",
+        "description": ""
+      }
+    ]
+  },
+  "Tabs": {
+    "description": "",
+    "props": [
+      {
+        "name": "items",
+        "type": "TabItem<T>[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(v: T) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Tabs",
+        "description": ""
+      }
+    ]
+  },
+  "Segmented": {
+    "description": "",
+    "props": [
+      {
+        "name": "items",
+        "type": "{ id: T; label: ReactNode; }[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(v: T) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Options",
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\"",
+        "required": false,
+        "default": "md",
+        "description": ""
+      }
+    ]
+  },
+  "Table": {
+    "description": "",
+    "props": [
+      {
+        "name": "columns",
+        "type": "Column<R>[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "rowKey",
+        "type": "(r: R) => string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "rows",
+        "type": "R[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "empty",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onRowClick",
+        "type": "((r: R) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "EmptyState": {
+    "description": "",
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "action",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "hint",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "icon",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Modal": {
+    "description": "",
+    "props": [
+      {
+        "name": "onClose",
+        "type": "() => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "required": false,
+        "default": "md",
+        "description": ""
+      }
+    ]
+  },
+  "ToastProvider": {
+    "description": "",
+    "props": []
+  },
+  "Dropdown": {
+    "description": "",
+    "props": [
+      {
+        "name": "groups",
+        "type": "MenuGroup<T>[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(v: T) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "placement",
+        "type": "\"top\" | \"bottom\"",
+        "required": false,
+        "default": "bottom",
+        "description": ""
+      }
+    ]
+  },
+  "ToneIcon": {
+    "description": "",
+    "props": [
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "tone",
+        "type": "\"accent\" | \"neutral\" | \"ok\" | \"warn\" | \"bad\"",
+        "required": false,
+        "default": "neutral",
+        "description": ""
+      }
+    ]
+  },
+  "cx": {
+    "description": "",
+    "props": []
+  },
+  "Button": {
+    "description": "",
+    "props": [
+      {
+        "name": "block",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "icon",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "iconRight",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "required": false,
+        "default": "md",
+        "description": ""
+      },
+      {
+        "name": "variant",
+        "type": "\"default\" | \"primary\" | \"accent\" | \"soft\" | \"ghost\" | \"danger\"",
+        "required": false,
+        "default": "default",
+        "description": ""
+      }
+    ]
+  },
+  "IconButton": {
+    "description": "Square button for a single icon. `label` is read by screen readers and shown as a native tooltip.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "block",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "required": false,
+        "default": "md",
+        "description": ""
+      },
+      {
+        "name": "variant",
+        "type": "\"default\" | \"primary\" | \"accent\" | \"soft\" | \"ghost\" | \"danger\"",
+        "required": false,
+        "default": "default",
+        "description": ""
+      }
+    ]
+  },
+  "Kbd": {
+    "description": "",
+    "props": []
+  },
+  "Input": {
+    "description": "",
+    "props": [
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Select": {
+    "description": "",
+    "props": [
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "useToast": {
+    "description": "`toast(\"Saved\")` or `toast(\"Run failed\", { tone: \"bad\", action: { label: \"Retry\", onClick } })`.",
+    "props": []
+  },
+  "Calendar": {
+    "description": "Month calendar. Single date (`value`) or range (`range`) mode.\nArrow keys move by day and week, PageUp/PageDown by month, Enter picks.\n`weekStartsOn` 1 = Monday (default), 0 = Sunday. Names come from the locale.",
+    "props": [
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "max",
+        "type": "Date",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "min",
+        "type": "Date",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "((d: Date) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onRangeChange",
+        "type": "((r: DateRange) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "range",
+        "type": "DateRange",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "Date | null",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "weekStartsOn",
+        "type": "0 | 1",
+        "required": false,
+        "default": "1",
+        "description": ""
+      }
+    ]
+  },
+  "DatePicker": {
+    "description": "Text field that opens a calendar. Shows the date in the user's locale.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(d: Date | null) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "Date | null",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "max",
+        "type": "Date",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "min",
+        "type": "Date",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "default": "Pick a date",
+        "description": ""
+      }
+    ]
+  },
+  "StatusChip": {
+    "description": "Status chip for runs and workflows. `label` overrides the default text.",
+    "props": [
+      {
+        "name": "status",
+        "type": "Status",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Loading",
+        "description": ""
+      }
+    ]
+  },
+  "Tag": {
+    "description": "Removable tag.",
+    "props": [
+      {
+        "name": "onRemove",
+        "type": "(() => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "AvatarGroup": {
+    "description": "",
+    "props": [
+      {
+        "name": "names",
+        "type": "string[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "default": "3",
+        "description": ""
+      }
+    ]
+  },
+  "Progress": {
+    "description": "",
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Loading",
+        "description": ""
+      },
+      {
+        "name": "tone",
+        "type": "\"accent\" | \"ok\" | \"warn\" | \"bad\"",
+        "required": false,
+        "default": "accent",
+        "description": ""
+      }
+    ]
+  },
+  "Breadcrumb": {
+    "description": "",
+    "props": [
+      {
+        "name": "items",
+        "type": "{ label: string; href?: string | undefined; }[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "PageTitle": {
+    "description": "Page title block: breadcrumb, title, subtitle and actions.",
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "crumbs",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "subtitle",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "ErrorState": {
+    "description": "Error panel with a retry action.",
+    "props": [
+      {
+        "name": "detail",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onRetry",
+        "type": "(() => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": "Something went wrong",
+        "description": ""
+      }
+    ]
+  },
+  "Tooltip": {
+    "description": "Hover/focus tooltip. Wraps one focusable child.",
+    "props": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "side",
+        "type": "\"top\" | \"bottom\"",
+        "required": false,
+        "default": "top",
+        "description": ""
+      }
+    ]
+  },
+  "Divider": {
+    "description": "",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Loading",
+        "description": ""
+      }
+    ]
+  },
+  "Spinner": {
+    "description": "",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Loading",
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "required": false,
+        "default": "md",
+        "description": ""
+      }
+    ]
+  },
+  "Skeleton": {
+    "description": "Placeholder block while content loads.",
+    "props": [
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "default": "12",
+        "description": ""
+      },
+      {
+        "name": "round",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "width",
+        "type": "string | number",
+        "required": false,
+        "default": "100%",
+        "description": ""
+      }
+    ]
+  },
+  "RadioGroup": {
+    "description": "Radio group. Pass options and a controlled value.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(v: T) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "options",
+        "type": "{ value: T; label: string; description?: string | undefined; disabled?: boolean | undefined; }[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "direction",
+        "type": "\"row\" | \"column\"",
+        "required": false,
+        "default": "column",
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Slider": {
+    "description": "Range slider showing its current value.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(v: number) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "default": "100",
+        "description": ""
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "required": false,
+        "default": "0",
+        "description": ""
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "required": false,
+        "default": "1",
+        "description": ""
+      },
+      {
+        "name": "unit",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "description": ""
+      }
+    ]
+  },
+  "Checkbox": {
+    "description": "Checkbox with label and optional description. Supports `indeterminate`. Forwards its ref to the input.",
+    "props": [
+      {
+        "name": "label",
+        "type": "ReactNode",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "indeterminate",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Textarea": {
+    "description": "",
+    "props": [
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "SearchInput": {
+    "description": "Search field with a leading icon, optional shortcut hint and a clear button when it has a value.",
+    "props": [
+      {
+        "name": "onClear",
+        "type": "(() => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "shortcut",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Icon": {
+    "description": "",
+    "props": [
+      {
+        "name": "name",
+        "type": "enum",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Give a label when the icon is the only content of a control; otherwise it is hidden from screen readers."
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "required": false,
+        "default": "16",
+        "description": ""
+      }
+    ]
+  },
+  "Banner": {
+    "description": "",
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onAction",
+        "type": "(() => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onDismiss",
+        "type": "(() => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "tone",
+        "type": "\"neutral\" | \"ok\" | \"warn\" | \"bad\"",
+        "required": false,
+        "default": "bad",
+        "description": ""
+      }
+    ]
+  },
+  "RunBars": {
+    "description": "",
+    "props": [
+      {
+        "name": "runs",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Stepper": {
+    "description": "",
+    "props": [
+      {
+        "name": "current",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "steps",
+        "type": "string[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onGo",
+        "type": "((i: number) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "ChoiceCard": {
+    "description": "",
+    "props": [
+      {
+        "name": "onSelect",
+        "type": "() => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "selected",
+        "type": "boolean",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Pagination": {
+    "description": "",
+    "props": [
+      {
+        "name": "note",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(p: number) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "page",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "pages",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Filter": {
+    "description": "",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(v: string) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "options",
+        "type": "string[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Feed": {
+    "description": "",
+    "props": [
+      {
+        "name": "items",
+        "type": "{ title: string; sub: string; when: string; tone?: \"ok\" | \"bad\" | undefined; }[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Head": {
+    "description": "",
+    "props": [
+      {
+        "name": "crumb",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "sub",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "StatTile": {
+    "description": "",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "sub",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Sidebar": {
+    "description": "",
+    "props": [
+      {
+        "name": "brand",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "NavItem": {
+    "description": "",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "active",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "count",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "href",
+        "type": "string",
+        "required": false,
+        "default": "#",
+        "description": ""
+      },
+      {
+        "name": "icon",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onClick",
+        "type": "(() => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Tree": {
+    "description": "Collapsible tree. Left/Right arrows collapse and expand.",
+    "props": [
+      {
+        "name": "nodes",
+        "type": "TreeNode[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onSelect",
+        "type": "(id: string) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "defaultOpen",
+        "type": "string[]",
+        "required": false,
+        "default": "[]",
+        "description": ""
+      },
+      {
+        "name": "selected",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "TableHeader": {
+    "description": "Table header cell that toggles sort direction. Usable on its own in any table.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "align",
+        "type": "\"left\" | \"right\"",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "dir",
+        "type": "\"asc\" | \"desc\" | null",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onSort",
+        "type": "(() => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "sortable",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "DataTable": {
+    "description": "",
+    "props": [
+      {
+        "name": "columns",
+        "type": "DataColumn<R>[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "rowKey",
+        "type": "(r: R) => string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "rows",
+        "type": "R[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "density",
+        "type": "\"comfortable\" | \"compact\"",
+        "required": false,
+        "default": "comfortable",
+        "description": ""
+      },
+      {
+        "name": "empty",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onSelectChange",
+        "type": "((ids: string[]) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "selectable",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "selected",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "NavGroup": {
+    "description": "",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Menu": {
+    "description": "Action menu opened from any trigger. Arrow keys, Home and End move; Enter selects; Esc closes and refocuses the trigger.",
+    "props": [
+      {
+        "name": "items",
+        "type": "MenuItem[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "trigger",
+        "type": "(p: TriggerProps) => ReactNode",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "align",
+        "type": "\"end\" | \"start\"",
+        "required": false,
+        "default": "start",
+        "description": ""
+      }
+    ]
+  },
+  "Popover": {
+    "description": "Click-to-open panel anchored to a trigger.",
+    "props": [
+      {
+        "name": "trigger",
+        "type": "(p: TriggerProps) => ReactNode",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "align",
+        "type": "\"end\" | \"start\"",
+        "required": false,
+        "default": "start",
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Drawer": {
+    "description": "Side panel. Traps focus, locks page scroll, closes on Esc or outside click.",
+    "props": [
+      {
+        "name": "onClose",
+        "type": "() => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "side",
+        "type": "\"left\" | \"right\"",
+        "required": false,
+        "default": "right",
+        "description": ""
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "required": false,
+        "default": "420",
+        "description": ""
+      }
+    ]
+  },
+  "CommandPalette": {
+    "description": "Command palette with fuzzy search. Arrows move, Enter runs, Esc closes. Open it with `useHotkey(\"k\", ...)`.",
+    "props": [
+      {
+        "name": "commands",
+        "type": "Command[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onClose",
+        "type": "() => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "default": "Type a command or search…",
+        "description": ""
+      }
+    ]
+  },
+  "useHotkey": {
+    "description": "Calls `fn` on Cmd/Ctrl + key.",
+    "props": []
+  },
+  "useTheme": {
+    "description": "Read or switch the theme and accent from anywhere under <ThemeProvider>.",
+    "props": []
+  },
+  "ThemeProvider": {
+    "description": "Wrap your app once. Sets theme, accent and base styles, hosts overlays and toasts.\n`theme=\"system\"` follows the OS light/dark setting.",
+    "props": [
+      {
+        "name": "accent",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "density",
+        "type": "\"comfortable\" | \"compact\"",
+        "required": false,
+        "default": "comfortable",
+        "description": "Compact lowers control heights and table row padding."
+      },
+      {
+        "name": "fullHeight",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "radius",
+        "type": "\"none\" | \"small\" | \"medium\" | \"large\"",
+        "required": false,
+        "default": "medium",
+        "description": "Scales every corner radius."
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "theme",
+        "type": "ThemeName | \"system\"",
+        "required": false,
+        "default": "dusk",
+        "description": ""
+      }
+    ]
+  }
+}
