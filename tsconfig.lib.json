@@ -5,7 +5,10 @@
     "declaration": true,
     "emitDeclarationOnly": true,
     "outDir": "dist/types",
-    "rootDir": "src"
+    "rootDir": "src",
+    "types": [
+      "vite/client"
+    ]
   },
   "include": [
     "src/lib",

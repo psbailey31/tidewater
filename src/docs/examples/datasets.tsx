@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
-  CountryMap, Segmented, Combobox, EmptyState, Field, Flag, Illustration, MultiSelect, Select, Button, WorldMap, countryName, countryOptions, currencyOptions,
+  RegionMap, Spinner, Icon, hasRegions, loadRegionShape, loadWorldShapes, CountryMap, Segmented, Combobox, EmptyState, Field, Flag, Illustration, MultiSelect, Select, Button, WorldMap, countryName, countryOptions, currencyOptions,
   illustrationNames, languageOptions, localTimeZone, monthOptions, regionOptions, timeZoneOptions, weekdayOptions, REGIONS,
 } from "../../lib";
+import type { RegionShape, WorldShapes } from "../../lib";
 
 // #region Countries
 export function CountriesExample() {
@@ -144,6 +145,70 @@ export function IllustrationExample() {
         {illustrationNames.map((n) => <figure key={n} style={{ margin: 0, display: "grid", justifyItems: "center", gap: 4 }}><Illustration name={n} size={72} /><figcaption className="tw-sub">{n}</figcaption></figure>)}
       </div>
       <EmptyState icon={<Illustration name="search" />} title="No runs match" hint="Try a wider date range or clear the filters." action={<Button size="sm">Clear filters</Button>} />
+    </div>
+  );
+}
+// #endregion
+
+// #region RegionMap
+import ieRegions from "../../maps/regions/IE";
+import usRegions from "../../maps/regions/US";
+
+export function RegionMapExample() {
+  const [variant, setVariant] = useState<"filled" | "dots">("filled");
+  const [county, setCounty] = useState<string | null>(null);
+  // Region codes match regionOptions("IE"): D = Dublin, CO = Cork, G = Galway…
+  const stores = { D: 42, CO: 18, G: 11, LK: 7, WD: 5, KY: 4, MO: 3, DL: 2, SO: 2, WX: 6, KE: 9, MH: 8, WW: 5, LH: 4 };
+  return (
+    <div style={{ display: "grid", gap: 14 }}>
+      <Segmented label="Style" value={variant} onChange={setVariant} items={[{ id: "filled", label: "Filled" }, { id: "dots", label: "Dots" }]} />
+      <div className="row" style={{ alignItems: "flex-start", gap: 32 }}>
+        <div style={{ width: 280 }}>
+          <RegionMap shape={ieRegions} variant={variant} values={stores} selected={county} onSelect={setCounty}
+            format={(v) => `${v} stores`} title="Stores by county" markers={[{ lat: 53.35, lon: -6.26, label: "Head office" }]} />
+        </div>
+        <div style={{ width: 460 }}>
+          <RegionMap shape={usRegions} variant={variant} title="Sales regions"
+            groups={[
+              { label: "West", countries: ["CA", "OR", "WA", "NV", "AZ", "UT", "ID", "AK", "HI"] },
+              { label: "Central", countries: ["TX", "CO", "IL", "MN", "MO", "OK", "KS", "NE"] },
+              { label: "East", countries: ["NY", "NJ", "MA", "PA", "FL", "GA", "NC", "VA", "MD"] },
+            ]}
+            colors={{ DC: "var(--bad)" }} />
+        </div>
+      </div>
+      <span className="tw-sub">{county ? `Picked ${ieRegions.regions.find(([c]) => c === county)?.[1]}` : "Click a county."}</span>
+    </div>
+  );
+}
+// #endregion
+
+// #region MapDrillDown
+export function MapDrillDownExample() {
+  const [variant, setVariant] = useState<"filled" | "dots">("filled");
+  const [country, setCountry] = useState<string | null>(null);
+  const [regions, setRegions] = useState<RegionShape | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [world, setWorld] = useState<WorldShapes | null>(null);
+  useEffect(() => { loadWorldShapes().then(setWorld); }, []); // outlines load on demand too
+  const open = async (code: string) => {
+    if (!hasRegions(code)) return;
+    setCountry(code); setLoading(true);
+    setRegions(await loadRegionShape(code)); // fetches only this country's file
+    setLoading(false);
+  };
+  // Any numbers keyed by region code; here a stand-in derived from the code.
+  const demo = useMemo(() => Object.fromEntries((regions?.regions ?? []).map(([c], i) => [c, ((c.charCodeAt(0) * 7 + i * 13) % 50) + 1])), [regions]);
+  return (
+    <div style={{ display: "grid", gap: 12 }}>
+      <div className="row">
+        {country && <Button size="sm" variant="ghost" icon={<Icon name="arrow-left" />} onClick={() => { setCountry(null); setRegions(null); }}>World</Button>}
+        <strong>{country ? countryName(country) : "World"}</strong>
+        <span style={{ marginLeft: "auto" }}><Segmented label="Style" value={variant} onChange={setVariant} items={[{ id: "filled", label: "Filled" }, { id: "dots", label: "Dots" }]} /></span>
+      </div>
+      {!country && <WorldMap variant={world ? variant : "dots"} shapes={world ?? undefined} onSelect={open} values={{ IE: 30, GB: 40, US: 90, FR: 25, DE: 35, IN: 50, BR: 20, AU: 15, CA: 22, JP: 18 }} title="Pick a country to see its regions" />}
+      {country && loading && <Spinner label="Loading regions" />}
+      {country && regions && <div style={{ maxWidth: 560 }}><RegionMap shape={regions} variant={variant} values={demo} format={(v) => `${v} runs`} /></div>}
     </div>
   );
 }

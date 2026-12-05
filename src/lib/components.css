@@ -660,3 +660,14 @@ img.tw-flag { object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
 
 /* A segmented control keeps its own width inside grid and flex-column parents. */
 .tw-seg { justify-self: start; align-self: start; }
+
+/* Region maps are drawn in 1000-unit space, so borders need a thicker stroke than the world map. */
+.tw-map__shape--region { stroke-width: 1.2; }
+.tw-map__shape--region.is-on { stroke-width: 2.4; }
+.tw-map--dots .tw-map__dot { cursor: inherit; }
+
+/* Value shading on filled maps: these must beat the base .tw-map__shape fill. */
+.tw-map__shape.tw-heatmap__cell--1 { fill: color-mix(in srgb, var(--accent) 28%, var(--surface-2)); }
+.tw-map__shape.tw-heatmap__cell--2 { fill: color-mix(in srgb, var(--accent) 52%, var(--surface-2)); }
+.tw-map__shape.tw-heatmap__cell--3 { fill: color-mix(in srgb, var(--accent) 76%, var(--surface-2)); }
+.tw-map__shape.tw-heatmap__cell--4 { fill: var(--accent); }

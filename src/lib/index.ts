@@ -65,7 +65,10 @@ export {
 export { WorldMap, mapPoint } from "./worldmap";
 export type { MapMarker, MapGroup, WorldShapes } from "./worldmap";
 export { CountryMap, projectPoint } from "./countrymap";
-export type { CountryShape } from "./countrymap";
+export type { CountryShape, MapProjection } from "./countrymap";
+export { RegionMap } from "./regionmap";
+export type { RegionShape } from "./regionmap";
+export { loadCountryShape, loadRegionShape, loadWorldShapes, hasRegions, countryShapeCodes, regionShapeCodes } from "./maploader";
 export { Illustration, illustrationNames } from "./illustrations";
 export type { IllustrationName } from "./illustrations";
 export { Floating } from "./a11y";

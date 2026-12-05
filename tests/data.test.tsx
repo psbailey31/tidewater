@@ -114,3 +114,63 @@ describe("CountryMap", () => {
     expect(screen.getByText("Dublin")).toBeTruthy();
   });
 });
+
+import ieRegions from "../src/maps/regions/IE";
+import { RegionMap, hasRegions, loadRegionShape, regionOptions as presetRegions } from "../src/lib";
+
+describe("RegionMap", () => {
+  it("has the same region codes as regionOptions", () => {
+    const fromMap = ieRegions.regions.map(([c]) => c).sort();
+    expect(fromMap).toEqual(presetRegions("IE").map((o) => o.value).sort());
+  });
+  it("colours regions by group and exact colour, and picks with the keyboard", async () => {
+    const onSelect = vi.fn();
+    const { container } = render(
+      <ThemeProvider>
+        <RegionMap shape={ieRegions} values={{ D: 40, CO: 10 }} colors={{ G: "rgb(5, 5, 5)" }} groups={[{ label: "West", countries: ["MO", "G"], color: "rgb(7, 7, 7)" }]}
+          onSelect={onSelect} format={(v) => `${v} stores`} />
+      </ThemeProvider>,
+    );
+    const fills = [...container.querySelectorAll("path.tw-map__shape")].map((p) => (p as SVGPathElement).style.fill).filter(Boolean);
+    expect(fills).toContain("rgb(5, 5, 5)"); // Galway: exact colour wins over its group
+    expect(fills).toContain("rgb(7, 7, 7)"); // Mayo: group colour
+    const user = userEvent.setup();
+    await user.tab();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByText("Dublin · 40 stores")).toBeTruthy();
+    await user.keyboard("{Enter}");
+    expect(onSelect).toHaveBeenCalledWith("D");
+  });
+  it("loads a country's regions on demand", async () => {
+    expect(hasRegions("us")).toBe(true);
+    expect(hasRegions("ZZ")).toBe(false);
+    const us = await loadRegionShape("US");
+    expect(us?.regions.length).toBe(51);
+    expect(await loadRegionShape("ZZ")).toBeNull();
+  });
+});
+
+import { geoAlbersUsa, geoConicEqualArea } from "d3-geo";
+import usRegionsShape from "../src/maps/regions/US";
+
+describe("projectPoint matches the projection the files were drawn with", () => {
+  const close = (a: { x: number; y: number }, b: [number, number] | null) => {
+    expect(b).not.toBeNull();
+    expect(Math.abs(a.x - b![0])).toBeLessThan(0.5);
+    expect(Math.abs(a.y - b![1])).toBeLessThan(0.5);
+  };
+  it("conic (Ireland)", () => {
+    const p = ieRegions.proj as Extract<typeof ieRegions.proj, { kind: "conic" }>;
+    expect(p.kind).toBe("conic");
+    const d3p = geoConicEqualArea().rotate([-p.lon0, 0]).center([p.lamC, p.phiC]).parallels([p.phi0, p.phi1]).scale(p.k).translate([p.tx, p.ty]);
+    for (const [lat, lon] of [[53.35, -6.26], [51.9, -8.47], [55.2, -7.3]]) close(projectPoint(ieRegions, lat, lon), d3p([lon, lat]) as [number, number]);
+  });
+  it("Albers USA with Alaska and Hawaii insets", () => {
+    const p = usRegionsShape.proj;
+    expect(p.kind).toBe("albersUsa");
+    const d3p = geoAlbersUsa().scale(p.k).translate([p.tx, p.ty]);
+    for (const [lat, lon] of [[40.71, -74.0], [37.77, -122.42], [61.22, -149.9], [21.31, -157.86], [25.76, -80.19]]) {
+      close(projectPoint(usRegionsShape, lat, lon), d3p([lon, lat]) as [number, number]);
+    }
+  });
+});

@@ -1414,7 +1414,7 @@
     "props": []
   },
   "projectPoint": {
-    "description": "Position of a latitude and longitude on a country shape, in its SVG units.",
+    "description": "Position of a latitude and longitude on a country or region shape, in its SVG units.",
     "props": []
   },
   "CountryMap": {
@@ -3626,6 +3626,109 @@
   "monthOptions": {
     "description": "",
     "props": []
+  },
+  "RegionMap": {
+    "description": "A country's states, provinces or counties, filled or dotted. Colour them like WorldMap:\n`colors` per region wins, then `groups`, then `values` (shaded). Region codes match regionOptions().",
+    "props": [
+      {
+        "name": "shape",
+        "type": "RegionShape",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "colors",
+        "type": "Record<string, string>",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "dotCount",
+        "type": "number",
+        "required": false,
+        "default": "70",
+        "description": ""
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => v.toLocaleString()",
+        "description": ""
+      },
+      {
+        "name": "groups",
+        "type": "MapGroup[]",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "legend",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": ""
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "markers",
+        "type": "MapMarker[]",
+        "required": false,
+        "default": "[]",
+        "description": ""
+      },
+      {
+        "name": "maxHeight",
+        "type": "number",
+        "required": false,
+        "default": "460",
+        "description": ""
+      },
+      {
+        "name": "onSelect",
+        "type": "((regionCode: string) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "selected",
+        "type": "string | null",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "values",
+        "type": "Record<string, number>",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "variant",
+        "type": "\"filled\" | \"dots\"",
+        "required": false,
+        "default": "filled",
+        "description": ""
+      }
+    ]
   },
   "StringsProvider": {
     "description": "Overrides some or all strings for everything inside. Nested providers merge with their parent.",

@@ -6,9 +6,11 @@ import { resolve } from "node:path";
 // Library build: dist/index.js + dist/style.css, plus one file per map shape in dist/maps/
 // (imported as "@psbailey/tidewater/maps/IE", so apps load only the countries they use).
 // Types come from tsc (tsconfig.lib.json).
-const maps = Object.fromEntries(
-  readdirSync(resolve(__dirname, "src/maps")).filter((f) => f.endsWith(".ts")).map((f) => [`maps/${f.slice(0, -3)}`, resolve(__dirname, "src/maps", f)]),
+const entries = (dir: string) => Object.fromEntries(
+  readdirSync(resolve(__dirname, "src", dir)).filter((f) => f.endsWith(".ts")).map((f) => [`${dir}/${f.slice(0, -3)}`, resolve(__dirname, "src", dir, f)]),
 );
+// Countries, the world outline and per-country regions ("maps/regions/IE").
+const maps = { ...entries("maps"), ...entries("maps/regions") };
 
 export default defineConfig({
   plugins: [react()],

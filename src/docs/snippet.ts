@@ -11,7 +11,7 @@ export type Meta = {
   template?: boolean;
 };
 
-const TYPE_EXPORTS = ["Option", "DateRange", "MenuGroup", "DataColumn", "Column", "TreeNode", "Command", "MenuItem", "IconName", "Status", "AccordionItem", "TimelineItem", "RangePreset", "Series", "ConfirmOptions", "Strings", "TabItem", "MapMarker", "IllustrationName", "SortState", "MapGroup", "WorldShapes", "CountryShape"];
+const TYPE_EXPORTS = ["Option", "DateRange", "MenuGroup", "DataColumn", "Column", "TreeNode", "Command", "MenuItem", "IconName", "Status", "AccordionItem", "TimelineItem", "RangePreset", "Series", "ConfirmOptions", "Strings", "TabItem", "MapMarker", "IllustrationName", "SortState", "MapGroup", "WorldShapes", "CountryShape", "RegionShape"];
 const REACT_TYPES = ["ReactNode", "CSSProperties", "FormEvent"];
 const OTHER: Record<string, string> = { useForm: "react-hook-form" };
 export const PACKAGE = "@psbailey/tidewater";
@@ -143,5 +143,5 @@ export function rowsFor(component: string, meta: Meta, props: PropsJson, all: Re
 
 /** Library export names known from the generated props file plus non-component exports. */
 export function libNamesFrom(props: PropsJson): string[] {
-  return [...new Set([...Object.keys(props).filter((k) => /^[A-Z]/.test(k) || /^use[A-Z]/.test(k)), "useToast", "useTheme", "useHotkey", "cx", "iconNames", "ToneIcon", "useConfirm", "useStrings", "useAppShell", "defaultStrings", "defaultRangePresets", "parseTime", "SERIES_COLORS", "countryOptions", "regionOptions", "timeZoneOptions", "currencyOptions", "languageOptions", "monthOptions", "weekdayOptions", "monthNames", "weekdayNames", "flagEmoji", "countryName", "localTimeZone", "timeZoneOffset", "COUNTRY_CODES", "REGIONS", "mapPoint", "projectPoint", "illustrationNames"])];
+  return [...new Set([...Object.keys(props).filter((k) => /^[A-Z]/.test(k) || /^use[A-Z]/.test(k)), "useToast", "useTheme", "useHotkey", "cx", "iconNames", "ToneIcon", "useConfirm", "useStrings", "useAppShell", "defaultStrings", "defaultRangePresets", "parseTime", "SERIES_COLORS", "countryOptions", "regionOptions", "timeZoneOptions", "currencyOptions", "languageOptions", "monthOptions", "weekdayOptions", "monthNames", "weekdayNames", "flagEmoji", "countryName", "localTimeZone", "timeZoneOffset", "COUNTRY_CODES", "REGIONS", "mapPoint", "projectPoint", "illustrationNames", "hasRegions", "loadRegionShape", "loadCountryShape", "loadWorldShapes", "regionShapeCodes", "countryShapeCodes"])];
 }

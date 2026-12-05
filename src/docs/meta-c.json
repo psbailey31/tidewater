@@ -399,6 +399,33 @@
       "maxHeight": "Tallest the map may be; the width follows the country's shape."
     }
   },
+  "RegionMap": {
+    "group": "Charts",
+    "file": "datasets",
+    "summary": "A country split into its states, provinces or counties, filled or dotted, coloured like WorldMap.",
+    "when": "Sales by state, stores by county, coverage by province. Colour by values, by groups (each its own colour, with a legend) or by exact colors; they combine. Region codes match regionOptions(): \"CA\" for California, \"D\" for Dublin.",
+    "hooks": "import ie from \"@psbailey/tidewater/maps/regions/IE\"   // 240 countries\nconst shape = await loadRegionShape(\"IE\")              // or on demand\nhasRegions(\"IE\") → true\nshape.regions → [[\"CW\", \"Carlow\", path], …]",
+    "a11y": [
+      "Focus the map and use the arrow keys to step through regions, largest value first. Enter picks.",
+      "A hidden table lists every region with a value or group."
+    ],
+    "props": {
+      "shape": "From @psbailey/tidewater/maps/regions/<CODE> or loadRegionShape(). Natural Earth 1:10m admin-1, simplified with shared borders.",
+      "variant": "filled or dots.",
+      "values": "Number per region code.",
+      "groups": "{ label, countries, color? }[]; countries holds region codes here.",
+      "colors": "Exact colour per region code.",
+      "onSelect": "Called with the region code."
+    }
+  },
+  "MapDrillDown": {
+    "group": "Charts",
+    "file": "datasets",
+    "propsOf": [],
+    "summary": "World → country → regions: click a country to open its regions, loaded only when needed.",
+    "when": "Use WorldMap's onSelect with loadRegionShape(code). hasRegions(code) tells you whether a country has a regions file.",
+    "hooks": "loadRegionShape(code) → Promise<RegionShape | null>\nloadCountryShape(code) → Promise<CountryShape | null>\nloadWorldShapes() → Promise<WorldShapes>\nhasRegions(code), regionShapeCodes, countryShapeCodes"
+  },
   "Illustration": {
     "group": "Display",
     "file": "datasets",

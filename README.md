@@ -124,7 +124,7 @@ Ready-made options for `Select`, `Combobox` and `MultiSelect`, with names in the
 `countryOptions()`, `regionOptions("IE")`, `timeZoneOptions({ sort: "offset" })`, `currencyOptions()`, `languageOptions()`, `monthOptions()`, `weekdayOptions()`.
 `Flag` shows flag emoji, or images when given a URL template.
 
-Maps use Natural Earth data (public domain); regenerate them with `npm run docs:geo`.
+Maps use Natural Earth data (public domain). Regenerate countries with `npm run docs:geo`, and regions with `node scripts/gen-regions.mjs <admin1.geojson>` (download link in the script).
 
 ```tsx
 import world from "@psbailey/tidewater/maps/world";   // only needed for variant="filled"
@@ -132,6 +132,11 @@ import ie from "@psbailey/tidewater/maps/IE";         // any ISO alpha-2 code
 
 <WorldMap variant="filled" shapes={world} groups={[{ label: "Customers", countries: ["IE", "GB"] }]} colors={{ FR: "var(--warn)" }} />
 <CountryMap shape={ie} variant="dots" markers={[{ lat: 53.35, lon: -6.26, label: "Dublin" }]} />
+
+// States, provinces, counties: import one country, or load on demand for drill-down
+import ieCounties from "@psbailey/tidewater/maps/regions/IE";
+<RegionMap shape={ieCounties} values={{ D: 42, CO: 18 }} />
+const usStates = await loadRegionShape("US");
 ``` `Illustration` has nine spot pictures for empty, error and success states.
 
 ## Tests

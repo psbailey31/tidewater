@@ -141,6 +141,8 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [Meter](components/Meter.md): A value against a range with marked thresholds, such as seats or storage.
 - [WorldMap](components/WorldMap.md): A world map, dotted or filled with country outlines. Colour countries by value, by named group or by exact colour, mark places, let people pick a country.
 - [CountryMap](components/CountryMap.md): One country on its own, filled or dotted, with markers by latitude and longitude.
+- [RegionMap](components/RegionMap.md): A country split into its states, provinces or counties, filled or dotted, coloured like WorldMap.
+- [MapDrillDown](components/MapDrillDown.md): World → country → regions: click a country to open its regions, loaded only when needed.
 
 ## Templates
 

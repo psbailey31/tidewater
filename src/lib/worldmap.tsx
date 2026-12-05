@@ -119,7 +119,7 @@ export function WorldMap({ variant = "dots", shapes, values, groups, colors, mar
             ? shapes!.shapes.map(([code, d]) => {
               const p = paint(code);
               return (
-                <path key={code} d={d} className={`tw-map__shape ${p.className}${code === shown ? " is-on" : ""}`} style={p.style}
+                <path key={code} data-code={code} d={d} className={`tw-map__shape ${p.className}${code === shown ? " is-on" : ""}`} style={p.style}
                   onMouseEnter={() => setHover(code)} onClick={() => onSelect?.(code)} />
               );
             })
