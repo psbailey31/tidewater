@@ -2,7 +2,7 @@
 
 Nearby markers merge into numbered circles that split apart as the map zooms in.
 
-**Use it for:** Dozens or hundreds of places on one map: offices, stores, devices. Add cluster to WorldMap, CountryMap or RegionMap. A cluster's size is measured on screen, so zooming in separates places that were merged. With zoomable, clicking a cluster zooms to it; onClusterSelect gives you its markers, for a list or a side panel.
+**Use it for:** Dozens or hundreds of places on one map: offices, stores, devices. Add cluster to WorldMap, CountryMap or RegionMap; it works on solid and dotted maps alike. Markers with a value cluster into one bubble sized by their total, and the hover text gives that total. A cluster's size is measured on screen, so zooming in separates places that were merged. With zoomable, clicking a cluster zooms to it; onClusterSelect gives you its markers, for a list or a side panel.
 
 **Use something else:** Bubbles sized by value (MapBubbles) when the amounts matter more than the count of places.
 

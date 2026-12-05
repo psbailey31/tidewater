@@ -13,6 +13,8 @@ All notable changes to `@psbailey/tidewater`. Versions follow [semver](https://s
 - **AvatarUpload.** Choose, move, zoom and crop a photo to a Blob. The crop maths (`clampCrop`, `zoomCrop`, `cropSource`) is exported.
 - 13 new docs pages, 24 new tests.
 
+- Clusters work on solid and dotted maps, and with bubble markers: a cluster of valued markers is one bubble sized by their total.
+
 ### Changed
 - The numbered `MapScale` key replaces the "Less … More" key only when `legend="numbers"`; the default is unchanged.
 
