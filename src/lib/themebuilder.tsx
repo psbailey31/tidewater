@@ -127,7 +127,7 @@ export function ThemeBuilder({ initial, onChange, loadFonts = false }: {
             <div className="tw-themeb__stack">
               <Field label="Workspace name">{(id) => <Input id={id} defaultValue="Tidewater" />}</Field>
               <Checkbox label="Email me when a run fails" checked={check} onChange={(e) => setCheck(e.target.checked)} />
-              <Switch label="Auto-retry" checked={on} onChange={setOn} />
+              <div className="tw-themeb__row"><Switch label="Auto-retry failed steps" checked={on} onChange={setOn} /><span aria-hidden="true">Auto-retry failed steps</span></div>
               <div className="tw-themeb__row"><Button variant="primary">Save</Button><Button>Cancel</Button><Button variant="ghost">Reset</Button></div>
             </div>
           </Card>

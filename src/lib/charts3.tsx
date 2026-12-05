@@ -77,7 +77,7 @@ export function SankeyChart({ links, format = fmt, title = "Flow", height = 260,
   const h = hover !== null ? layout.bands[hover].l : null;
   return (
     <figure className="tw-sankey" role="group" aria-label={title}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="tw-sankey__svg" aria-hidden="true" onMouseLeave={() => setHover(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="tw-sankey__svg" style={{ maxHeight: H * 1.25 }} aria-hidden="true" onMouseLeave={() => setHover(null)}>
         {layout.bands.map((b, i) => (
           <path key={i} d={b.d} className={`tw-sankey__band${hover === i ? " is-on" : ""}`} strokeWidth={Math.max(1, b.w)}
             stroke={colorOf(b.l.source, b.c)} onMouseEnter={() => setHover(i)} />
