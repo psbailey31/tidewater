@@ -175,6 +175,15 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [StackedAreaChart](components/StackedAreaChart.md): Areas stacked on each other: the top edge is the total and each band is one series' share over time.
 - [ChartLimits](components/ChartLimits.md): Limit lines, a second y-axis and a legend that hides series. They work on the line, area, bar and stacked charts.
 - [ChartZoom](components/ChartZoom.md): Drag across a chart to zoom into a range. Inside a ChartGroup the group's range changes, so linked charts follow.
+- [ScatterChart](components/ScatterChart.md): Each point is a pair of numbers, such as latency against request rate. Groups get their own shape and colour.
+- [BubbleChart](components/BubbleChart.md): A scatter chart where each point also has a size, drawn as a circle whose area follows the value.
+- [Histogram](components/Histogram.md): Counts how many values fall into each range, so the shape of a spread is visible.
+- [WaterfallChart](components/WaterfallChart.md): Steps that add to and subtract from a running total, from a start to a result.
+- [HeatGrid](components/HeatGrid.md): A grid of cells, darker for higher values. Seven rows by 24 columns reads as weekday by hour.
+- [RadarChart](components/RadarChart.md): Several measures on one shape, one spoke each, for comparing profiles.
+- [BulletChart](components/BulletChart.md): One value per row against a target and shaded bands, in the space of a progress bar.
+- [Treemap](components/Treemap.md): Rectangles sized by value, packed into one block, so the few biggest items stand out.
+- [CandlestickChart](components/CandlestickChart.md): Open, high, low and close for each period. Hollow bodies closed up, filled bodies closed down.
 
 ## Templates
 

@@ -1,6 +1,6 @@
 {
  "package": "@psbailey/tidewater",
- "version": "0.12.0",
+ "version": "0.13.0",
  "components": [
   {
    "name": "ThemeProvider",
@@ -7284,6 +7284,630 @@
     "Without a mouse, focus the chart, hold Shift with Left and Right to select, then press Enter. Escape cancels.",
     "The selection is announced, and so is the result: \"Zoomed to 12 Nov through 19 Nov.\"",
     "To zoom out, press the Zoom out button that RangeSelect shows, or double-click a chart. Each press steps back one zoom. Choosing a preset starts over."
+   ]
+  },
+  {
+   "name": "ScatterChart",
+   "group": "Charts",
+   "summary": "Each point is a pair of numbers, such as latency against request rate. Groups get their own shape and colour.",
+   "when": "Looking for a relationship between two measures, or outliers. For a trend over time use LineChart.",
+   "instead": "Use BubbleChart when each point also has a size.",
+   "doc": "components/ScatterChart.md",
+   "imports": [
+    "ScatterChart"
+   ],
+   "example": "import { ScatterChart } from \"@psbailey/tidewater\";\n\nexport function ScatterChartExample() {\n  return (\n    <ScatterChart title=\"Latency against request rate\" xLabel=\"Requests per second\" yLabel=\"p95 latency (ms)\" format={(v) => `${Math.round(v)} ms`}\n      points={[\n        ...Array.from({ length: 22 }, (_, k) => ({ x: 40 + k * 18, y: 80 + k * 6 + ((k * 37) % 23), group: \"API\", label: `api-${k + 1}` })),\n        ...Array.from({ length: 14 }, (_, k) => ({ x: 60 + k * 25, y: 210 - k * 3 + ((k * 53) % 41), group: \"Worker\", label: `worker-${k + 1}` })),\n      ]} />\n  );\n}",
+   "props": [
+    {
+     "component": "ScatterChart",
+     "name": "points",
+     "type": "ScatterPoint[]",
+     "required": true,
+     "default": null,
+     "description": "{ x, y, label?, group?, size? }[]."
+    },
+    {
+     "component": "ScatterChart",
+     "name": "format",
+     "type": "((v: number) => string)",
+     "required": false,
+     "default": null,
+     "description": "Formats y values in the readout and summary."
+    },
+    {
+     "component": "ScatterChart",
+     "name": "formatSize",
+     "type": "((v: number) => string)",
+     "required": false,
+     "default": null,
+     "description": "Formats the bubble size in the readout."
+    },
+    {
+     "component": "ScatterChart",
+     "name": "formatX",
+     "type": "((v: number) => string)",
+     "required": false,
+     "default": null,
+     "description": "Formats x values."
+    },
+    {
+     "component": "ScatterChart",
+     "name": "summary",
+     "type": "string | boolean",
+     "required": false,
+     "default": null,
+     "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+    },
+    {
+     "component": "ScatterChart",
+     "name": "title",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "Heading text."
+    },
+    {
+     "component": "ScatterChart",
+     "name": "xLabel",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "Name of the x axis, used in the readout and summary."
+    },
+    {
+     "component": "ScatterChart",
+     "name": "yLabel",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "Name of the y axis."
+    }
+   ],
+   "a11y": [
+    "Focus the chart and use the arrow keys to step through points from left to right. The readout gives x, y and group.",
+    "Groups differ by shape as well as colour.",
+    "Screen readers always get a plain-English summary; the summary prop shows it as text. It states the correlation in words."
+   ]
+  },
+  {
+   "name": "BubbleChart",
+   "group": "Charts",
+   "summary": "A scatter chart where each point also has a size, drawn as a circle whose area follows the value.",
+   "when": "Three measures at once, such as traffic, errors and cost per service. Keep it to about 15 bubbles.",
+   "instead": "Use ScatterChart when there is no third measure.",
+   "doc": "components/BubbleChart.md",
+   "imports": [
+    "BubbleChart"
+   ],
+   "example": "import { BubbleChart } from \"@psbailey/tidewater\";\n\nconst rnd = (seed: number) => () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);\nconst rand = rnd(7);\nconst latencies = Array.from({ length: 400 }, () => Math.round(40 + (-Math.log(1 - rand())) * 55));\nconst week = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"];\nconst traffic = week.map((_, d) => Array.from({ length: 24 }, (_, h) => {\n  const office = d < 5 && h >= 8 && h <= 18 ? 60 + (h === 11 || h === 15 ? 30 : 0) : 8;\n  return Math.round(office + rand() * 14);\n}));\nlet price = 120;\nconst candles = Array.from({ length: 24 }, (_, k) => {\n  const open = price, close = Math.max(60, open + (rand() - 0.46) * 9);\n  price = close;\n  return { label: `D${k + 1}`, open: +open.toFixed(1), close: +close.toFixed(1), high: +(Math.max(open, close) + rand() * 4).toFixed(1), low: +(Math.min(open, close) - rand() * 4).toFixed(1) };\n});\n\nexport function BubbleChartExample() {\n  return (\n    <BubbleChart title=\"Services by traffic, errors and cost\" xLabel=\"Requests per second\" yLabel=\"Error rate (%)\" format={(v) => `${v}%`} formatSize={(v) => `€${v.toLocaleString()} a month`}\n      points={[\n        { label: \"Checkout\", x: 420, y: 1.8, size: 5200, group: \"Core\" },\n        { label: \"Search\", x: 900, y: 0.4, size: 8800, group: \"Core\" },\n        { label: \"Auth\", x: 650, y: 0.2, size: 2100, group: \"Core\" },\n        { label: \"Reports\", x: 80, y: 3.1, size: 3900, group: \"Back office\" },\n        { label: \"Billing\", x: 130, y: 2.2, size: 1800, group: \"Back office\" },\n        { label: \"Mailer\", x: 300, y: 0.9, size: 900, group: \"Back office\" },\n      ]} />\n  );\n}",
+   "props": [
+    {
+     "component": "BubbleChart",
+     "name": "points",
+     "type": "(ScatterPoint & { size: number; })[]",
+     "required": true,
+     "default": null,
+     "description": "{ x, y, size, label?, group? }[]. size is required."
+    },
+    {
+     "component": "BubbleChart",
+     "name": "format",
+     "type": "((v: number) => string)",
+     "required": false,
+     "default": null,
+     "description": "Formats y values in the readout and summary."
+    },
+    {
+     "component": "BubbleChart",
+     "name": "formatSize",
+     "type": "((v: number) => string)",
+     "required": false,
+     "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+     "description": "Formats the size in the readout and summary."
+    },
+    {
+     "component": "BubbleChart",
+     "name": "formatX",
+     "type": "((v: number) => string)",
+     "required": false,
+     "default": null,
+     "description": "Formats x values."
+    },
+    {
+     "component": "BubbleChart",
+     "name": "summary",
+     "type": "string | boolean",
+     "required": false,
+     "default": null,
+     "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+    },
+    {
+     "component": "BubbleChart",
+     "name": "title",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "Heading text."
+    },
+    {
+     "component": "BubbleChart",
+     "name": "xLabel",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "What the x axis is, such as \"Requests per second\"."
+    },
+    {
+     "component": "BubbleChart",
+     "name": "yLabel",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "What the y axis is."
+    }
+   ],
+   "a11y": [
+    "Same keyboard use as ScatterChart. The readout includes the size.",
+    "Screen readers always get a plain-English summary; the summary prop shows it as text."
+   ]
+  },
+  {
+   "name": "Histogram",
+   "group": "Charts",
+   "summary": "Counts how many values fall into each range, so the shape of a spread is visible.",
+   "when": "Response times, order values, file sizes. Pass the raw values, not counts.",
+   "instead": "Use BarChart when the categories are already named.",
+   "doc": "components/Histogram.md",
+   "imports": [
+    "Histogram"
+   ],
+   "example": "import { Histogram } from \"@psbailey/tidewater\";\n\nconst rnd = (seed: number) => () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);\nconst rand = rnd(7);\nconst latencies = Array.from({ length: 400 }, () => Math.round(40 + (-Math.log(1 - rand())) * 55));\nconst week = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"];\nconst traffic = week.map((_, d) => Array.from({ length: 24 }, (_, h) => {\n  const office = d < 5 && h >= 8 && h <= 18 ? 60 + (h === 11 || h === 15 ? 30 : 0) : 8;\n  return Math.round(office + rand() * 14);\n}));\nlet price = 120;\nconst candles = Array.from({ length: 24 }, (_, k) => {\n  const open = price, close = Math.max(60, open + (rand() - 0.46) * 9);\n  price = close;\n  return { label: `D${k + 1}`, open: +open.toFixed(1), close: +close.toFixed(1), high: +(Math.max(open, close) + rand() * 4).toFixed(1), low: +(Math.min(open, close) - rand() * 4).toFixed(1) };\n});\n\nexport function HistogramExample() {\n  return <Histogram title=\"Response times, last hour\" values={latencies} unit=\"ms\" />;\n}",
+   "props": [
+    {
+     "component": "Histogram",
+     "name": "values",
+     "type": "number[]",
+     "required": true,
+     "default": null,
+     "description": "The raw values. The chart counts them."
+    },
+    {
+     "component": "Histogram",
+     "name": "animate",
+     "type": "boolean",
+     "required": false,
+     "default": null,
+     "description": "When values change, the bars glide to the new counts. On by default; off with reduced motion."
+    },
+    {
+     "component": "Histogram",
+     "name": "bins",
+     "type": "number | number[]",
+     "required": false,
+     "default": null,
+     "description": "A number to aim for (edges are rounded to tidy numbers), or exact edges such as [0, 100, 250, 500]."
+    },
+    {
+     "component": "Histogram",
+     "name": "format",
+     "type": "((v: number) => string)",
+     "required": false,
+     "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+     "description": "Formats the range edges and the summary."
+    },
+    {
+     "component": "Histogram",
+     "name": "summary",
+     "type": "string | boolean",
+     "required": false,
+     "default": null,
+     "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+    },
+    {
+     "component": "Histogram",
+     "name": "title",
+     "type": "string",
+     "required": false,
+     "default": "Histogram",
+     "description": "Heading text."
+    },
+    {
+     "component": "Histogram",
+     "name": "unit",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "What the values measure, such as \"ms\". Shown under the axis."
+    }
+   ],
+   "a11y": [
+    "Focus the chart and use Left and Right to read each range with its count and share.",
+    "Screen readers always get a plain-English summary; the summary prop shows it as text. It gives the median, mean and most common range."
+   ]
+  },
+  {
+   "name": "WaterfallChart",
+   "group": "Charts",
+   "summary": "Steps that add to and subtract from a running total, from a start to a result.",
+   "when": "How revenue became profit, or why a metric changed between two periods.",
+   "instead": "For a plain change over time use LineChart.",
+   "doc": "components/WaterfallChart.md",
+   "imports": [
+    "WaterfallChart"
+   ],
+   "example": "import { WaterfallChart } from \"@psbailey/tidewater\";\n\nexport function WaterfallChartExample() {\n  return (\n    <WaterfallChart title=\"Monthly recurring revenue, April to May\" format={(v) => `€${v.toLocaleString()}`} steps={[\n      { label: \"April\", kind: \"total\", value: 48200 },\n      { label: \"New\", value: 6400 },\n      { label: \"Upgrades\", value: 2100 },\n      { label: \"Downgrades\", value: -1300 },\n      { label: \"Churn\", value: -3900 },\n      { label: \"May\", kind: \"total\" },\n    ]} />\n  );\n}",
+   "props": [
+    {
+     "component": "WaterfallChart",
+     "name": "steps",
+     "type": "WaterfallStep[]",
+     "required": true,
+     "default": null,
+     "description": "{ label, value?, kind? }[]. kind: \"total\" draws the running total from zero. Give the first total a value to set the start."
+    },
+    {
+     "component": "WaterfallChart",
+     "name": "animate",
+     "type": "boolean",
+     "required": false,
+     "default": null,
+     "description": "When values change, the bars glide to the new values. On by default; off with reduced motion."
+    },
+    {
+     "component": "WaterfallChart",
+     "name": "format",
+     "type": "((v: number) => string)",
+     "required": false,
+     "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+     "description": "Formats values in the axis, readout and summary."
+    },
+    {
+     "component": "WaterfallChart",
+     "name": "summary",
+     "type": "string | boolean",
+     "required": false,
+     "default": null,
+     "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+    },
+    {
+     "component": "WaterfallChart",
+     "name": "title",
+     "type": "string",
+     "required": false,
+     "default": "Waterfall chart",
+     "description": "Heading text."
+    }
+   ],
+   "a11y": [
+    "Focus the chart and use Left and Right. The readout gives the change and the running total.",
+    "Increases and decreases carry a + or − sign as text, not only colour.",
+    "Screen readers always get a plain-English summary; the summary prop shows it as text."
+   ]
+  },
+  {
+   "name": "HeatGrid",
+   "group": "Charts",
+   "summary": "A grid of cells, darker for higher values. Seven rows by 24 columns reads as weekday by hour.",
+   "when": "When activity clusters: traffic by hour, failures by weekday, tickets by shift.",
+   "instead": "Use CalendarHeatmap for one square per day over months.",
+   "doc": "components/HeatGrid.md",
+   "imports": [
+    "HeatGrid"
+   ],
+   "example": "import { HeatGrid } from \"@psbailey/tidewater\";\n\nconst rnd = (seed: number) => () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);\nconst rand = rnd(7);\nconst latencies = Array.from({ length: 400 }, () => Math.round(40 + (-Math.log(1 - rand())) * 55));\nconst week = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"];\nconst traffic = week.map((_, d) => Array.from({ length: 24 }, (_, h) => {\n  const office = d < 5 && h >= 8 && h <= 18 ? 60 + (h === 11 || h === 15 ? 30 : 0) : 8;\n  return Math.round(office + rand() * 14);\n}));\nlet price = 120;\nconst candles = Array.from({ length: 24 }, (_, k) => {\n  const open = price, close = Math.max(60, open + (rand() - 0.46) * 9);\n  price = close;\n  return { label: `D${k + 1}`, open: +open.toFixed(1), close: +close.toFixed(1), high: +(Math.max(open, close) + rand() * 4).toFixed(1), low: +(Math.min(open, close) - rand() * 4).toFixed(1) };\n});\n\nexport function HeatGridExample() {\n  return <HeatGrid title=\"Requests by weekday and hour\" values={traffic} />;\n}",
+   "props": [
+    {
+     "component": "HeatGrid",
+     "name": "values",
+     "type": "number[][]",
+     "required": true,
+     "default": null,
+     "description": "values[row][column]."
+    },
+    {
+     "component": "HeatGrid",
+     "name": "columns",
+     "type": "string[]",
+     "required": false,
+     "default": null,
+     "description": "Column names. With 24 columns the default is 0 to 23."
+    },
+    {
+     "component": "HeatGrid",
+     "name": "format",
+     "type": "((v: number) => string)",
+     "required": false,
+     "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+     "description": "Formats values in the readout and summary."
+    },
+    {
+     "component": "HeatGrid",
+     "name": "rows",
+     "type": "string[]",
+     "required": false,
+     "default": null,
+     "description": "Row names. With 7 rows the default is Mon to Sun."
+    },
+    {
+     "component": "HeatGrid",
+     "name": "summary",
+     "type": "string | boolean",
+     "required": false,
+     "default": null,
+     "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+    },
+    {
+     "component": "HeatGrid",
+     "name": "title",
+     "type": "string",
+     "required": false,
+     "default": "Heat grid",
+     "description": "Heading text."
+    }
+   ],
+   "a11y": [
+    "Focus the grid and use all four arrow keys to move between cells. Home and End jump to the first and last.",
+    "Screen readers always get a plain-English summary; the summary prop shows it as text. It names the busiest and quietest cells."
+   ]
+  },
+  {
+   "name": "RadarChart",
+   "group": "Charts",
+   "summary": "Several measures on one shape, one spoke each, for comparing profiles.",
+   "when": "Comparing two or three things across 3 to 8 measures on the same scale, such as two releases.",
+   "instead": "Use a BarChart when measures have different units or you need exact comparison.",
+   "doc": "components/RadarChart.md",
+   "imports": [
+    "RadarChart"
+   ],
+   "example": "import { RadarChart } from \"@psbailey/tidewater\";\n\nexport function RadarChartExample() {\n  return (\n    <RadarChart title=\"Release 2.3 against 2.2\" axes={[\"Speed\", \"Stability\", \"Coverage\", \"Security\", \"Docs\", \"Cost\"]} max={10}\n      series={[{ label: \"2.3\", data: [8, 7, 6, 9, 5, 7] }, { label: \"2.2\", data: [6, 8, 6, 7, 6, 5] }]} />\n  );\n}",
+   "props": [
+    {
+     "component": "RadarChart",
+     "name": "axes",
+     "type": "string[]",
+     "required": true,
+     "default": null,
+     "description": "Names of the measures."
+    },
+    {
+     "component": "RadarChart",
+     "name": "series",
+     "type": "{ label: string; data: number[]; color?: string | undefined; }[]",
+     "required": true,
+     "default": null,
+     "description": "{ label, data, color? }[] with one value per axis."
+    },
+    {
+     "component": "RadarChart",
+     "name": "animate",
+     "type": "boolean",
+     "required": false,
+     "default": null,
+     "description": "When values change, the shapes glide to the new values. On by default; off with reduced motion."
+    },
+    {
+     "component": "RadarChart",
+     "name": "format",
+     "type": "((v: number) => string)",
+     "required": false,
+     "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+     "description": "Formats values in the readout and summary."
+    },
+    {
+     "component": "RadarChart",
+     "name": "max",
+     "type": "number",
+     "required": false,
+     "default": null,
+     "description": "Value at the outer ring."
+    },
+    {
+     "component": "RadarChart",
+     "name": "summary",
+     "type": "string | boolean",
+     "required": false,
+     "default": null,
+     "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+    },
+    {
+     "component": "RadarChart",
+     "name": "title",
+     "type": "string",
+     "required": false,
+     "default": "Radar chart",
+     "description": "Heading text."
+    }
+   ],
+   "a11y": [
+    "Focus the chart and use the arrow keys to move between measures. The readout lists every series.",
+    "Series differ by line style as well as colour.",
+    "Screen readers always get a plain-English summary; the summary prop shows it as text."
+   ]
+  },
+  {
+   "name": "BulletChart",
+   "group": "Charts",
+   "summary": "One value per row against a target and shaded bands, in the space of a progress bar.",
+   "when": "KPIs and quotas where you want value, goal and a rating on one line.",
+   "instead": "Use Meter for one value against a limit.",
+   "doc": "components/BulletChart.md",
+   "imports": [
+    "BulletChart"
+   ],
+   "example": "import { BulletChart } from \"@psbailey/tidewater\";\n\nexport function BulletChartExample() {\n  return (\n    <BulletChart title=\"Quarter targets\" rows={[\n      { label: \"Revenue (k€)\", value: 270, target: 250, ranges: [150, 220, 300] },\n      { label: \"New customers\", value: 68, target: 90, ranges: [50, 75, 100] },\n      { label: \"Uptime (%)\", value: 99.93, target: 99.95, ranges: [99, 99.9, 100], max: 100 },\n      { label: \"Support tickets closed\", value: 410, target: 400, ranges: [250, 350, 500] },\n    ]} />\n  );\n}",
+   "props": [
+    {
+     "component": "BulletChart",
+     "name": "rows",
+     "type": "BulletRow[]",
+     "required": true,
+     "default": null,
+     "description": "{ label, value, target?, ranges?, max? }[]. ranges are the upper edges of the bands, lowest first."
+    },
+    {
+     "component": "BulletChart",
+     "name": "animate",
+     "type": "boolean",
+     "required": false,
+     "default": null,
+     "description": "When values change, the bars glide to the new values. On by default; off with reduced motion."
+    },
+    {
+     "component": "BulletChart",
+     "name": "format",
+     "type": "((v: number) => string)",
+     "required": false,
+     "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+     "description": "Formats values in the readout and summary."
+    },
+    {
+     "component": "BulletChart",
+     "name": "summary",
+     "type": "string | boolean",
+     "required": false,
+     "default": null,
+     "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+    },
+    {
+     "component": "BulletChart",
+     "name": "title",
+     "type": "string",
+     "required": false,
+     "default": "Bullet chart",
+     "description": "Heading text."
+    }
+   ],
+   "a11y": [
+    "Each row can be focused and reads as a sentence: value, target and how far over or under.",
+    "The gap to target is written as text.",
+    "Screen readers always get a plain-English summary; the summary prop shows it as text."
+   ]
+  },
+  {
+   "name": "Treemap",
+   "group": "Charts",
+   "summary": "Rectangles sized by value, packed into one block, so the few biggest items stand out.",
+   "when": "What makes up a total: cost per service, storage per team. Keep it to about 30 items.",
+   "instead": "Use Donut for 5 or fewer parts, BarChart for exact comparison.",
+   "doc": "components/Treemap.md",
+   "imports": [
+    "Treemap"
+   ],
+   "example": "import { Treemap } from \"@psbailey/tidewater\";\n\nexport function TreemapExample() {\n  return (\n    <Treemap title=\"Cloud cost by service\" format={(v) => `€${v.toLocaleString()}`} items={[\n      { label: \"Compute\", value: 5200, group: \"Platform\" }, { label: \"Database\", value: 3400, group: \"Platform\" },\n      { label: \"Storage\", value: 1900, group: \"Platform\" }, { label: \"CDN\", value: 900, group: \"Edge\" },\n      { label: \"DNS\", value: 120, group: \"Edge\" }, { label: \"Logging\", value: 1500, group: \"Tooling\" },\n      { label: \"Monitoring\", value: 1100, group: \"Tooling\" }, { label: \"CI\", value: 760, group: \"Tooling\" }, { label: \"Email\", value: 310, group: \"Edge\" },\n    ]} />\n  );\n}",
+   "props": [
+    {
+     "component": "Treemap",
+     "name": "items",
+     "type": "{ label: string; value: number; group?: string | undefined; }[]",
+     "required": true,
+     "default": null,
+     "description": "{ label, value, group? }[]. Non-positive values are left out."
+    },
+    {
+     "component": "Treemap",
+     "name": "format",
+     "type": "((v: number) => string)",
+     "required": false,
+     "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+     "description": "Formats values in the readout and summary."
+    },
+    {
+     "component": "Treemap",
+     "name": "height",
+     "type": "number",
+     "required": false,
+     "default": "260",
+     "description": "Height in pixels, default 260."
+    },
+    {
+     "component": "Treemap",
+     "name": "summary",
+     "type": "string | boolean",
+     "required": false,
+     "default": null,
+     "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+    },
+    {
+     "component": "Treemap",
+     "name": "title",
+     "type": "string",
+     "required": false,
+     "default": "Treemap",
+     "description": "Heading text."
+    }
+   ],
+   "a11y": [
+    "Tiles are focusable and read as a sentence with value and share.",
+    "Small tiles show no text; hover or focus them to read it below the chart.",
+    "Screen readers always get a plain-English summary; the summary prop shows it as text. It gives the top-3 share and the largest group."
+   ]
+  },
+  {
+   "name": "CandlestickChart",
+   "group": "Charts",
+   "summary": "Open, high, low and close for each period. Hollow bodies closed up, filled bodies closed down.",
+   "when": "Prices, rates or any metric with a range per period. Works inside a ChartGroup, so hover and markers link to other charts.",
+   "instead": "Use LineChart if you only have one value per period.",
+   "doc": "components/CandlestickChart.md",
+   "imports": [
+    "CandlestickChart"
+   ],
+   "example": "import { CandlestickChart } from \"@psbailey/tidewater\";\n\nconst rnd = (seed: number) => () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);\nconst rand = rnd(7);\nconst latencies = Array.from({ length: 400 }, () => Math.round(40 + (-Math.log(1 - rand())) * 55));\nconst week = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"];\nconst traffic = week.map((_, d) => Array.from({ length: 24 }, (_, h) => {\n  const office = d < 5 && h >= 8 && h <= 18 ? 60 + (h === 11 || h === 15 ? 30 : 0) : 8;\n  return Math.round(office + rand() * 14);\n}));\nlet price = 120;\nconst candles = Array.from({ length: 24 }, (_, k) => {\n  const open = price, close = Math.max(60, open + (rand() - 0.46) * 9);\n  price = close;\n  return { label: `D${k + 1}`, open: +open.toFixed(1), close: +close.toFixed(1), high: +(Math.max(open, close) + rand() * 4).toFixed(1), low: +(Math.min(open, close) - rand() * 4).toFixed(1) };\n});\n\nexport function CandlestickChartExample() {\n  return <CandlestickChart title=\"Share price, 24 days\" format={(v) => `€${v.toFixed(2)}`} data={candles} markers={[{ at: \"D9\", label: \"Results\" }, { at: \"D18\", label: \"Rights issue\", tone: \"warn\" }]} />;\n}",
+   "props": [
+    {
+     "component": "CandlestickChart",
+     "name": "data",
+     "type": "Candle[]",
+     "required": true,
+     "default": null,
+     "description": "{ label, open, high, low, close }[]."
+    },
+    {
+     "component": "CandlestickChart",
+     "name": "animate",
+     "type": "boolean",
+     "required": false,
+     "default": null,
+     "description": "When values change, the candles glide to the new values. On by default; off with reduced motion."
+    },
+    {
+     "component": "CandlestickChart",
+     "name": "format",
+     "type": "((v: number) => string)",
+     "required": false,
+     "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+     "description": "Formats prices in the axis, readout and summary."
+    },
+    {
+     "component": "CandlestickChart",
+     "name": "markers",
+     "type": "ChartMarker[]",
+     "required": false,
+     "default": null,
+     "description": "Moments to point out, such as releases."
+    },
+    {
+     "component": "CandlestickChart",
+     "name": "summary",
+     "type": "string | boolean",
+     "required": false,
+     "default": null,
+     "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+    },
+    {
+     "component": "CandlestickChart",
+     "name": "title",
+     "type": "string",
+     "required": false,
+     "default": "Candlestick chart",
+     "description": "Heading text."
+    }
+   ],
+   "a11y": [
+    "Focus the chart and use Left and Right. The readout gives open, high, low, close and the change.",
+    "Up and down differ by body fill as well as colour.",
+    "Screen readers always get a plain-English summary; the summary prop shows it as text."
    ]
   }
  ]

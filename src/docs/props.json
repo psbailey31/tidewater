@@ -1265,6 +1265,450 @@
       }
     ]
   },
+  "ScatterChart": {
+    "description": "Each point is a pair of numbers, such as latency against request rate. Points can be grouped; each group gets its own shape and colour.",
+    "props": [
+      {
+        "name": "points",
+        "type": "ScatterPoint[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": null,
+        "description": "Formats y values in the readout and summary."
+      },
+      {
+        "name": "formatSize",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": null,
+        "description": "Formats the bubble size in the readout."
+      },
+      {
+        "name": "formatX",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": null,
+        "description": "Formats x values."
+      },
+      {
+        "name": "summary",
+        "type": "string | boolean",
+        "required": false,
+        "default": null,
+        "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "xLabel",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "What the x axis is, such as \"Requests per second\"."
+      },
+      {
+        "name": "yLabel",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "What the y axis is."
+      }
+    ]
+  },
+  "BubbleChart": {
+    "description": "A scatter chart where each point also has a size, drawn as a circle with area proportional to the value.",
+    "props": [
+      {
+        "name": "points",
+        "type": "(ScatterPoint & { size: number; })[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": null,
+        "description": "Formats y values in the readout and summary."
+      },
+      {
+        "name": "formatSize",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+        "description": "Formats the bubble size in the readout."
+      },
+      {
+        "name": "formatX",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": null,
+        "description": "Formats x values."
+      },
+      {
+        "name": "summary",
+        "type": "string | boolean",
+        "required": false,
+        "default": null,
+        "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "xLabel",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "What the x axis is, such as \"Requests per second\"."
+      },
+      {
+        "name": "yLabel",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "What the y axis is."
+      }
+    ]
+  },
+  "Histogram": {
+    "description": "Counts how many values fall in each range, so you can see the shape of a spread such as response times.",
+    "props": [
+      {
+        "name": "values",
+        "type": "number[]",
+        "required": true,
+        "default": null,
+        "description": "The raw values. The chart does the counting."
+      },
+      {
+        "name": "animate",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "When values change, the bars glide to the new counts. On by default; off with reduced motion."
+      },
+      {
+        "name": "bins",
+        "type": "number | number[]",
+        "required": false,
+        "default": null,
+        "description": "A number of bins to aim for (the edges are rounded to tidy numbers), or exact edges such as [0, 100, 250, 500]. Default is about the square root of the count."
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+        "description": "Formats the range edges and the summary."
+      },
+      {
+        "name": "summary",
+        "type": "string | boolean",
+        "required": false,
+        "default": null,
+        "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": "Histogram",
+        "description": ""
+      },
+      {
+        "name": "unit",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "What the values measure, such as \"ms\". Shown under the axis."
+      }
+    ]
+  },
+  "WaterfallChart": {
+    "description": "Steps that add to and subtract from a running total, such as revenue to profit or how a metric changed between two periods.",
+    "props": [
+      {
+        "name": "steps",
+        "type": "WaterfallStep[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "animate",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "When values change, the bars glide to the new values. On by default; off with reduced motion."
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+        "description": "Formats values in the axis, readout and summary."
+      },
+      {
+        "name": "summary",
+        "type": "string | boolean",
+        "required": false,
+        "default": null,
+        "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": "Waterfall chart",
+        "description": ""
+      }
+    ]
+  },
+  "HeatGrid": {
+    "description": "A grid of cells, darker for higher values. With 7 rows and 24 columns it reads as weekday by hour (Monday first),\nwhich shows when traffic, failures or support requests cluster.",
+    "props": [
+      {
+        "name": "values",
+        "type": "number[][]",
+        "required": true,
+        "default": null,
+        "description": "One array per row, one number per column: values[row][column]."
+      },
+      {
+        "name": "columns",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": "Column names. With 24 columns, the default is the hours 0 to 23."
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+        "description": "Formats values in the readout and summary."
+      },
+      {
+        "name": "rows",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": "Row names. With 7 rows, the default is Mon to Sun."
+      },
+      {
+        "name": "summary",
+        "type": "string | boolean",
+        "required": false,
+        "default": null,
+        "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": "Heat grid",
+        "description": ""
+      }
+    ]
+  },
+  "RadarChart": {
+    "description": "Several measures on one shape, one spoke each, for comparing profiles such as two services or two releases. Works for 3 to about 8 measures.",
+    "props": [
+      {
+        "name": "axes",
+        "type": "string[]",
+        "required": true,
+        "default": null,
+        "description": "Names of the measures, one per spoke."
+      },
+      {
+        "name": "series",
+        "type": "{ label: string; data: number[]; color?: string | undefined; }[]",
+        "required": true,
+        "default": null,
+        "description": "One shape per entry, with one value per axis. Up to 5 get distinct colours and line styles."
+      },
+      {
+        "name": "animate",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "When values change, the shapes glide to the new values. On by default; off with reduced motion."
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+        "description": "Formats values in the readout and summary."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "default": null,
+        "description": "Value at the outer ring. Default: the largest value, rounded up."
+      },
+      {
+        "name": "summary",
+        "type": "string | boolean",
+        "required": false,
+        "default": null,
+        "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": "Radar chart",
+        "description": ""
+      }
+    ]
+  },
+  "BulletChart": {
+    "description": "One value per row against a target and shaded bands, in the space of a progress bar. Good for KPIs and quotas.",
+    "props": [
+      {
+        "name": "rows",
+        "type": "BulletRow[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "animate",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "When values change, the bars glide to the new values. On by default; off with reduced motion."
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+        "description": "Formats values in the readout and summary."
+      },
+      {
+        "name": "summary",
+        "type": "string | boolean",
+        "required": false,
+        "default": null,
+        "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": "Bullet chart",
+        "description": ""
+      }
+    ]
+  },
+  "Treemap": {
+    "description": "Rectangles sized by value, packed into one block. Shows which few items make up most of a total, such as cost per service or storage per team.",
+    "props": [
+      {
+        "name": "items",
+        "type": "{ label: string; value: number; group?: string | undefined; }[]",
+        "required": true,
+        "default": null,
+        "description": "Items with a positive value. Zero and negative values are left out. Give `group` to colour related tiles alike."
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+        "description": "Formats values in the readout and summary."
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "default": "260",
+        "description": "Height in pixels. The width fills the space."
+      },
+      {
+        "name": "summary",
+        "type": "string | boolean",
+        "required": false,
+        "default": null,
+        "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": "Treemap",
+        "description": ""
+      }
+    ]
+  },
+  "CandlestickChart": {
+    "description": "Open, high, low and close for each period. A hollow body means the close was above the open; a filled body means it was below.",
+    "props": [
+      {
+        "name": "data",
+        "type": "Candle[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "animate",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "When values change, the candles glide to the new values. On by default; off with reduced motion."
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+        "description": "Formats prices in the axis, readout and summary."
+      },
+      {
+        "name": "markers",
+        "type": "ChartMarker[]",
+        "required": false,
+        "default": null,
+        "description": "Moments to point out, such as releases: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
+      },
+      {
+        "name": "summary",
+        "type": "string | boolean",
+        "required": false,
+        "default": null,
+        "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": "Candlestick chart",
+        "description": ""
+      }
+    ]
+  },
   "subsolarPoint": {
     "description": "Where the sun is overhead at a moment: declination (latitude) and longitude, in degrees. Accurate to about 0.1°.",
     "props": []

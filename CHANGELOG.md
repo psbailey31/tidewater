@@ -2,6 +2,22 @@
 
 All notable changes to `@psbailey/tidewater`. Versions follow [semver](https://semver.org); before 1.0, a minor version can change APIs.
 
+## 0.13.0 — 2026-12-05
+
+### Added
+- **Nine chart types**, each with a plain-English summary, hover and keyboard reading, and tests:
+  - `ScatterChart` (groups get their own shape and colour) and `BubbleChart` (area follows `size`).
+  - `Histogram`: pass raw values; bins are tidy numbers or exact edges.
+  - `WaterfallChart`: deltas and totals with a running total.
+  - `HeatGrid`: any rows by columns; 7 by 24 defaults to weekday by hour. All four arrow keys move between cells.
+  - `RadarChart`: several series, told apart by line style as well as colour.
+  - `BulletChart`: value, target and shaded bands per row.
+  - `Treemap`: squarified layout with optional groups.
+  - `CandlestickChart`: hollow body for up, filled for down. Works inside a `ChartGroup` (linked hover) and takes `markers`.
+- Values glide to new data in Histogram, Waterfall, Radar, Bullet and Candlestick (`animate={false}` turns it off).
+- Docs pages for all nine.
+- Not in this release: drag-to-zoom and `thresholds` on the new charts.
+
 ## 0.12.0 — 2026-12-05
 
 ### Added

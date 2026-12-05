@@ -1004,3 +1004,57 @@ img.tw-flag { object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
 .tw-legend__btn:focus-visible { outline: none; box-shadow: var(--ring); }
 .tw-legend__btn i { width: 9px; height: 9px; border-radius: 2px; border: 2px solid; box-sizing: border-box; flex: none; }
 .tw-legend__btn[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
+
+/* ---------- 0.13.0 charts: scatter, histogram, waterfall, heat grid, radar, bullet, treemap, candlestick ---------- */
+.tw-chart__axis { fill: var(--muted); font-size: 10px; }
+.tw-chart__zero { stroke: var(--line-strong); }
+.tw-scatter__pt.is-on { filter: brightness(1.15); }
+.tw-hist__bar { fill: var(--chart-1); fill-opacity: .75; }
+.tw-hist__bar.is-on { fill-opacity: 1; }
+.tw-water__bar--up { fill: var(--ok); }
+.tw-water__bar--down { fill: var(--bad); }
+.tw-water__bar--total { fill: var(--text); fill-opacity: .72; }
+.tw-water__bar.is-on { stroke: var(--text); stroke-width: 1.5; }
+.tw-water__link { stroke: var(--line-strong); stroke-dasharray: 2 3; }
+.tw-chart text.tw-water__val { fill: var(--text); font-size: 10px; font-weight: 600; }
+.tw-heatmap__cell.is-on { stroke: var(--text); stroke-width: 1.5; }
+.tw-radar__ring { fill: none; stroke: var(--line); }
+.tw-radar__spoke { stroke: var(--line); }
+.tw-radar__spoke.is-on { stroke: var(--line-strong); }
+.tw-chart text.tw-radar__label { fill: var(--text); font-size: 11px; }
+.tw-chart text.tw-radar__label.is-on { font-weight: 600; }
+
+.tw-bullet { margin: 0; display: grid; gap: 6px; }
+.tw-bullet__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.tw-bullet__row { display: grid; grid-template-columns: minmax(90px, 1fr) 3fr 56px minmax(0, 1.2fr); align-items: center; gap: 12px; padding: 4px 6px; margin: 0 -6px; border-radius: var(--r-control); font-size: 13px; outline: none; }
+.tw-bullet__row.is-on { background: var(--surface-2); }
+.tw-bullet__row:focus-visible { box-shadow: var(--ring); }
+.tw-bullet__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tw-bullet__track { position: relative; height: 22px; background: color-mix(in srgb, var(--text) 5%, var(--surface)); border-radius: 3px; overflow: hidden; }
+.tw-bullet__band { position: absolute; left: 0; top: 0; bottom: 0; }
+.tw-bullet__band--0 { background: color-mix(in srgb, var(--text) 18%, var(--surface)); }
+.tw-bullet__band--1 { background: color-mix(in srgb, var(--text) 11%, var(--surface)); }
+.tw-bullet__band--2 { background: color-mix(in srgb, var(--text) 7%, var(--surface)); }
+.tw-bullet__bar { position: absolute; left: 0; top: 7px; height: 8px; background: var(--chart-1); border-radius: 1px; }
+.tw-bullet__target { position: absolute; top: 3px; bottom: 3px; width: 3px; margin-left: -1.5px; background: var(--text); border-radius: 1px; }
+.tw-bullet__value { text-align: right; font-weight: 600; }
+.tw-bullet__note { font-size: 12px; }
+@media (max-width: 520px) { .tw-bullet__row { grid-template-columns: 1fr auto; } .tw-bullet__track { grid-column: 1 / -1; grid-row: 2; } .tw-bullet__note { grid-column: 1 / -1; } }
+
+.tw-treemap { margin: 0; display: grid; gap: 6px; }
+.tw-treemap__area { list-style: none; margin: 0; padding: 0; position: relative; width: 100%; }
+.tw-treemap__tile { position: absolute; box-sizing: border-box; padding: 2px; outline: none; }
+.tw-treemap__in { display: grid; align-content: start; gap: 1px; width: 100%; height: 100%; box-sizing: border-box; padding: 6px 8px; overflow: hidden; border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--tile) 26%, var(--surface)); border: 1px solid color-mix(in srgb, var(--tile) 55%, var(--surface)); font-size: 12px; line-height: 1.3; color: var(--text); }
+.tw-treemap__in b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tw-treemap__tile.is-on .tw-treemap__in { background: color-mix(in srgb, var(--tile) 40%, var(--surface)); }
+.tw-treemap__tile:focus-visible .tw-treemap__in { box-shadow: var(--ring); }
+
+.tw-candle line { stroke: var(--text); stroke-opacity: .65; stroke-width: 1.2; }
+.tw-candle--up rect { fill: var(--surface); stroke: var(--ok); stroke-width: 1.6; }
+.tw-candle--down rect { fill: var(--bad); stroke: var(--bad); stroke-width: 1.6; }
+.tw-candle.is-on line { stroke-opacity: 1; }
+.tw-candle__key--up { fill: var(--surface); stroke: var(--ok); stroke-width: 1.6; }
+.tw-candle__key--down { fill: var(--bad); stroke: var(--bad); stroke-width: 1.6; }
+.tw-radar { max-width: 400px; margin: 0 auto; }
+.tw-treemap__tile { min-width: 0; }

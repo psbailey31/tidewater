@@ -113,6 +113,7 @@ The library ships no web fonts. It uses the system UI face until you set `--font
 | Maps | `WorldMap` (with `night` shading), `CountryMap`, `RegionMap` with markers, bubbles, `lines` (great-circle routes with distances) and `zoomable`; `distanceKm`, `formatDistance`, `bearing`, `greatCircle`, `routeKm` |
 | Live data | `ChartGroup` (linked hover, shared markers, one date range) with `RangeSelect`, `useLiveData`, `Freshness`, `AnimatedNumber`; charts glide to new data |
 | Chart extras | Drag to zoom (`times`, `onZoom`; inside a `ChartGroup` it sets the range), `thresholds` limit lines, `axis: "right"` second y-axis, `legend` that hides series, `StackedAreaChart` |
+| More charts | `ScatterChart`, `BubbleChart`, `Histogram`, `WaterfallChart`, `HeatGrid` (weekday by hour), `RadarChart`, `BulletChart`, `Treemap`, `CandlestickChart` |
 | Charts | Every chart has a generated summary (`summary` shows it; `describeSeries` for your own), `FunnelChart`, `SankeyChart`, `TideChart`, `HalftoneChart`, `RidgelineChart`, `BarChart`, `AreaChart`, `LineChart`, `Donut`, `Sparkline`, `Legend` |
 
 Overlays close with Esc or an outside click. `Menu` and `CommandPalette` work with the arrow keys and Enter. Motion is turned off when the OS asks for reduced motion.

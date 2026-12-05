@@ -80,7 +80,7 @@ One row is roughly one session. Do them in any order; 1 to 3 give the most value
 | # | Session | Contents | Status |
 |---|---|---|---|
 | 1 | Charts I | Drag across a chart to zoom into a range, which sets the `ChartGroup` range so linked charts follow. Target and threshold lines (an SLO limit), a second y-axis, stacked area, clicking a legend entry to hide that series. | Done in 0.12.0 |
-| 2 | Charts II | New types: scatter and bubble, histogram, treemap, waterfall, hour-by-weekday heat grid, radar, bullet, candlestick. Each with a summary, hover, markers where it makes sense, and tests. | To do |
+| 2 | Charts II | New types: scatter and bubble, histogram, treemap, waterfall, hour-by-weekday heat grid, radar, bullet, candlestick. Each with a summary, hover, markers where it makes sense, and tests. | Done in 0.13.0 |
 | 3 | DataTable | Column resize and reorder, row grouping with subtotals, multi-column sort, a bulk-action bar for selected rows, saved views (filters, columns, sort), built-in virtual scrolling. | To do |
 | 4 | Boards and planning | Kanban (drag between columns, keyboard moves), drag-to-reorder list, a "Get started" checklist with progress, an onboarding tour, an event calendar (month and week), a Gantt chart. | To do |
 | 5 | Dev tools and small parts | JSON viewer, text and JSON diff viewer, log viewer (search, follow, jump to error), a keyboard-shortcuts dialog filled from `useHotkey`, a QR code with no dependencies, countdown and stopwatch, star rating, colour picker, signature pad, image gallery with a full-screen viewer. | To do |
@@ -91,6 +91,8 @@ One row is roughly one session. Do them in any order; 1 to 3 give the most value
 | 10 | Infrastructure | Starter app template for new projects, public docs site through the Cloudflare tunnel, moving maps and cities into their own package (4.2 MB to about 0.5 MB), per-component CSS, Gitea Actions CI, screenshot tests in both themes, choosing a typeface (Atkinson Hyperlegible suggested). | To do |
 
 ## Log
+
+- **2026-12-05, 0.13.0 (backlog 2, Charts II):** `src/lib/charts4.tsx` adds ScatterChart, BubbleChart, Histogram, WaterfallChart, HeatGrid, RadarChart, BulletChart, Treemap, CandlestickChart. 152 docs pages, 125 tests (24 new in `tests/charts-new.test.tsx`). All share the internal `Wrap` (focus, arrow keys via optional `move`, tooltip, live readout, summary). Only CandlestickChart uses `useSyncedIndex` and markers (linked hover in a ChartGroup); the others keep local hover since they have no time axis. Not added: drag-zoom and `thresholds` on the new charts, `ChartGroup` linking for non-time charts. Checked in Chrome (Dusk): HeatGrid, Treemap, Candlestick, Radar, Waterfall; Sand not re-checked. Traps found: agent shell refuses commands over 20,480 characters, so write big files with the edit tools in chunks; `.tw-chart` is `width: 100%`, so a round chart (Radar) needs a `max-width`. Not yet pushed or published.
 
 - **2026-12-05, 0.12.0 (backlog 1, Charts I):** drag/Shift+arrow zoom (`times`, `onZoom`, sets the `ChartGroup` range; Zoom out button in `RangeSelect`, double-click, `zoomOut()`), `thresholds` limit lines with breach text in summaries, `axis: "right"` on MultiLineChart, `legend` toggle, `StackedAreaChart`. 143 docs pages, 100 tests. Brush code is `useBrush` in `chartgroup.tsx`. Trap found: `useSyncedIndex` must ignore a hover index beyond the current data length, since zooming shrinks the data (it crashed `Frame`). Not yet pushed or published.
 

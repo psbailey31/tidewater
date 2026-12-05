@@ -92,6 +92,8 @@ export { Navbar } from "./navbar";
 export type { NavbarItem } from "./navbar";
 export { FunnelChart, SankeyChart } from "./charts3";
 export type { SankeyLink } from "./charts3";
+export { ScatterChart, BubbleChart, Histogram, WaterfallChart, HeatGrid, RadarChart, BulletChart, Treemap, CandlestickChart } from "./charts4";
+export type { ScatterPoint, WaterfallStep, BulletRow, Candle } from "./charts4";
 export { ThemeBuilder, THEME_FONTS, themeCode, contrastRatio } from "./themebuilder";
 export type { ThemeChoice } from "./themebuilder";
 export { decodeCities, findCity, searchCities, nearestCity, cityOptions, cityMarkers, cityId, cityById } from "./cities";
