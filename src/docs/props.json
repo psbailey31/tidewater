@@ -953,7 +953,7 @@
     "props": [
       {
         "name": "items",
-        "type": "{ id: T; label: ReactNode; icon?: \"search\" | \"link\" | \"menu\" | \"copy\" | \"filter\" | \"check\" | \"x\" | \"plus\" | \"minus\" | \"refresh\" | \"edit\" | \"trash\" | \"external\" | \"upload\" | ... 55 more ... | undefined; disabled?: boolean | undefined; }[]",
+        "type": "{ id: T; label: ReactNode; icon?: \"key\" | \"search\" | \"send\" | \"link\" | \"list\" | \"menu\" | \"table\" | \"copy\" | \"sort\" | \"map\" | \"filter\" | \"check\" | \"x\" | \"plus\" | \"minus\" | \"refresh\" | ... 129 more ... | undefined; disabled?: boolean | undefined; }[]",
         "required": true,
         "default": null,
         "description": ""
@@ -1174,6 +1174,10 @@
       }
     ]
   },
+  "initialsOf": {
+    "description": "Up to two initials: \"Aoife Byrne\" → \"AB\", \"Ó Súilleabháin\" → \"ÓS\", \"cian\" → \"C\".",
+    "props": []
+  },
   "Avatar": {
     "description": "",
     "props": [
@@ -1182,11 +1186,25 @@
         "type": "string",
         "required": true,
         "default": null,
+        "description": "The person's or team's name. Used for the initials, the colour and the accessible name."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "default": null,
         "description": ""
       },
       {
+        "name": "shape",
+        "type": "\"circle\" | \"square\"",
+        "required": false,
+        "default": "circle",
+        "description": "circle for people, square for teams, organisations and apps."
+      },
+      {
         "name": "size",
-        "type": "\"sm\" | \"md\" | \"lg\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\"",
         "required": false,
         "default": "md",
         "description": ""
@@ -1196,7 +1214,21 @@
         "type": "string",
         "required": false,
         "default": null,
-        "description": ""
+        "description": "Photo URL. Initials show while it loads and stay if it fails."
+      },
+      {
+        "name": "status",
+        "type": "Presence",
+        "required": false,
+        "default": null,
+        "description": "A dot in the corner. Each state has its own shape as well as colour."
+      },
+      {
+        "name": "statusLabel",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Replaces the status in the accessible name, e.g. \"in a meeting until 3pm\"."
       }
     ]
   },
@@ -1622,6 +1654,10 @@
   },
   "Kbd": {
     "description": "",
+    "props": []
+  },
+  "avatarHue": {
+    "description": "The colour an avatar gets for a name, so the same person always looks the same.",
     "props": []
   },
   "Input": {
@@ -2100,17 +2136,45 @@
     "description": "",
     "props": [
       {
-        "name": "names",
-        "type": "string[]",
-        "required": true,
+        "name": "label",
+        "type": "string",
+        "required": false,
         "default": null,
-        "description": ""
+        "description": "Accessible name for the group. Defaults to the count, e.g. \"5 people\"."
       },
       {
         "name": "max",
         "type": "number",
         "required": false,
         "default": "3",
+        "description": "How many to show before +N."
+      },
+      {
+        "name": "names",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": "Names only. Use `people` for photos and presence."
+      },
+      {
+        "name": "people",
+        "type": "Pick<AvatarProps, \"status\" | \"name\" | \"src\" | \"statusLabel\">[]",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "shape",
+        "type": "\"circle\" | \"square\"",
+        "required": false,
+        "default": "circle",
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\"",
+        "required": false,
+        "default": "md",
         "description": ""
       }
     ]
@@ -2558,11 +2622,39 @@
         "description": ""
       },
       {
+        "name": "animate",
+        "type": "boolean | IconAnimation",
+        "required": false,
+        "default": null,
+        "description": "Moves when the icon, or the button, link or menu item it sits in, is hovered or focused.\ntrue picks a motion that suits the icon (refresh spins, bell rings, arrows nudge); or name one.\nTurned off when the system asks for reduced motion."
+      },
+      {
+        "name": "color",
+        "type": "IconColor",
+        "required": false,
+        "default": null,
+        "description": "accent, ok, warn, bad, info, muted, text (these follow the theme), or any CSS colour. Defaults to the text colour around it."
+      },
+      {
+        "name": "filled",
+        "type": "string | boolean",
+        "required": false,
+        "default": null,
+        "description": "Fills the shape in the icon's colour, e.g. a selected star. A colour string fills in that colour instead."
+      },
+      {
         "name": "label",
         "type": "string",
         "required": false,
         "default": null,
         "description": "Give a label when the icon is the only content of a control; otherwise it is hidden from screen readers."
+      },
+      {
+        "name": "loop",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Repeats the animation all the time instead of on hover, e.g. a spinning refresh while loading."
       },
       {
         "name": "size",
@@ -3265,7 +3357,7 @@
     "props": [
       {
         "name": "items",
-        "type": "{ id: T; label: string; icon: \"search\" | \"link\" | \"menu\" | \"copy\" | \"filter\" | \"check\" | \"x\" | \"plus\" | \"minus\" | \"refresh\" | \"edit\" | \"trash\" | \"external\" | \"upload\" | \"download\" | ... 53 more ... | \"error\"; badge?: number | undefined; }[]",
+        "type": "{ id: T; label: string; icon: \"key\" | \"search\" | \"send\" | \"link\" | \"list\" | \"menu\" | \"table\" | \"copy\" | \"sort\" | \"map\" | \"filter\" | \"check\" | \"x\" | \"plus\" | \"minus\" | \"refresh\" | \"edit\" | ... 127 more ... | \"error\"; badge?: number | undefined; }[]",
         "required": true,
         "default": null,
         "description": ""
@@ -3471,7 +3563,7 @@
       },
       {
         "name": "kind",
-        "type": "\"audio\" | \"video\"",
+        "type": "\"video\" | \"audio\"",
         "required": false,
         "default": "video",
         "description": ""
@@ -3532,7 +3624,7 @@
       },
       {
         "name": "kind",
-        "type": "\"audio\" | \"video\"",
+        "type": "\"video\" | \"audio\"",
         "required": false,
         "default": "video",
         "description": ""
@@ -3586,7 +3678,7 @@
       },
       {
         "name": "user",
-        "type": "{ name: string; detail?: string; src?: string; items: MenuItem[]; } | undefined",
+        "type": "{ name: string; detail?: string; src?: string; status?: Presence | undefined; items: MenuItem[]; } | undefined",
         "required": false,
         "default": null,
         "description": ""

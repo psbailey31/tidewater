@@ -15,7 +15,7 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 
 - [Button](components/Button.md): The standard action control.
 - [IconButton](components/IconButton.md): A square button holding one icon.
-- [Icon](components/Icon.md): 54 icons drawn for this kit on a 16px grid with a 1.5px stroke.
+- [Icon](components/Icon.md): Icons drawn for this kit on a 16px grid with a 1.5px stroke: actions, directions, media, maps, people, security, systems and data, money and shipping, and status.
 
 ## Forms
 
@@ -53,7 +53,7 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [Badge](components/Badge.md): A short label with an optional tone.
 - [StatusChip](components/StatusChip.md): Run and workflow state. Each state has its own mark shape as well as colour.
 - [Tag](components/Tag.md): A removable token, for labels and filter values.
-- [Avatar](components/Avatar.md): A person's initials or photo. AvatarGroup stacks several with a +N count.
+- [Avatar](components/Avatar.md): A person's or team's photo or initials, with an optional presence dot. AvatarGroup stacks several with a +N count.
 - [Kbd](components/Kbd.md): A keyboard key, for shortcut hints.
 - [Divider](components/Divider.md): A horizontal rule, optionally with a centred label.
 - [StatTile](components/StatTile.md): One number with a label and context line.

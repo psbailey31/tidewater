@@ -5,6 +5,7 @@ import type { IconName } from "./icons";
 import { Drawer, Menu } from "./overlays";
 import type { MenuItem } from "./overlays";
 import { Avatar } from "./core";
+import type { Presence } from "./core";
 import { useStrings } from "./strings";
 
 export type NavbarItem = {
@@ -22,7 +23,7 @@ export function Navbar({ brand, items, search, actions, user, sticky = true, lab
   search?: ReactNode;
   /** Buttons and NotificationCenter, shown on the right. */
   actions?: ReactNode;
-  user?: { name: string; detail?: string; src?: string; items: MenuItem[] };
+  user?: { name: string; detail?: string; src?: string; status?: Presence; items: MenuItem[] };
   sticky?: boolean;
   label?: string;
 }) {
@@ -53,7 +54,7 @@ export function Navbar({ brand, items, search, actions, user, sticky = true, lab
         {actions}
         {user && (
           <Menu align="end" trigger={(p) => (
-            <button {...p} type="button" className="tw-navbar__user" aria-label={user.name}><Avatar name={user.name} src={user.src} size="sm" /></button>
+            <button {...p} type="button" className="tw-navbar__user" aria-label={`${user.name}${user.status ? `, ${user.status}` : ""}: account menu`}><Avatar name={user.name} src={user.src} status={user.status} size="sm" /></button>
           )} items={[{ type: "label", label: user.detail ? `${user.name} · ${user.detail}` : user.name }, ...user.items]} />
         )}
       </div>

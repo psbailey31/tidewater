@@ -49,14 +49,23 @@
       "Avatar",
       "AvatarGroup"
     ],
-    "summary": "A person's initials or photo. AvatarGroup stacks several with a +N count.",
+    "summary": "A person's or team's photo or initials, with an optional presence dot. AvatarGroup stacks several with a +N count.",
     "a11y": [
-      "role=\"img\" with the person's name."
+      "role=\"img\" named after the person, with the status added: \"Niamh Kelly, in a meeting until 15:00\".",
+      "Presence uses shape as well as colour: online is solid, away has a notch, busy has a bar, offline is hollow.",
+      "The +N in AvatarGroup names the hidden people for screen readers and in its tooltip."
     ],
     "props": {
-      "src": "Photo URL. Initials are used without it.",
-      "max": "AvatarGroup: how many to show before +N."
-    }
+      "src": "Photo URL. Initials show while it loads, and stay if it fails to load.",
+      "status": "online, away, busy or offline.",
+      "statusLabel": "Replaces the status in the accessible name and shows as a tooltip.",
+      "shape": "circle (default) for people, square for teams and organisations.",
+      "size": "xs 16, sm 20, md 28, lg 40 or xl 56 pixels.",
+      "max": "AvatarGroup: how many to show before +N.",
+      "people": "AvatarGroup: { name, src?, status?, statusLabel? }[]. Use names for plain names."
+    },
+    "when": "Owners, assignees, members and the signed-in user. Use shape=\"square\" for teams, organisations and apps so they don't read as people.",
+    "hooks": "initialsOf(\"Aoife Byrne\") → \"AB\"\navatarHue(name) → the colour a name always gets"
   },
   "Kbd": {
     "group": "Display",

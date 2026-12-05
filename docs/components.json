@@ -1,6 +1,6 @@
 {
  "package": "@psbailey/tidewater",
- "version": "0.9.0",
+ "version": "0.10.0",
  "components": [
   {
    "name": "ThemeProvider",
@@ -279,14 +279,16 @@
   {
    "name": "Icon",
    "group": "Actions",
-   "summary": "54 icons drawn for this kit on a 16px grid with a 1.5px stroke.",
-   "when": "Inside buttons, menus, nav items and status text. Icons inherit the text colour.",
+   "summary": "Icons drawn for this kit on a 16px grid with a 1.5px stroke: actions, directions, media, maps, people, security, systems and data, money and shipping, and status.",
+   "when": "Inside buttons, menus, nav items and status text. Icons take the text colour around them unless you give them one.",
    "doc": "components/Icon.md",
    "imports": [
     "Button",
-    "Icon"
+    "Icon",
+    "SearchInput",
+    "iconNames"
    ],
-   "example": "import { Button, Icon } from \"@psbailey/tidewater\";\n\nexport function IconExample() {\n  return (\n    <div className=\"row\">\n      <Icon name=\"workflow\" />\n      <Icon name=\"approvals\" size={20} />\n      <Icon name=\"error\" size={20} style={{ color: \"var(--bad)\" }} label=\"Failed\" />\n      <Button icon={<Icon name=\"download\" />}>Export CSV</Button>\n    </div>\n  );\n}",
+   "example": "import { useState } from \"react\";\nimport { Button, Icon, SearchInput, iconNames } from \"@psbailey/tidewater\";\n\nexport function IconExample() {\n  const [q, setQ] = useState(\"\");\n  const [copied, setCopied] = useState<string | null>(null);\n  const shown = iconNames.filter((n) => n.includes(q.trim().toLowerCase()));\n  return (\n    <div style={{ display: \"grid\", gap: 14 }}>\n      <div className=\"row\">\n        <Icon name=\"workflow\" />\n        <Icon name=\"approvals\" size={20} />\n        {/* color takes a theme colour name or any CSS colour; filled fills the shape. */}\n        <Icon name=\"error\" size={20} color=\"bad\" label=\"Failed\" />\n        <Icon name=\"star\" size={20} color=\"warn\" filled label=\"Starred\" />\n        <Icon name=\"heart\" size={20} color=\"#e0567a\" filled=\"color-mix(in srgb, #e0567a 25%, transparent)\" label=\"Liked\" />\n        <Button icon={<Icon name=\"download\" />}>Export CSV</Button>\n      </div>\n      <div className=\"row\">\n        {/* animate moves the icon when it, or the button around it, is hovered. Hover these. */}\n        <Button icon={<Icon name=\"refresh\" animate />}>Refresh</Button>\n        <Button icon={<Icon name=\"bell\" animate />}>Alerts</Button>\n        <Button iconRight={<Icon name=\"arrow-right\" animate />}>Next</Button>\n        <Button icon={<Icon name=\"send\" animate />} variant=\"primary\">Send</Button>\n        <Button icon={<Icon name=\"heart\" animate color=\"bad\" />} variant=\"ghost\">Like</Button>\n        <Button icon={<Icon name=\"download\" animate />} variant=\"soft\">Download</Button>\n        {/* loop repeats it, for example while something loads. */}\n        <span className=\"row tw-sub\"><Icon name=\"refresh\" loop color=\"accent\" /> Syncing…</span>\n      </div>\n      <SearchInput aria-label=\"Find an icon\" placeholder={`Find one of ${iconNames.length} icons`} value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ(\"\")} />\n      <div className=\"icon-browser\">\n        {shown.map((n) => (\n          <button key={n} type=\"button\" onClick={() => { void navigator.clipboard?.writeText(n); setCopied(n); }} aria-label={`Copy ${n}`}>\n            <Icon name={n} size={20} animate /><code>{copied === n ? \"Copied\" : n}</code>\n          </button>\n        ))}\n        {shown.length === 0 && <span className=\"tw-sub\">No icon matches “{q}”.</span>}\n      </div>\n    </div>\n  );\n}",
    "props": [
     {
      "component": "Icon",
@@ -294,7 +296,31 @@
      "type": "enum",
      "required": true,
      "default": null,
-     "description": "One of the IconName values. See the Icons section of the library page."
+     "description": "One of the IconName values. Search them in the example above; iconNames lists them all."
+    },
+    {
+     "component": "Icon",
+     "name": "animate",
+     "type": "boolean | IconAnimation",
+     "required": false,
+     "default": null,
+     "description": "true moves the icon in a way that suits it when it or its button, link or menu item is hovered or focused: refresh spins, bell rings, arrows nudge, send flies off, everything else pops. Or name one: spin, ring, pop, beat, wiggle, fly, nudge-right, nudge-left, nudge-up, nudge-down."
+    },
+    {
+     "component": "Icon",
+     "name": "color",
+     "type": "IconColor",
+     "required": false,
+     "default": null,
+     "description": "accent, ok, warn, bad, info, muted or text, which follow the theme, or any CSS colour."
+    },
+    {
+     "component": "Icon",
+     "name": "filled",
+     "type": "string | boolean",
+     "required": false,
+     "default": null,
+     "description": "true fills the shape in the icon's colour; a colour string fills it in that colour (for a tinted fill)."
     },
     {
      "component": "Icon",
@@ -306,6 +332,14 @@
     },
     {
      "component": "Icon",
+     "name": "loop",
+     "type": "boolean",
+     "required": false,
+     "default": null,
+     "description": "Repeats the animation all the time, e.g. a spinning refresh while syncing."
+    },
+    {
+     "component": "Icon",
      "name": "size",
      "type": "number",
      "required": false,
@@ -314,7 +348,9 @@
     }
    ],
    "a11y": [
-    "Hidden from screen readers by default. Pass label when the icon is the only content, or use IconButton."
+    "Hidden from screen readers by default. Pass label when the icon is the only content, or use IconButton.",
+    "Tone icons (info, success, warning, error) differ in shape, so they read without colour.",
+    "Animations play once per hover, never on their own unless loop is set, and are turned off when the system asks for reduced motion."
    ]
   },
   {
@@ -783,7 +819,7 @@
     {
      "component": "ToggleGroup",
      "name": "items",
-     "type": "{ id: T; label: ReactNode; icon?: \"search\" | \"link\" | \"menu\" | \"copy\" | \"filter\" | \"check\" | \"x\" | \"plus\" | \"minus\" | \"refresh\" | \"edit\" | \"trash\" | \"external\" | \"upload\" | ... 55 more ... | undefined; disabled?: boolean | undefined; }[]",
+     "type": "{ id: T; label: ReactNode; icon?: \"key\" | \"search\" | \"send\" | \"link\" | \"list\" | \"menu\" | \"table\" | \"copy\" | \"sort\" | \"map\" | \"filter\" | \"check\" | \"x\" | \"plus\" | \"minus\" | \"refresh\" | ... 129 more ... | undefined; disabled?: boolean | undefined; }[]",
      "required": true,
      "default": null,
      "description": "The entries to show."
@@ -1479,13 +1515,14 @@
   {
    "name": "Avatar",
    "group": "Display",
-   "summary": "A person's initials or photo. AvatarGroup stacks several with a +N count.",
+   "summary": "A person's or team's photo or initials, with an optional presence dot. AvatarGroup stacks several with a +N count.",
+   "when": "Owners, assignees, members and the signed-in user. Use shape=\"square\" for teams, organisations and apps so they don't read as people.",
    "doc": "components/Avatar.md",
    "imports": [
     "Avatar",
     "AvatarGroup"
    ],
-   "example": "import { Avatar, AvatarGroup } from \"@psbailey/tidewater\";\n\nexport function AvatarExample() {\n  return (\n    <div className=\"row\">\n      <Avatar name=\"Dana Kim\" />\n      <Avatar name=\"Priya Shah\" size=\"lg\" />\n      <AvatarGroup names={[\"Dana Kim\", \"Priya Shah\", \"Tomás Rivera\", \"Leo Park\"]} max={3} />\n    </div>\n  );\n}",
+   "example": "import { Avatar, AvatarGroup } from \"@psbailey/tidewater\";\n\nexport function AvatarExample() {\n  return (\n    <div style={{ display: \"grid\", gap: 16 }}>\n      <div className=\"row\">\n        {/* Each status has its own shape: solid, notched, barred, hollow. */}\n        <Avatar name=\"Aoife Byrne\" size=\"lg\" status=\"online\" />\n        <Avatar name=\"Cian Walsh\" size=\"lg\" status=\"away\" />\n        <Avatar name=\"Niamh Kelly\" size=\"lg\" status=\"busy\" statusLabel=\"in a meeting until 15:00\" />\n        <Avatar name=\"Oisín Ryan\" size=\"lg\" status=\"offline\" />\n      </div>\n      <div className=\"row\">\n        {/* A broken photo URL falls back to the initials. */}\n        <Avatar name=\"Saoirse Doyle\" src=\"/media/missing-photo.jpg\" size=\"lg\" />\n        <Avatar name=\"Harbour Logistics\" shape=\"square\" size=\"lg\" />\n        <Avatar name=\"Fieldnote\" shape=\"square\" size=\"xl\" status=\"online\" />\n        {([\"xs\", \"sm\", \"md\", \"lg\", \"xl\"] as const).map((s) => <Avatar key={s} name=\"Fionn Murphy\" size={s} />)}\n      </div>\n      <AvatarGroup max={4} people={[\n        { name: \"Aoife Byrne\", status: \"online\" }, { name: \"Cian Walsh\", status: \"away\" }, { name: \"Niamh Kelly\" },\n        { name: \"Oisín Ryan\" }, { name: \"Saoirse Doyle\" }, { name: \"Darragh Quinn\" },\n      ]} />\n    </div>\n  );\n}",
    "props": [
     {
      "component": "Avatar",
@@ -1493,15 +1530,31 @@
      "type": "string",
      "required": true,
      "default": null,
-     "description": "Form field name, or the person's name for Avatar."
+     "description": "The person's or team's name. Used for the initials, the colour and the accessible name."
+    },
+    {
+     "component": "Avatar",
+     "name": "className",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "Extra class names."
+    },
+    {
+     "component": "Avatar",
+     "name": "shape",
+     "type": "\"circle\" | \"square\"",
+     "required": false,
+     "default": "circle",
+     "description": "circle (default) for people, square for teams and organisations."
     },
     {
      "component": "Avatar",
      "name": "size",
-     "type": "\"sm\" | \"md\" | \"lg\"",
+     "type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\"",
      "required": false,
      "default": "md",
-     "description": "Size of the component."
+     "description": "xs 16, sm 20, md 28, lg 40 or xl 56 pixels."
     },
     {
      "component": "Avatar",
@@ -1509,15 +1562,31 @@
      "type": "string",
      "required": false,
      "default": null,
-     "description": "Photo URL. Initials are used without it."
+     "description": "Photo URL. Initials show while it loads, and stay if it fails to load."
+    },
+    {
+     "component": "Avatar",
+     "name": "status",
+     "type": "Presence",
+     "required": false,
+     "default": null,
+     "description": "online, away, busy or offline."
+    },
+    {
+     "component": "Avatar",
+     "name": "statusLabel",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "Replaces the status in the accessible name and shows as a tooltip."
     },
     {
      "component": "AvatarGroup",
-     "name": "names",
-     "type": "string[]",
-     "required": true,
+     "name": "label",
+     "type": "string",
+     "required": false,
      "default": null,
-     "description": "Full names; initials are derived."
+     "description": "Accessible name for the group. Defaults to the count, e.g. \"5 people\"."
     },
     {
      "component": "AvatarGroup",
@@ -1526,10 +1595,45 @@
      "required": false,
      "default": "3",
      "description": "AvatarGroup: how many to show before +N."
+    },
+    {
+     "component": "AvatarGroup",
+     "name": "names",
+     "type": "string[]",
+     "required": false,
+     "default": null,
+     "description": "Names only. Use `people` for photos and presence."
+    },
+    {
+     "component": "AvatarGroup",
+     "name": "people",
+     "type": "Pick<AvatarProps, \"status\" | \"name\" | \"src\" | \"statusLabel\">[]",
+     "required": false,
+     "default": null,
+     "description": "AvatarGroup: { name, src?, status?, statusLabel? }[]. Use names for plain names."
+    },
+    {
+     "component": "AvatarGroup",
+     "name": "shape",
+     "type": "\"circle\" | \"square\"",
+     "required": false,
+     "default": "circle",
+     "description": "circle (default) for people, square for teams and organisations."
+    },
+    {
+     "component": "AvatarGroup",
+     "name": "size",
+     "type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\"",
+     "required": false,
+     "default": "md",
+     "description": "xs 16, sm 20, md 28, lg 40 or xl 56 pixels."
     }
    ],
+   "hooks": "initialsOf(\"Aoife Byrne\") → \"AB\"\navatarHue(name) → the colour a name always gets",
    "a11y": [
-    "role=\"img\" with the person's name."
+    "role=\"img\" named after the person, with the status added: \"Niamh Kelly, in a meeting until 15:00\".",
+    "Presence uses shape as well as colour: online is solid, away has a notch, busy has a bar, offline is hollow.",
+    "The +N in AvatarGroup names the hidden people for screen readers and in its tooltip."
    ]
   },
   {
@@ -4271,7 +4375,7 @@
     {
      "component": "BottomTabs",
      "name": "items",
-     "type": "{ id: T; label: string; icon: \"search\" | \"link\" | \"menu\" | \"copy\" | \"filter\" | \"check\" | \"x\" | \"plus\" | \"minus\" | \"refresh\" | \"edit\" | \"trash\" | \"external\" | \"upload\" | \"download\" | ... 53 more ... | \"error\"; badge?: number | undefined; }[]",
+     "type": "{ id: T; label: string; icon: \"key\" | \"search\" | \"send\" | \"link\" | \"list\" | \"menu\" | \"table\" | \"copy\" | \"sort\" | \"map\" | \"filter\" | \"check\" | \"x\" | \"plus\" | \"minus\" | \"refresh\" | \"edit\" | ... 127 more ... | \"error\"; badge?: number | undefined; }[]",
      "required": true,
      "default": null,
      "description": "{ id, label, icon, badge? }[]"
@@ -5728,7 +5832,7 @@
     {
      "component": "Navbar",
      "name": "user",
-     "type": "{ name: string; detail?: string; src?: string; items: MenuItem[]; } | undefined",
+     "type": "{ name: string; detail?: string; src?: string; status?: Presence | undefined; items: MenuItem[]; } | undefined",
      "required": false,
      "default": null,
      "description": "{ name, detail?, src?, items: MenuItem[] } for the avatar menu."
@@ -5901,7 +6005,7 @@
     {
      "component": "MediaPlayer",
      "name": "kind",
-     "type": "\"audio\" | \"video\"",
+     "type": "\"video\" | \"audio\"",
      "required": false,
      "default": "video",
      "description": "video (default) or audio. Audio shows the title and a compact bar."
@@ -5983,7 +6087,7 @@
     {
      "component": "MediaPlaylist",
      "name": "kind",
-     "type": "\"audio\" | \"video\"",
+     "type": "\"video\" | \"audio\"",
      "required": false,
      "default": "video",
      "description": "video or audio."

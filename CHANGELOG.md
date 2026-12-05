@@ -2,6 +2,26 @@
 
 All notable changes to `@psbailey/tidewater`. Versions follow [semver](https://semver.org); before 1.0, a minor version can change APIs.
 
+## 0.10.0 — 2026-12-05
+
+### Added
+- **Avatar:**
+  - `status` (online, away, busy, offline) shows a presence dot, with a different shape for each state: solid, notched, barred and hollow. `statusLabel` gives a custom accessible name such as "in a meeting until 15:00".
+  - Photos fall back to initials when they fail to load, and initials show while a photo loads.
+  - `shape="square"` for teams and organisations, which follows the radius setting.
+  - New sizes `xs` (16px) and `xl` (56px).
+  - `initialsOf` and `avatarHue` are exported. Initials handle accents and single names.
+- **AvatarGroup:** `people` (with photos and presence), `size`, `shape` and `label`. The "+N" names the hidden people in its tooltip and for screen readers. Earlier avatars sit on top so presence dots stay visible.
+- **Navbar:** `user.status` puts a presence dot on the account avatar.
+- **Icons:** 76 more, 145 in all. New groups: communication, security, systems and data, money and shipping, content and status.
+- **Icon colour:** `color` takes accent, ok, warn, bad, info, muted, text (all follow the theme) or any CSS colour. `filled` fills the shape, in the icon's colour or one you pass.
+- **Icon animation:**
+  - `animate` moves an icon when it, or the button, link, tab or menu item around it, is hovered or focused.
+  - `true` picks a motion that suits the icon: refresh spins, bell rings, arrows nudge, send flies off, heart beats, and the rest pop. You can also name a motion: spin, ring, pop, beat, wiggle, fly, or nudge right, left, up or down.
+  - `loop` repeats the motion all the time, for example a syncing spinner.
+  - Animation is off when the system asks for reduced motion.
+- The Icon docs page has a search box. Click an icon to copy its name.
+
 ## 0.9.0 — 2026-12-05
 
 ### Added

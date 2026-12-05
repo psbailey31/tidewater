@@ -103,6 +103,7 @@ The library ships no web fonts. It uses the system UI face until you set `--font
 | Setup | `ThemeProvider`, `ThemeBuilder`, `useTheme`, `useToast`, `useHotkey`, `useMediaQuery`, `useLocalStorage`, `useClipboard`, `usePolling`, `useDebounced` |
 | Actions | `Button` (primary, default, accent, soft, ghost, danger; sm, md, lg; loading; icons; block), `IconButton` |
 | Forms | `Field`, `Input`, `SearchInput`, `Textarea`, `Select`, `Checkbox` (incl. indeterminate), `RadioGroup`, `Switch`, `Slider`, `Segmented`, `ChoiceCard`, `Filter` |
+| Icons | 145 icons; `color`, `filled`, hover `animate` and `loop` |
 | Display | `MediaPlayer`, `MediaPlaylist`, `Card`, `Badge`, `StatusChip`, `Tag`, `Avatar`, `AvatarGroup`, `Kbd`, `Divider`, `StatTile`, `RunBars`, `PageTitle`, `Head` |
 | Feedback | `Banner`, toasts, `useUndoToast`, `NotificationCenter`, `Progress`, `Spinner`, `Skeleton`, `EmptyState`, `ErrorState`, `Tooltip` |
 | Navigation | `Navbar`, `Sidebar`, `NavGroup`, `NavItem`, `Tabs`, `Breadcrumb`, `Pagination`, `Stepper`, `Tree`, `Dropdown` |

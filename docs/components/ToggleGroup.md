@@ -26,7 +26,7 @@ export function ToggleGroupExample() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` (required) | `{ id: T; label: ReactNode; icon?: "search" \| "link" \| "menu" \| "copy" \| "filter" \| "check" \| "x" \| "plus" \| "minus" \| "refresh" \| "edit" \| "trash" \| "external" \| "upload" \| ... 55 more ... \| undefined; disabled?: boolean \| undefined; }[]` | – | The entries to show. |
+| `items` (required) | `{ id: T; label: ReactNode; icon?: "key" \| "search" \| "send" \| "link" \| "list" \| "menu" \| "table" \| "copy" \| "sort" \| "map" \| "filter" \| "check" \| "x" \| "plus" \| "minus" \| "refresh" \| ... 129 more ... \| undefined; disabled?: boolean \| undefined; }[]` | – | The entries to show. |
 | `label` (required) | `string` | – | Accessible name. |
 | `onChange` (required) | `(v: T[]) => void` | – | Called with the new value. |
 | `value` (required) | `T[]` | – | Current value (controlled). |

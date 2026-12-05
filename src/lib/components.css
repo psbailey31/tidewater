@@ -90,7 +90,10 @@
 .tw-tag__x:hover { color: var(--text); }
 .tw-avatars { display: inline-flex; }
 .tw-avatars .tw-avatar { box-shadow: 0 0 0 2px var(--surface); }
-.tw-avatars .tw-avatar + .tw-avatar { margin-left: -5px; }
+.tw-avatars__item { position: relative; display: inline-flex; }
+.tw-avatars__item + .tw-avatars__item, .tw-avatars__item + .tw-avatar { margin-left: -3px; }
+.tw-avatars--xs .tw-avatars__item + *, .tw-avatars--sm .tw-avatars__item + * { margin-left: -2px; }
+.tw-avatars--lg .tw-avatars__item + * { margin-left: -5px; } .tw-avatars--xl .tw-avatars__item + * { margin-left: -7px; }
 .tw-avatar--more { background: var(--surface-2); color: var(--muted); }
 .tw-divider { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
 .tw-divider--label::before, .tw-divider--label::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
@@ -925,3 +928,37 @@ img.tw-flag { object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
 .tw-gridw__body > .tw-map .tw-map__svg { height: 100%; }
 .tw-gridw__body .tw-chart__summary { flex: none; }
 .tw-gridd.is-editing .tw-gridw__head { touch-action: none; }
+
+/* ---------- Icon motion ----------
+   Plays once when the icon or the control around it is hovered or focused, or all the time with loop.
+   Nothing moves when the system asks for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .tw-icon--anim { transform-origin: 50% 50%; animation-duration: var(--icon-dur, .5s); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+  .tw-icon--anim[data-anim="ring"] { transform-origin: 50% 12%; }
+  .tw-icon--anim:hover,
+  :is(button, a, label, summary, [role="button"], [role="menuitem"], [role="tab"], [role="option"]):is(:hover, :focus-visible) .tw-icon--anim,
+  .tw-icon--loop { animation-name: var(--icon-kf); }
+  .tw-icon--loop { animation-iteration-count: infinite; animation-duration: var(--icon-dur-loop, 1s); animation-timing-function: linear; }
+  .tw-icon--loop:not([data-anim="spin"]) { animation-timing-function: ease-in-out; animation-duration: 1.4s; }
+
+  [data-anim="spin"] { --icon-kf: tw-i-spin; --icon-dur: .6s; }
+  [data-anim="ring"] { --icon-kf: tw-i-ring; --icon-dur: .7s; }
+  [data-anim="pop"] { --icon-kf: tw-i-pop; --icon-dur: .35s; }
+  [data-anim="beat"] { --icon-kf: tw-i-beat; --icon-dur: .7s; }
+  [data-anim="wiggle"] { --icon-kf: tw-i-wiggle; --icon-dur: .5s; }
+  [data-anim="fly"] { --icon-kf: tw-i-fly; --icon-dur: .6s; }
+  [data-anim="nudge-right"] { --icon-kf: tw-i-right; }
+  [data-anim="nudge-left"] { --icon-kf: tw-i-left; }
+  [data-anim="nudge-up"] { --icon-kf: tw-i-up; }
+  [data-anim="nudge-down"] { --icon-kf: tw-i-down; }
+}
+@keyframes tw-i-spin { to { transform: rotate(360deg); } }
+@keyframes tw-i-ring { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(16deg); } 35% { transform: rotate(-13deg); } 55% { transform: rotate(8deg); } 75% { transform: rotate(-4deg); } }
+@keyframes tw-i-pop { 50% { transform: scale(1.2); } }
+@keyframes tw-i-beat { 0%, 100% { transform: scale(1); } 20% { transform: scale(1.2); } 40% { transform: scale(1); } 60% { transform: scale(1.12); } }
+@keyframes tw-i-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 50% { transform: rotate(8deg); } 75% { transform: rotate(-4deg); } }
+@keyframes tw-i-fly { 0%, 100% { transform: translate(0, 0); opacity: 1; } 45% { transform: translate(4px, -4px); opacity: 0; } 46% { transform: translate(-4px, 4px); opacity: 0; } }
+@keyframes tw-i-right { 50% { transform: translateX(2.5px); } }
+@keyframes tw-i-left { 50% { transform: translateX(-2.5px); } }
+@keyframes tw-i-up { 50% { transform: translateY(-2.5px); } }
+@keyframes tw-i-down { 50% { transform: translateY(2.5px); } }

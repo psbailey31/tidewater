@@ -9,9 +9,10 @@ export {
   Button, IconButton, Card, Badge, Kbd, Avatar, Field, Input, Select, Switch,
   Tabs, Segmented, Table, EmptyState, Modal, ToastProvider, useToast, Dropdown, ToneIcon, cx,
 } from "./core";
-export type { ButtonProps, CardProps, Column, MenuGroup, TabItem, Tone, ToastOptions } from "./core";
+export type { ButtonProps, CardProps, Column, MenuGroup, TabItem, Tone, ToastOptions, AvatarProps, Presence } from "./core";
+export { initialsOf, avatarHue } from "./core";
 export { Icon, iconNames } from "./icons";
-export type { IconName, IconProps } from "./icons";
+export type { IconName, IconProps, IconAnimation, IconColor } from "./icons";
 export { Portal, useFocusTrap, useScrollLock, useEscape } from "./a11y";
 
 export { Checkbox, RadioGroup, Textarea, SearchInput, Slider } from "./forms";

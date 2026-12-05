@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Avatar, Button } from "./core";
+import { Avatar, Button, cx } from "./core";
+import type { AvatarProps } from "./core";
 import { Icon } from "./icons";
 import { useStrings } from "./strings";
 import { Floating } from "./a11y";
@@ -33,12 +34,29 @@ export function Tag({ children, onRemove }: { children: ReactNode; onRemove?: ()
   );
 }
 
-export function AvatarGroup({ names, max = 3 }: { names: string[]; max?: number }) {
-  const rest = names.length - max;
+export function AvatarGroup({ names, people, max = 3, size = "md", shape = "circle", label }: {
+  /** Names only. Use `people` for photos and presence. */
+  names?: string[];
+  people?: Pick<AvatarProps, "name" | "src" | "status" | "statusLabel">[];
+  /** How many to show before +N. */
+  max?: number;
+  size?: AvatarProps["size"];
+  shape?: AvatarProps["shape"];
+  /** Accessible name for the group. Defaults to the count, e.g. "5 people". */
+  label?: string;
+}) {
+  const list = people ?? (names ?? []).map((name) => ({ name }));
+  const shown = list.slice(0, max), hidden = list.slice(max);
   return (
-    <span className="tw-avatars">
-      {names.slice(0, max).map((n) => <Avatar key={n} name={n} />)}
-      {rest > 0 && <span className="tw-avatar tw-avatar--more" aria-label={`${rest} more`}>+{rest}</span>}
+    <span className={cx("tw-avatars", size !== "md" && `tw-avatars--${size}`)} role="group" aria-label={label ?? `${list.length} ${list.length === 1 ? "person" : "people"}`}>
+      {/* Earlier avatars sit on top so each presence dot stays visible. */}
+      {shown.map((p, i) => <span key={`${p.name}-${i}`} className="tw-avatars__item" style={{ zIndex: shown.length - i }}><Avatar {...p} size={size} shape={shape} /></span>)}
+      {hidden.length > 0 && (
+        <span className={cx("tw-avatar tw-avatar--more", size !== "md" && `tw-avatar--${size}`, shape === "square" && "tw-avatar--square")}
+          role="img" aria-label={`${hidden.length} more: ${hidden.map((p) => p.name).join(", ")}`} title={hidden.map((p) => p.name).join(", ")}>
+          <span className="tw-avatar__initials" aria-hidden="true">+{hidden.length}</span>
+        </span>
+      )}
     </span>
   );
 }

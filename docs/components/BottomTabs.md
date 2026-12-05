@@ -28,7 +28,7 @@ export function BottomTabsExample() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` (required) | `{ id: T; label: string; icon: "search" \| "link" \| "menu" \| "copy" \| "filter" \| "check" \| "x" \| "plus" \| "minus" \| "refresh" \| "edit" \| "trash" \| "external" \| "upload" \| "download" \| ... 53 more ... \| "error"; badge?: number \| undefined; }[]` | – | { id, label, icon, badge? }[] |
+| `items` (required) | `{ id: T; label: string; icon: "key" \| "search" \| "send" \| "link" \| "list" \| "menu" \| "table" \| "copy" \| "sort" \| "map" \| "filter" \| "check" \| "x" \| "plus" \| "minus" \| "refresh" \| "edit" \| ... 127 more ... \| "error"; badge?: number \| undefined; }[]` | – | { id, label, icon, badge? }[] |
 | `onChange` (required) | `(v: T) => void` | – | Called with the new value. |
 | `value` (required) | `string` | – | Current value (controlled). |
 

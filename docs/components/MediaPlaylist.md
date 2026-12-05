@@ -27,4 +27,4 @@ export function MediaPlaylistExample() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `items` (required) | `{ src: string; title: string; poster?: string \| undefined; duration?: string \| undefined; meta?: ReactNode; }[]` | – | { src, title, poster?, duration?, meta? }[] |
-| `kind` | `"audio" \| "video"` | `video` | video or audio. |
+| `kind` | `"video" \| "audio"` | `video` | video or audio. |

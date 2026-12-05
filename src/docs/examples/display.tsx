@@ -50,10 +50,25 @@ export function TagExample() {
 // #region Avatar
 export function AvatarExample() {
   return (
-    <div className="row">
-      <Avatar name="Dana Kim" />
-      <Avatar name="Priya Shah" size="lg" />
-      <AvatarGroup names={["Dana Kim", "Priya Shah", "Tomás Rivera", "Leo Park"]} max={3} />
+    <div style={{ display: "grid", gap: 16 }}>
+      <div className="row">
+        {/* Each status has its own shape: solid, notched, barred, hollow. */}
+        <Avatar name="Aoife Byrne" size="lg" status="online" />
+        <Avatar name="Cian Walsh" size="lg" status="away" />
+        <Avatar name="Niamh Kelly" size="lg" status="busy" statusLabel="in a meeting until 15:00" />
+        <Avatar name="Oisín Ryan" size="lg" status="offline" />
+      </div>
+      <div className="row">
+        {/* A broken photo URL falls back to the initials. */}
+        <Avatar name="Saoirse Doyle" src="/media/missing-photo.jpg" size="lg" />
+        <Avatar name="Harbour Logistics" shape="square" size="lg" />
+        <Avatar name="Fieldnote" shape="square" size="xl" status="online" />
+        {(["xs", "sm", "md", "lg", "xl"] as const).map((s) => <Avatar key={s} name="Fionn Murphy" size={s} />)}
+      </div>
+      <AvatarGroup max={4} people={[
+        { name: "Aoife Byrne", status: "online" }, { name: "Cian Walsh", status: "away" }, { name: "Niamh Kelly" },
+        { name: "Oisín Ryan" }, { name: "Saoirse Doyle" }, { name: "Darragh Quinn" },
+      ]} />
     </div>
   );
 }

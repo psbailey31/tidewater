@@ -69,13 +69,30 @@
   background: var(--surface-2); box-shadow: inset 0 -1px 0 var(--line-strong);
 }
 .tw-avatar {
-  --av: 28px; flex: none; width: var(--av); height: var(--av); border-radius: 50%; display: grid; place-items: center; overflow: hidden;
+  --av: 28px; position: relative; flex: none; width: var(--av); height: var(--av); border-radius: 50%; display: grid; place-items: center;
+  line-height: 1; user-select: none;
   font-size: calc(var(--av) * .4); font-weight: 600;
   background: hsl(var(--av-h, 30) 22% 30%); color: hsl(var(--av-h, 30) 40% 88%);
 }
 [data-theme="sand"] .tw-avatar { background: hsl(var(--av-h, 30) 35% 88%); color: hsl(var(--av-h, 30) 40% 26%); }
-.tw-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.tw-avatar--sm { --av: 20px; } .tw-avatar--lg { --av: 40px; }
+/* The photo sits over the initials and fades in once loaded; if it fails the initials stay. */
+.tw-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; opacity: 0; transition: opacity .15s; }
+.tw-avatar img.is-loaded { opacity: 1; }
+.tw-avatar--xs { --av: 16px; font-weight: 700; } .tw-avatar--sm { --av: 20px; } .tw-avatar--lg { --av: 40px; } .tw-avatar--xl { --av: 56px; }
+/* Square for teams, organisations and apps. Follows the kit's radius setting. */
+.tw-avatar--square { border-radius: calc(var(--av) * .24 * var(--rf, 1)); }
+
+/* Presence. Online is a solid dot, away has a notch, busy a bar, offline is hollow, so the state reads without colour. */
+.tw-avatar__status {
+  --s: max(7px, calc(var(--av) * .3)); position: absolute; right: -1px; bottom: -1px; width: var(--s); height: var(--s);
+  border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 2px var(--surface);
+}
+.tw-avatar--square .tw-avatar__status { right: -3px; bottom: -3px; }
+.tw-avatar__status--away { background: var(--warn); }
+.tw-avatar__status--away::after { content: ""; position: absolute; width: 58%; height: 58%; top: -8%; left: -8%; border-radius: 50%; background: var(--surface); }
+.tw-avatar__status--busy { background: var(--bad); }
+.tw-avatar__status--busy::after { content: ""; position: absolute; left: 22%; right: 22%; top: calc(50% - 1px); height: 2px; border-radius: 1px; background: var(--surface); }
+.tw-avatar__status--offline { background: var(--surface); box-shadow: inset 0 0 0 2px var(--muted-2), 0 0 0 2px var(--surface); }
 
 /* ---------- Inputs ---------- */
 .tw-field { display: grid; gap: 6px; }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Icon, IconButton, ThemeProvider, useTheme, Segmented } from "../../lib";
+import { Button, Icon, IconButton, ThemeProvider, useTheme, Segmented, SearchInput, iconNames } from "../../lib";
 
 // #region Button
 export function ButtonExample() {
@@ -55,12 +55,40 @@ function ThemeSwitch() {
 
 // #region Icon
 export function IconExample() {
+  const [q, setQ] = useState("");
+  const [copied, setCopied] = useState<string | null>(null);
+  const shown = iconNames.filter((n) => n.includes(q.trim().toLowerCase()));
   return (
-    <div className="row">
-      <Icon name="workflow" />
-      <Icon name="approvals" size={20} />
-      <Icon name="error" size={20} style={{ color: "var(--bad)" }} label="Failed" />
-      <Button icon={<Icon name="download" />}>Export CSV</Button>
+    <div style={{ display: "grid", gap: 14 }}>
+      <div className="row">
+        <Icon name="workflow" />
+        <Icon name="approvals" size={20} />
+        {/* color takes a theme colour name or any CSS colour; filled fills the shape. */}
+        <Icon name="error" size={20} color="bad" label="Failed" />
+        <Icon name="star" size={20} color="warn" filled label="Starred" />
+        <Icon name="heart" size={20} color="#e0567a" filled="color-mix(in srgb, #e0567a 25%, transparent)" label="Liked" />
+        <Button icon={<Icon name="download" />}>Export CSV</Button>
+      </div>
+      <div className="row">
+        {/* animate moves the icon when it, or the button around it, is hovered. Hover these. */}
+        <Button icon={<Icon name="refresh" animate />}>Refresh</Button>
+        <Button icon={<Icon name="bell" animate />}>Alerts</Button>
+        <Button iconRight={<Icon name="arrow-right" animate />}>Next</Button>
+        <Button icon={<Icon name="send" animate />} variant="primary">Send</Button>
+        <Button icon={<Icon name="heart" animate color="bad" />} variant="ghost">Like</Button>
+        <Button icon={<Icon name="download" animate />} variant="soft">Download</Button>
+        {/* loop repeats it, for example while something loads. */}
+        <span className="row tw-sub"><Icon name="refresh" loop color="accent" /> Syncing…</span>
+      </div>
+      <SearchInput aria-label="Find an icon" placeholder={`Find one of ${iconNames.length} icons`} value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ("")} />
+      <div className="icon-browser">
+        {shown.map((n) => (
+          <button key={n} type="button" onClick={() => { void navigator.clipboard?.writeText(n); setCopied(n); }} aria-label={`Copy ${n}`}>
+            <Icon name={n} size={20} animate /><code>{copied === n ? "Copied" : n}</code>
+          </button>
+        ))}
+        {shown.length === 0 && <span className="tw-sub">No icon matches “{q}”.</span>}
+      </div>
     </div>
   );
 }

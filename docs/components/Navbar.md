@@ -48,7 +48,7 @@ export function NavbarExample() {
 | `label` | `string` | – | Accessible name. |
 | `search` | `ReactNode` | – | Any node, usually a SearchInput. Hidden on phones, shown at the top of the drawer. |
 | `sticky` | `boolean` | `true` | Stays at the top while the page scrolls. Default true. |
-| `user` | `{ name: string; detail?: string; src?: string; items: MenuItem[]; } \| undefined` | – | { name, detail?, src?, items: MenuItem[] } for the avatar menu. |
+| `user` | `{ name: string; detail?: string; src?: string; status?: Presence \| undefined; items: MenuItem[]; } \| undefined` | – | { name, detail?, src?, items: MenuItem[] } for the avatar menu. |
 
 ## Keyboard and accessibility
 

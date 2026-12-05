@@ -31,7 +31,7 @@ export function MediaPlayerExample() {
 | `aspect` | `string` | `16 / 9` | CSS aspect-ratio for video, default 16 / 9. |
 | `autoPlay` | `boolean` | – |  |
 | `chapters` | `MediaChapter[]` | `[]` | { time, title }[]. Marks on the timeline; the name shows on hover. |
-| `kind` | `"audio" \| "video"` | `video` | video (default) or audio. Audio shows the title and a compact bar. |
+| `kind` | `"video" \| "audio"` | `video` | video (default) or audio. Audio shows the title and a compact bar. |
 | `loop` | `boolean` | – |  |
 | `muted` | `boolean` | – |  |
 | `onEnded` | `(() => void)` | – |  |

@@ -63,13 +63,48 @@ export function Badge({ tone = "neutral", variant = "soft", dot = false, childre
 export const Kbd = ({ children }: { children: ReactNode }) => <kbd className="tw-kbd">{children}</kbd>;
 
 const HUES = [168, 228, 38, 8, 280, 130];
-export function Avatar({ name, src, size = "md" }: { name: string; src?: string; size?: "sm" | "md" | "lg" }) {
-  const initials = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-  const hue = HUES[[...name].reduce((s, c) => s + c.charCodeAt(0), 0) % HUES.length];
+export type Presence = "online" | "away" | "busy" | "offline";
+const PRESENCE: Record<Presence, string> = { online: "online", away: "away", busy: "busy", offline: "offline" };
+
+/** Up to two initials: "Aoife Byrne" → "AB", "Ó Súilleabháin" → "ÓS", "cian" → "C". */
+export function initialsOf(name: string) {
+  const words = name.trim().split(/[\s\-_.]+/).filter(Boolean);
+  const first = (w: string) => [...w][0] ?? "";
+  const out = words.length > 1 ? first(words[0]) + first(words[words.length - 1]) : first(words[0] ?? "");
+  return out.toLocaleUpperCase() || "?";
+}
+/** The colour an avatar gets for a name, so the same person always looks the same. */
+export const avatarHue = (name: string) => HUES[[...name].reduce((s, c) => s + c.charCodeAt(0), 0) % HUES.length];
+
+export type AvatarProps = {
+  /** The person's or team's name. Used for the initials, the colour and the accessible name. */
+  name: string;
+  /** Photo URL. Initials show while it loads and stay if it fails. */
+  src?: string;
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
+  /** circle for people, square for teams, organisations and apps. */
+  shape?: "circle" | "square";
+  /** A dot in the corner. Each state has its own shape as well as colour. */
+  status?: Presence;
+  /** Replaces the status in the accessible name, e.g. "in a meeting until 3pm". */
+  statusLabel?: string;
+  className?: string;
+};
+
+export function Avatar({ name, src, size = "md", shape = "circle", status, statusLabel, className }: AvatarProps) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<string | null>(null);
+  const showImg = !!src && failed !== src;
+  const label = status ? `${name}, ${statusLabel ?? PRESENCE[status]}` : name;
   return (
-    <span className={cx("tw-avatar", size !== "md" && `tw-avatar--${size}`)} role="img" aria-label={name}
-      style={src ? undefined : { ["--av-h" as string]: hue }}>
-      {src ? <img src={src} alt="" /> : initials}
+    <span className={cx("tw-avatar", size !== "md" && `tw-avatar--${size}`, shape === "square" && "tw-avatar--square", className)}
+      role="img" aria-label={label} title={statusLabel ? label : undefined} style={{ ["--av-h" as string]: avatarHue(name) }}>
+      {(!showImg || loaded !== src) && <span className="tw-avatar__initials" aria-hidden="true">{initialsOf(name)}</span>}
+      {showImg && (
+        <img src={src} alt="" loading="lazy" decoding="async" className={loaded === src ? "is-loaded" : undefined}
+          onLoad={() => setLoaded(src)} onError={() => setFailed(src)} />
+      )}
+      {status && <span className={`tw-avatar__status tw-avatar__status--${status}`} aria-hidden="true" />}
     </span>
   );
 }
