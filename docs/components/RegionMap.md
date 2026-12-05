@@ -48,18 +48,22 @@ export function RegionMapExample() {
 |---|---|---|---|
 | `shape` (required) | `RegionShape` | – | From @psbailey/tidewater/maps/regions/<CODE> or loadRegionShape(). Natural Earth 1:10m admin-1, simplified with shared borders. |
 | `colors` | `Record<string, string>` | – | Exact colour per region code. |
+| `distanceUnit` | `"km" \| "mi"` | – |  |
 | `dotCount` | `number` | `70` |  |
 | `format` | `((v: number) => string)` | `(v: number) => v.toLocaleString()` |  |
 | `groups` | `MapGroup[]` | – | { label, countries, color? }[]; countries holds region codes here. |
 | `legend` | `boolean` | `true` |  |
+| `lines` | `MapLine[]` | `[]` | Routes between points, with optional distance labels. |
 | `locale` | `string` | – | BCP 47 tag, for example en-IE. Defaults to the browser's. |
-| `markers` | `MapMarker[]` | `[]` |  |
+| `markers` | `MapMarker[]` | `[]` | Pins, or sized bubbles when given a `value`. |
 | `maxHeight` | `number` | `460` |  |
+| `onMarkerSelect` | `((m: MapMarker) => void)` | – |  |
 | `onSelect` | `((regionCode: string) => void)` | – | Called with the region code. |
 | `selected` | `string \| null` | – | Id of the selected entry. |
 | `title` | `string` | – | Heading text. |
 | `values` | `Record<string, number>` | – | Number per region code. |
 | `variant` | `"filled" \| "dots"` | `filled` | filled or dots. |
+| `zoomable` | `boolean` | `false` | Adds zoom buttons, Ctrl/⌘ + wheel and double-click zoom, and drag to pan. |
 
 ## Hook
 

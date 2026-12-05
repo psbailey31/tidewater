@@ -11,7 +11,7 @@ export type Meta = {
   template?: boolean;
 };
 
-const TYPE_EXPORTS = ["Option", "DateRange", "MenuGroup", "DataColumn", "Column", "TreeNode", "Command", "MenuItem", "IconName", "Status", "AccordionItem", "TimelineItem", "RangePreset", "Series", "ConfirmOptions", "Strings", "TabItem", "MapMarker", "IllustrationName", "SortState", "MapGroup", "WorldShapes", "CountryShape", "RegionShape"];
+const TYPE_EXPORTS = ["Option", "DateRange", "MenuGroup", "DataColumn", "Column", "TreeNode", "Command", "MenuItem", "IconName", "Status", "AccordionItem", "TimelineItem", "RangePreset", "Series", "ConfirmOptions", "Strings", "TabItem", "MapMarker", "IllustrationName", "SortState", "MapGroup", "WorldShapes", "CountryShape", "RegionShape", "MapLine", "LatLon", "NotificationItem", "NavbarItem", "SankeyLink", "MediaTrack", "MediaChapter", "ThemeChoice", "MapTone", "ZoomState"];
 const REACT_TYPES = ["ReactNode", "CSSProperties", "FormEvent"];
 const OTHER: Record<string, string> = { useForm: "react-hook-form" };
 export const PACKAGE = "@psbailey/tidewater";
@@ -28,7 +28,7 @@ export function importsFor(code: string, libNames: string[]): string {
   const words = new Set(code.match(/\b[A-Za-z_]\w*\b/g) ?? []);
   const react = REACT_HOOKS.filter((h) => words.has(h));
   const lib = libNames.filter((n) => words.has(n) && !TYPE_EXPORTS.includes(n)).sort();
-  const types = TYPE_EXPORTS.filter((n) => words.has(n) && new RegExp(`[:<]\\s*${n}\\b|${n}\\[\\]|${n}<`).test(code));
+  const types = TYPE_EXPORTS.filter((n) => words.has(n) && new RegExp(`[:<(,&|]\\s*${n}\\b|${n}\\[\\]|${n}<`).test(code));
   const lines: string[] = [];
   const reactTypes = REACT_TYPES.filter((n) => words.has(n));
   if (react.length) lines.push(`import { ${react.join(", ")} } from "react";`);
@@ -143,5 +143,8 @@ export function rowsFor(component: string, meta: Meta, props: PropsJson, all: Re
 
 /** Library export names known from the generated props file plus non-component exports. */
 export function libNamesFrom(props: PropsJson): string[] {
-  return [...new Set([...Object.keys(props).filter((k) => /^[A-Z]/.test(k) || /^use[A-Z]/.test(k)), "useToast", "useTheme", "useHotkey", "cx", "iconNames", "ToneIcon", "useConfirm", "useStrings", "useAppShell", "defaultStrings", "defaultRangePresets", "parseTime", "SERIES_COLORS", "countryOptions", "regionOptions", "timeZoneOptions", "currencyOptions", "languageOptions", "monthOptions", "weekdayOptions", "monthNames", "weekdayNames", "flagEmoji", "countryName", "localTimeZone", "timeZoneOffset", "COUNTRY_CODES", "REGIONS", "mapPoint", "projectPoint", "illustrationNames", "hasRegions", "loadRegionShape", "loadCountryShape", "loadWorldShapes", "regionShapeCodes", "countryShapeCodes"])];
+  return [...new Set([...Object.keys(props).filter((k) => /^[A-Z]/.test(k) || /^use[A-Z]/.test(k)), "useToast", "useTheme", "useHotkey", "cx", "iconNames", "ToneIcon", "useConfirm", "useStrings", "useAppShell", "defaultStrings", "defaultRangePresets", "parseTime", "SERIES_COLORS", "countryOptions", "regionOptions", "timeZoneOptions", "currencyOptions", "languageOptions", "monthOptions", "weekdayOptions", "monthNames", "weekdayNames", "flagEmoji", "countryName", "localTimeZone", "timeZoneOffset", "COUNTRY_CODES", "REGIONS", "mapPoint", "projectPoint", "illustrationNames", "hasRegions", "loadRegionShape", "loadCountryShape", "loadWorldShapes", "regionShapeCodes", "countryShapeCodes",
+    "formatNumber", "formatCompact", "formatCurrency", "formatPercent", "formatDelta", "formatBytes", "formatDuration", "formatRelative", "formatDate", "formatDateRange", "formatList",
+    "useMediaQuery", "useLocalStorage", "useClipboard", "usePolling", "useDebounced", "toCSV", "downloadCSV", "useUndoToast", "useZoomPan",
+    "distanceKm", "formatDistance", "bearing", "greatCircle", "midpoint", "routeKm", "themeCode", "contrastRatio", "THEME_FONTS"])];
 }

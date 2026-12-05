@@ -1,6 +1,7 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { countryName } from "./presets";
-import type { MapMarker } from "./worldmap";
+import { MapControls, MapOverlay, useZoomPan } from "./mapkit";
+import type { MapLine, MapMarker } from "./mapkit";
 
 /** One country's outline, from `@psbailey/tidewater/maps/<CODE>`. Mercator, fitted to 1000 units on the long side. */
 export type CountryShape = {
@@ -60,12 +61,18 @@ function useDots(shape: CountryShape, enabled: boolean, count: number) {
  * One country on its own, filled or dotted, with optional markers. Import its shape first:
  * `import ie from "@psbailey/tidewater/maps/IE"` then `<CountryMap shape={ie} />`. Each shape loads only when imported.
  */
-export function CountryMap({ shape, variant = "filled", color, markers = [], onMarkerSelect, title, locale, dotCount = 60, maxHeight = 420 }: {
+export function CountryMap({ shape, variant = "filled", color, markers = [], lines = [], zoomable = false, distanceUnit, onMarkerSelect, title, locale, dotCount = 60, maxHeight = 420 }: {
   shape: CountryShape;
   variant?: "filled" | "dots";
   /** Fill or dot colour. Defaults to the accent at low strength. */
   color?: string;
+  /** Pins, or sized bubbles when given a `value`. */
   markers?: MapMarker[];
+  /** Routes between points, with optional distance labels. */
+  lines?: MapLine[];
+  /** Adds zoom buttons, Ctrl/⌘ + wheel and double-click zoom, and drag to pan. */
+  zoomable?: boolean;
+  distanceUnit?: "km" | "mi";
   onMarkerSelect?: (m: MapMarker) => void;
   /** Accessible name. Defaults to the country's name. */
   title?: string;
@@ -78,33 +85,29 @@ export function CountryMap({ shape, variant = "filled", color, markers = [], onM
   const id = useId();
   const name = title ?? countryName(shape.code, locale);
   const dots = useDots(shape, variant === "dots", dotCount);
-  const [hover, setHover] = useState<MapMarker | null>(null);
+  const [hover, setHover] = useState<string | null>(null);
+  const zoom = useZoomPan(shape.width, shape.height, { enabled: zoomable });
+  const project = useCallback((lat: number, lon: number) => projectPoint(shape, lat, lon), [shape]);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const unit = Math.max(shape.width, shape.height) / 100;
   const fill = color ?? "color-mix(in srgb, var(--accent) 22%, var(--surface-2))";
   return (
     <figure className="tw-cmap" style={{ maxWidth: (maxHeight * shape.width) / shape.height }}>
-      <svg viewBox={`0 0 ${shape.width} ${shape.height}`} className="tw-cmap__svg" role="img" aria-labelledby={`${id}-t`}>
+      <div className="tw-cmap__frame">
+      <svg viewBox={zoom.viewBox} className={`tw-cmap__svg${zoom.k > 1 ? " is-zoomed" : ""}`} role="img" aria-labelledby={`${id}-t`} {...zoom.svgProps}>
         <title id={`${id}-t`}>{name}</title>
         {dots && mounted
           ? dots.pts.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={dots.r} fill={color ?? "color-mix(in srgb, var(--accent) 45%, var(--surface-2))"} />)
           : <path d={shape.d} fill={fill} className="tw-cmap__shape" />}
-        {markers.map((m) => {
-          const p = projectPoint(shape, m.lat, m.lon);
-          return (
-            <g key={`${m.label}-${m.lat}-${m.lon}`} className={`tw-map__marker tw-map__marker--${m.tone ?? "accent"}${onMarkerSelect ? " is-clickable" : ""}`}
-              onMouseEnter={() => setHover(m)} onMouseLeave={() => setHover(null)} onClick={() => onMarkerSelect?.(m)}>
-              <circle cx={p.x} cy={p.y} r={unit * 2.4} className="tw-map__ring" strokeWidth={unit * 0.5} />
-              <circle cx={p.x} cy={p.y} r={unit * 1.1} />
-            </g>
-          );
-        })}
+        <MapOverlay markers={markers} lines={lines} project={project} unit={unit * 1.2} k={zoom.k} onMarkerSelect={onMarkerSelect} onHover={setHover} locale={locale} distanceUnit={distanceUnit} />
       </svg>
-      {markers.length > 0 && (
+      <MapControls zoom={zoom} />
+      </div>
+      {(markers.length > 0 || lines.length > 0) && (
         <figcaption className="tw-map__foot">
-          <span className="tw-sub" aria-live="polite">{hover ? hover.label : "\u00a0"}</span>
-          <ul className="tw-sr">{markers.map((m) => <li key={m.label}>{m.label}</li>)}</ul>
+          <span className="tw-sub" aria-live="polite">{hover ?? "\u00a0"}</span>
+          <ul className="tw-sr">{markers.map((m) => <li key={m.label}>{[m.label, m.detail].filter(Boolean).join(", ")}</li>)}{lines.map((l, i) => <li key={`l${i}`}>{l.label ?? `Route ${i + 1}`}</li>)}</ul>
         </figcaption>
       )}
     </figure>

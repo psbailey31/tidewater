@@ -44,17 +44,21 @@ export function WorldMapExample() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `colors` | `Record<string, string>` | – | Record of country code to any CSS colour. |
+| `distanceUnit` | `"km" \| "mi"` | – | Distance labels in kilometres (default) or miles. |
 | `format` | `((v: number) => string)` | `(v: number) => v.toLocaleString()` |  |
 | `groups` | `MapGroup[]` | – | { label, countries, color? }[]. Colours default to --chart-1 … --chart-5. |
 | `legend` | `boolean` | `true` |  |
+| `lines` | `MapLine[]` | `[]` | Routes between two points, drawn along the shortest path over the globe, with optional distance labels. |
 | `locale` | `string` | – | BCP 47 tag, for example en-IE. Defaults to the browser's. |
-| `markers` | `MapMarker[]` | `[]` | { lat, lon, label, tone? }[] |
+| `markers` | `MapMarker[]` | `[]` | { lat, lon, label, tone?, value?, detail? }[]. With value they become sized bubbles. |
+| `onMarkerSelect` | `((m: MapMarker) => void)` | – |  |
 | `onSelect` | `((code: string) => void)` | – | Called with the country code when a country is clicked or Enter is pressed. |
 | `selected` | `string \| null` | – | Id of the selected entry. |
 | `shapes` | `WorldShapes` | – | For filled: import world from "@psbailey/tidewater/maps/world" (100 KB, loaded only by apps that import it). |
 | `title` | `string` | `World map` | Heading text. |
 | `values` | `Record<string, number>` | – | Number per country code: { IE: 120, US: 940 }. |
 | `variant` | `"filled" \| "dots"` | `dots` | dots (default, built in) or filled (real outlines; pass shapes). |
+| `zoomable` | `boolean` | `false` | Adds zoom buttons, Ctrl/⌘ + wheel and double-click zoom, and drag to pan. |
 
 ## Hook
 

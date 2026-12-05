@@ -40,6 +40,8 @@ function ThemeSwitch() {
 | `accent` | `string` | – | Hex colour for selection, focus, links and charts. Text on accent fills switches between black and white for contrast. Omit to use the theme's own accent. |
 | `className` | `string` | – | Extra class names. |
 | `density` | `"comfortable" \| "compact"` | `comfortable` | compact lowers control heights and table row padding. |
+| `displayFont` | `string` | – | CSS font-family for headings. Defaults to `font`. |
+| `font` | `string` | – | CSS font-family for body text, such as `"Atkinson Hyperlegible", system-ui, sans-serif`. Load the font yourself. |
 | `fullHeight` | `boolean` | – | Makes the wrapper at least the viewport height. |
 | `radius` | `"none" \| "small" \| "medium" \| "large"` | `medium` | Scales every corner radius together. |
 | `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 39 more ...; resize: string; }>` | – | Replaces some or all of the kit's interface text, for translation or rewording. |

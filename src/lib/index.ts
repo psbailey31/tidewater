@@ -63,7 +63,11 @@ export {
   currencyOptions, languageOptions, monthNames, weekdayNames, monthOptions, weekdayOptions,
 } from "./presets";
 export { WorldMap, mapPoint } from "./worldmap";
-export type { MapMarker, MapGroup, WorldShapes } from "./worldmap";
+export type { MapGroup, WorldShapes } from "./worldmap";
+export { MapControls, MapOverlay, useZoomPan } from "./mapkit";
+export type { MapMarker, MapLine, MapTone, ZoomState } from "./mapkit";
+export { distanceKm, formatDistance, bearing, greatCircle, midpoint, routeKm } from "./geo";
+export type { LatLon } from "./geo";
 export { CountryMap, projectPoint } from "./countrymap";
 export type { CountryShape, MapProjection } from "./countrymap";
 export { RegionMap } from "./regionmap";
@@ -72,3 +76,20 @@ export { loadCountryShape, loadRegionShape, loadWorldShapes, hasRegions, country
 export { Illustration, illustrationNames } from "./illustrations";
 export type { IllustrationName } from "./illustrations";
 export { Floating } from "./a11y";
+
+export {
+  formatNumber, formatCompact, formatCurrency, formatPercent, formatDelta, formatBytes, formatDuration,
+  formatRelative, formatDate, formatDateRange, formatList,
+} from "./format";
+export { useMediaQuery, useLocalStorage, useClipboard, usePolling, useDebounced } from "./hooks";
+export { toCSV, downloadCSV } from "./csv";
+export { MediaPlayer, MediaPlaylist } from "./media";
+export type { MediaTrack, MediaChapter } from "./media";
+export { NotificationCenter, useUndoToast } from "./notifications";
+export type { NotificationItem } from "./notifications";
+export { Navbar } from "./navbar";
+export type { NavbarItem } from "./navbar";
+export { FunnelChart, SankeyChart } from "./charts3";
+export type { SankeyLink } from "./charts3";
+export { ThemeBuilder, THEME_FONTS, themeCode, contrastRatio } from "./themebuilder";
+export type { ThemeChoice } from "./themebuilder";

@@ -1,9 +1,11 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
 import type { CountryShape } from "./countrymap";
 import { projectPoint } from "./countrymap";
 import { countryName } from "./presets";
-import type { MapGroup, MapMarker } from "./worldmap";
+import type { MapGroup } from "./worldmap";
+import { MapControls, MapOverlay, useZoomPan } from "./mapkit";
+import type { MapLine, MapMarker } from "./mapkit";
 
 /** A country split into its regions, from `@psbailey/tidewater/maps/regions/<CODE>` or loadRegionShape(). */
 export type RegionShape = Omit<CountryShape, "d"> & {
@@ -38,13 +40,20 @@ function useRegionDots(shape: RegionShape, enabled: boolean, count: number) {
  * A country's states, provinces or counties, filled or dotted. Colour them like WorldMap:
  * `colors` per region wins, then `groups`, then `values` (shaded). Region codes match regionOptions().
  */
-export function RegionMap({ shape, variant = "filled", values, groups, colors, markers = [], selected, onSelect, format = (v: number) => v.toLocaleString(), title, locale, legend = true, dotCount = 70, maxHeight = 460 }: {
+export function RegionMap({ shape, variant = "filled", values, groups, colors, markers = [], lines = [], zoomable = false, distanceUnit, onMarkerSelect, selected, onSelect, format = (v: number) => v.toLocaleString(), title, locale, legend = true, dotCount = 70, maxHeight = 460 }: {
   shape: RegionShape;
   variant?: "filled" | "dots";
   values?: Record<string, number>;
   groups?: MapGroup[];
   colors?: Record<string, string>;
+  /** Pins, or sized bubbles when given a `value`. */
   markers?: MapMarker[];
+  /** Routes between points, with optional distance labels. */
+  lines?: MapLine[];
+  /** Adds zoom buttons, Ctrl/⌘ + wheel and double-click zoom, and drag to pan. */
+  zoomable?: boolean;
+  distanceUnit?: "km" | "mi";
+  onMarkerSelect?: (m: MapMarker) => void;
   selected?: string | null;
   onSelect?: (regionCode: string) => void;
   format?: (v: number) => string;
@@ -56,6 +65,9 @@ export function RegionMap({ shape, variant = "filled", values, groups, colors, m
 }) {
   const id = useId();
   const [hover, setHover] = useState<string | null>(null);
+  const [overText, setOverText] = useState<string | null>(null);
+  const zoom = useZoomPan(shape.width, shape.height, { enabled: zoomable });
+  const project = useCallback((lat: number, lon: number) => projectPoint(shape, lat, lon), [shape]);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const dots = useRegionDots(shape, variant === "dots", dotCount);
@@ -92,35 +104,29 @@ export function RegionMap({ shape, variant = "filled", values, groups, colors, m
   return (
     <figure className={`tw-map tw-map--${variant}`} style={{ maxWidth: (maxHeight * shape.width) / shape.height }}>
       <div className="tw-map__frame" tabIndex={0} role="group" aria-labelledby={`${id}-t`} aria-describedby={`${id}-r`} onKeyDown={onKey} onBlur={() => setHover(null)}>
-        <svg viewBox={`0 0 ${shape.width} ${shape.height}`} className={`tw-map__svg${onSelect ? " is-clickable" : ""}`} aria-hidden="true" onMouseLeave={() => setHover(null)}>
+        <svg viewBox={zoom.viewBox} className={`tw-map__svg${onSelect ? " is-clickable" : ""}${zoom.k > 1 ? " is-zoomed" : ""}`} aria-hidden="true" {...zoom.svgProps} onMouseLeave={() => setHover(null)}>
           {variant === "dots" && dots && mounted
             ? dots.pts.map((d) => {
               const p = paint(d.code);
               return (
                 <circle key={`${d.x}-${d.y}`} cx={d.x} cy={d.y} r={dots.r} className={`tw-map__dot ${p.className}${d.code === shown ? " is-on" : ""}`} style={p.style}
-                  onMouseEnter={() => setHover(d.code)} onClick={() => onSelect?.(d.code)} />
+                  onMouseEnter={() => setHover(d.code)} onClick={() => { if (!zoom.dragged()) onSelect?.(d.code); }} />
               );
             })
             : shape.regions.map(([code, , d]) => {
               const p = paint(code);
               return (
                 <path key={code} data-code={code} d={d} className={`tw-map__shape tw-map__shape--region ${p.className}${code === shown ? " is-on" : ""}`} style={p.style}
-                  onMouseEnter={() => setHover(code)} onClick={() => onSelect?.(code)} />
+                  onMouseEnter={() => setHover(code)} onClick={() => { if (!zoom.dragged()) onSelect?.(code); }} />
               );
             })}
-          {markers.map((m) => {
-            const pt = projectPoint(shape, m.lat, m.lon);
-            return (
-              <g key={`${m.label}-${m.lat}-${m.lon}`} className={`tw-map__marker tw-map__marker--${m.tone ?? "accent"}`}>
-                <circle cx={pt.x} cy={pt.y} r={unit * 2.2} className="tw-map__ring" strokeWidth={unit * 0.45} /><circle cx={pt.x} cy={pt.y} r={unit} />
-              </g>
-            );
-          })}
+          <MapOverlay markers={markers} lines={lines} project={project} unit={unit} k={zoom.k} onMarkerSelect={onMarkerSelect} onHover={setOverText} locale={locale} format={format} distanceUnit={distanceUnit} />
         </svg>
+        <MapControls zoom={zoom} />
       </div>
       <figcaption className="tw-map__foot">
         <span id={`${id}-t`} className="tw-sr">{label}</span>
-        <span id={`${id}-r`} className="tw-sub" aria-live="polite">{shown ? describe(shown) : "\u00a0"}</span>
+        <span id={`${id}-r`} className="tw-sub" aria-live="polite">{overText ?? (shown ? describe(shown) : "\u00a0")}</span>
         {legend && (
           <span className="tw-map__legends">
             {groups?.map((g, i) => <span key={g.label} className="tw-legend__item"><i style={{ background: g.color ?? GROUP_COLORS[i % 5] }} />{g.label}</span>)}

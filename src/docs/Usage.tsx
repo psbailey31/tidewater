@@ -4,14 +4,15 @@ import { Badge, Button, Icon, PageTitle, SearchInput, useToast } from "../lib";
 import metaA from "./meta-a.json";
 import metaB from "./meta-b.json";
 import metaC from "./meta-c.json";
+import metaD from "./meta-d.json";
 import propsJson from "./props.json";
 import { fullSnippet, libNamesFrom, rowsFor } from "./snippet";
 import type { Meta, PropsJson } from "./snippet";
 
-const META = { ...metaA, ...metaB, ...metaC } as Record<string, Meta>;
+const META = { ...metaA, ...metaB, ...metaC, ...metaD } as Record<string, Meta>;
 const PROPS = propsJson as PropsJson;
 const LIB_NAMES = libNamesFrom(PROPS);
-const GROUP_ORDER = ["Setup", "Actions", "Forms", "Pickers", "Display", "Feedback", "Navigation", "Layout", "Overlays", "Data", "Data sets", "Charts", "Templates"];
+const GROUP_ORDER = ["Setup", "Actions", "Forms", "Pickers", "Display", "Feedback", "Navigation", "Layout", "Overlays", "Data", "Data sets", "Maps", "Charts", "Templates"];
 
 // Example components and their raw source, loaded at build time by Vite.
 const MODULES = import.meta.glob<Record<string, ComponentType>>("./examples/*.tsx", { eager: true });

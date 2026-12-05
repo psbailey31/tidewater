@@ -8,6 +8,8 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 
 - [ThemeProvider](components/ThemeProvider.md): Wrap your app once. Sets the theme, accent, radius and density, hosts overlays and toasts.
 - [Strings](components/Strings.md): Every piece of fixed interface text, replaceable for translation or rewording.
+- [ThemeBuilder](components/ThemeBuilder.md): Pick an accent, corners, density, typeface and base theme, see them on real components, and copy the code.
+- [Hooks](components/Hooks.md): Small hooks the kit uses itself: media queries, saved state, clipboard, polling and debouncing.
 
 ## Actions
 
@@ -58,6 +60,8 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [RunBars](components/RunBars.md): A compact history of recent runs. Failed and slow runs are shorter as well as coloured.
 - [PageTitle](components/PageTitle.md): The heading block of a page: breadcrumb, title, subtitle and actions.
 - [Illustration](components/Illustration.md): Spot illustrations for empty, error and success states, in the icon style and the accent colour.
+- [MediaPlayer](components/MediaPlayer.md): Video or audio with the kit's own controls: seek bar with chapters and buffering, volume, speed, captions, picture in picture and full screen.
+- [MediaPlaylist](components/MediaPlaylist.md): A player with a numbered list under it. Moves to the next item when one ends.
 
 ## Feedback
 
@@ -69,6 +73,8 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [EmptyState](components/EmptyState.md): What to show when a list or table has nothing in it.
 - [ErrorState](components/ErrorState.md): A panel saying something failed to load, with Try again.
 - [Tooltip](components/Tooltip.md): A short hint on hover or keyboard focus.
+- [NotificationCenter](components/NotificationCenter.md): A bell with an unread count that opens a list of notifications. Items can be marked read, all at once, or dismissed.
+- [UndoToast](components/UndoToast.md): Do a destructive action straight away, offer Undo in a toast, and only commit it when the toast runs out.
 
 ## Navigation
 
@@ -81,6 +87,7 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [Dropdown](components/Dropdown.md): A button that opens a grouped list and picks one value.
 - [Filter](components/Filter.md): A compact select for filter bars above tables.
 - [Accordion](components/Accordion.md): Sections that expand and collapse.
+- [Navbar](components/Navbar.md): Top navigation: brand, links with optional dropdowns, search, actions and a user menu. Collapses to a menu button on phones.
 
 ## Layout
 
@@ -113,6 +120,9 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [DescriptionList](components/DescriptionList.md): Label and value pairs for detail panels.
 - [Timeline](components/Timeline.md): Events in order, joined by a line. For run logs and history.
 - [CodeBlock](components/CodeBlock.md): Monospace code or data with a copy button. JSON is pretty-printed and coloured.
+- [TableExpandable](components/TableExpandable.md): DataTable rows that open to show more detail underneath.
+- [TableInlineEdit](components/TableInlineEdit.md): Edit a DataTable cell in place: text, number or a select, with validation and async saving.
+- [TableCardsAndExport](components/TableCardsAndExport.md): Three DataTable options: a sticky first column, rows as cards on phones, and CSV export.
 
 ## Data sets
 
@@ -122,6 +132,8 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [Currencies](components/Currencies.md): Currencies with local names, codes and symbols.
 - [Languages](components/Languages.md): Languages with their name in the reader's language and in the language itself.
 - [MonthsAndWeekdays](components/MonthsAndWeekdays.md): Month and weekday names in any language.
+- [Formatting](components/Formatting.md): Number, money, percentage, size, duration, date and list formatting that follows the user's language.
+- [CSV](components/CSV.md): Turn rows into CSV text or a downloaded file, using the same column definitions as DataTable.
 
 ## Charts
 
@@ -139,10 +151,8 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [CalendarHeatmap](components/CalendarHeatmap.md): One square per day, darker for higher values. Shows patterns across weeks.
 - [Gauge](components/Gauge.md): A half-circle dial for one value against a limit.
 - [Meter](components/Meter.md): A value against a range with marked thresholds, such as seats or storage.
-- [WorldMap](components/WorldMap.md): A world map, dotted or filled with country outlines. Colour countries by value, by named group or by exact colour, mark places, let people pick a country.
-- [CountryMap](components/CountryMap.md): One country on its own, filled or dotted, with markers by latitude and longitude.
-- [RegionMap](components/RegionMap.md): A country split into its states, provinces or counties, filled or dotted, coloured like WorldMap.
-- [MapDrillDown](components/MapDrillDown.md): World → country → regions: click a country to open its regions, loaded only when needed.
+- [FunnelChart](components/FunnelChart.md): Stages in order, with how many made it through each and the share kept from the stage before.
+- [SankeyChart](components/SankeyChart.md): Flows between steps, where each band's width is its volume. Columns come from each node's distance from the start.
 
 ## Templates
 

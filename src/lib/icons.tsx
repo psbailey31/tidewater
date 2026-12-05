@@ -63,6 +63,25 @@ const P = {
   sun: <><circle cx="8" cy="8" r="2.75" /><path d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.6 3.6l1 1M11.4 11.4l1 1M3.6 12.4l1-1M11.4 4.6l1-1" /></>,
   moon: <path d="M13 9.5A5.5 5.5 0 1 1 6.5 3a4.5 4.5 0 0 0 6.5 6.5z" />,
 
+  /* Media */
+  volume: <><path d="M2.75 6h2.5L8.5 3.25v9.5L5.25 10h-2.5z" /><path d="M10.75 5.75a3 3 0 0 1 0 4.5M12.5 4a5.5 5.5 0 0 1 0 8" /></>,
+  "volume-off": <><path d="M2.75 6h2.5L8.5 3.25v9.5L5.25 10h-2.5z" /><path d="M11 6l3 4M14 6l-3 4" /></>,
+  maximize: <path d="M2.75 6V2.75H6M10 2.75h3.25V6M13.25 10v3.25H10M6 13.25H2.75V10" />,
+  minimize: <path d="M6 2.75V6H2.75M13.25 6H10V2.75M10 13.25V10h3.25M2.75 10H6v3.25" />,
+  captions: <><rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5" /><path d="M7 6.6a1.8 1.8 0 1 0 0 2.8M11.5 6.6a1.8 1.8 0 1 0 0 2.8" /></>,
+  pip: <><rect x="1.75" y="3" width="12.5" height="10" rx="1.5" /><rect x="8" y="8" width="4.5" height="3.25" rx=".75" /></>,
+  "skip-back": <><path d="M3 8a5 5 0 1 0 1.46-3.54" /><path d="M3 2.75V5.5h2.75" /><path d="M7 6.5v3.5M9 6.5h1.5v3.5" /></>,
+  "skip-forward": <><path d="M13 8a5 5 0 1 1-1.46-3.54" /><path d="M13 2.75V5.5h-2.75" /><path d="M6 6.5v3.5M8 6.5h1.5v3.5" /></>,
+  speed: <><path d="M2.5 11a5.5 5.5 0 1 1 11 0" /><path d="M8 11l2.5-3.5" /></>,
+  /* Maps */
+  pin: <><path d="M8 14.25s4.75-4.2 4.75-7.75a4.75 4.75 0 0 0-9.5 0C3.25 10.05 8 14.25 8 14.25z" /><circle cx="8" cy="6.5" r="1.75" /></>,
+  route: <><circle cx="3.75" cy="12.25" r="1.5" /><circle cx="12.25" cy="3.75" r="1.5" /><path d="M5.25 12.25h4.5a2.25 2.25 0 0 0 0-4.5h-3.5a2.25 2.25 0 0 1 0-4.5h4.5" /></>,
+  globe: <><circle cx="8" cy="8" r="6.25" /><path d="M1.75 8h12.5M8 1.75c1.9 2 2.75 4 2.75 6.25S9.9 12.25 8 14.25C6.1 12.25 5.25 10.25 5.25 8S6.1 3.75 8 1.75z" /></>,
+  "zoom-in": <><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5l3 3M5 7h4M7 5v4" /></>,
+  "zoom-out": <><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5l3 3M5 7h4" /></>,
+  menu: <path d="M2.5 4h11M2.5 8h11M2.5 12h11" />,
+  inbox: <><path d="M2.5 9.5h3.25l1 1.5h2.5l1-1.5h3.25" /><path d="M2.5 9.5l1.4-5.5h8.2l1.4 5.5v3.75h-11z" /></>,
+
   /* Tones. Each shape differs so tone reads without colour. */
   info: <><circle cx="8" cy="8" r="6.25" /><path d="M8 7.3v3.9M8 4.9v.1" /></>,
   success: <><circle cx="8" cy="8" r="6.25" /><path d="M5.5 8.2l1.8 1.8 3.2-3.6" /></>,

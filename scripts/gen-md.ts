@@ -7,7 +7,7 @@ import type { Meta, PropsJson } from "../src/docs/snippet.ts";
 
 const root = resolve(import.meta.dirname, "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
-const META = { ...JSON.parse(read("src/docs/meta-a.json")), ...JSON.parse(read("src/docs/meta-b.json")), ...JSON.parse(read("src/docs/meta-c.json")) } as Record<string, Meta>;
+const META = { ...JSON.parse(read("src/docs/meta-a.json")), ...JSON.parse(read("src/docs/meta-b.json")), ...JSON.parse(read("src/docs/meta-c.json")), ...JSON.parse(read("src/docs/meta-d.json")) } as Record<string, Meta>;
 const PROPS = JSON.parse(read("src/docs/props.json")) as PropsJson;
 const LIB = libNamesFrom(PROPS);
 const GROUPS = ["Setup", "Actions", "Forms", "Pickers", "Display", "Feedback", "Navigation", "Layout", "Overlays", "Data", "Data sets", "Charts", "Templates"];

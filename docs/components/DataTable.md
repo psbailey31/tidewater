@@ -47,9 +47,11 @@ export function DataTableExample() {
 | `columns` (required) | `DataColumn<R>[]` | – | { key, header, render, sort?, compare?, firstDir?, align?, width? }[]. header is the column title. |
 | `rowKey` (required) | `(r: R) => string` | – | Returns a stable unique key for a row. |
 | `rows` (required) | `R[]` | – | The data, one object per row. |
+| `cards` | `boolean` | – | Below 640px, shows each row as a card with labelled fields. |
 | `defaultSort` | `SortState` | `null` | Sort when the table first shows: { key, dir }. |
 | `density` | `"comfortable" \| "compact"` | `comfortable` | compact tightens row padding. |
 | `empty` | `ReactNode` | – | Shown instead of rows when there are none. |
+| `expandable` | `((r: R) => ReactNode)` | – | Detail shown under a row when its chevron is opened. |
 | `hiddenColumns` | `string[]` | – | Column keys to hide. Pair with <ColumnToggle> to let people choose. |
 | `loading` | `boolean` | – | Shows skeleton rows. |
 | `manualSort` | `boolean` | – | Rows are already sorted by your server; the table only reports clicks. |
@@ -62,6 +64,7 @@ export function DataTableExample() {
 | `selectable` | `boolean` | – | Adds a checkbox column. |
 | `selected` | `string[]` | – | Id of the selected entry. |
 | `sort` | `SortState` | – | Controlled sort. Pair with onSortChange. |
+| `stickyFirst` | `boolean` | – | Keeps the first column in view while the table scrolls sideways. |
 
 ## TableHeader props
 

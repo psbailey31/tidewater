@@ -594,6 +594,72 @@
       }
     ]
   },
+  "FunnelChart": {
+    "description": "Stages from first to last with how many made it through each, as bars that narrow. Shows step and overall conversion.",
+    "props": [
+      {
+        "name": "stages",
+        "type": "{ label: string; value: number; }[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": "Funnel",
+        "description": ""
+      }
+    ]
+  },
+  "SankeyChart": {
+    "description": "Flows between steps: the width of each band is its volume. Nodes are placed in columns by their\ndistance from the start. Links must not form a cycle.",
+    "props": [
+      {
+        "name": "links",
+        "type": "SankeyLink[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "colors",
+        "type": "Record<string, string>",
+        "required": false,
+        "default": null,
+        "description": "Colour per node name; others use the series colours by column."
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+        "description": ""
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "default": "260",
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": "Flow",
+        "description": ""
+      }
+    ]
+  },
   "Combobox": {
     "description": "Searchable single select. Type to filter, arrows to move, Enter to choose, Esc to close.",
     "props": [
@@ -714,7 +780,7 @@
     "props": [
       {
         "name": "items",
-        "type": "{ id: T; label: ReactNode; icon?: \"search\" | \"link\" | \"copy\" | \"filter\" | \"check\" | \"x\" | \"plus\" | \"minus\" | \"refresh\" | \"edit\" | \"trash\" | \"external\" | \"upload\" | \"download\" | ... 39 more ... | undefined; disabled?: boolean | undefined; }[]",
+        "type": "{ id: T; label: ReactNode; icon?: \"search\" | \"link\" | \"menu\" | \"copy\" | \"filter\" | \"check\" | \"x\" | \"plus\" | \"minus\" | \"refresh\" | \"edit\" | \"trash\" | \"external\" | \"upload\" | ... 55 more ... | undefined; disabled?: boolean | undefined; }[]",
         "required": true,
         "default": null,
         "description": ""
@@ -1435,11 +1501,25 @@
         "description": "Fill or dot colour. Defaults to the accent at low strength."
       },
       {
+        "name": "distanceUnit",
+        "type": "\"km\" | \"mi\"",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
         "name": "dotCount",
         "type": "number",
         "required": false,
         "default": "60",
         "description": "Dots across the long side, for variant=\"dots\"."
+      },
+      {
+        "name": "lines",
+        "type": "MapLine[]",
+        "required": false,
+        "default": "[]",
+        "description": "Routes between points, with optional distance labels."
       },
       {
         "name": "locale",
@@ -1453,7 +1533,7 @@
         "type": "MapMarker[]",
         "required": false,
         "default": "[]",
-        "description": ""
+        "description": "Pins, or sized bubbles when given a `value`."
       },
       {
         "name": "maxHeight",
@@ -1482,6 +1562,13 @@
         "required": false,
         "default": "filled",
         "description": ""
+      },
+      {
+        "name": "zoomable",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Adds zoom buttons, Ctrl/⌘ + wheel and double-click zoom, and drag to pan."
       }
     ]
   },
@@ -2918,7 +3005,7 @@
     "props": [
       {
         "name": "items",
-        "type": "{ id: T; label: string; icon: \"search\" | \"link\" | \"copy\" | \"filter\" | \"check\" | \"x\" | \"plus\" | \"minus\" | \"refresh\" | \"edit\" | \"trash\" | \"external\" | \"upload\" | \"download\" | \"more\" | ... 37 more ... | \"error\"; badge?: number | undefined; }[]",
+        "type": "{ id: T; label: string; icon: \"search\" | \"link\" | \"menu\" | \"copy\" | \"filter\" | \"check\" | \"x\" | \"plus\" | \"minus\" | \"refresh\" | \"edit\" | \"trash\" | \"external\" | \"upload\" | \"download\" | ... 53 more ... | \"error\"; badge?: number | undefined; }[]",
         "required": true,
         "default": null,
         "description": ""
@@ -2980,6 +3067,266 @@
       {
         "name": "onResize",
         "type": "((size: number) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "useZoomPan": {
+    "description": "Zoom and pan for an SVG map of the given size. Ctrl/⌘ + wheel or double-click zooms at the pointer,\ndragging pans once zoomed in, and the returned buttons zoom about the centre.",
+    "props": []
+  },
+  "MapControls": {
+    "description": "Zoom buttons for a map. Put it inside the map's frame.",
+    "props": [
+      {
+        "name": "zoom",
+        "type": "{ k: number; viewBox: string; svgProps: { onWheel: (e: WheelEvent<SVGSVGElement>) => void; onDoubleClick: (e: MouseEvent<SVGSVGElement, MouseEvent>) => void; onPointerDown: (e: PointerEvent<...>) => void; onPointerMove: (e: PointerEvent<...>) => void; onPointerUp: () => void; } | { ...; }; ... 5 more ...; enabled: b...",
+        "required": true,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "MapOverlay": {
+    "description": "Draws markers and lines on any of the kit's maps, given a function that projects latitude and longitude\ninto the map's units. `wrapWidth` breaks lines that cross the edge of a world map.",
+    "props": [
+      {
+        "name": "project",
+        "type": "(lat: number, lon: number) => { x: number; y: number; } | null",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "unit",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "distanceUnit",
+        "type": "\"km\" | \"mi\"",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => v.toLocaleString()",
+        "description": ""
+      },
+      {
+        "name": "k",
+        "type": "number",
+        "required": false,
+        "default": "1",
+        "description": ""
+      },
+      {
+        "name": "lines",
+        "type": "MapLine[]",
+        "required": false,
+        "default": "[]",
+        "description": ""
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "markers",
+        "type": "MapMarker[]",
+        "required": false,
+        "default": "[]",
+        "description": ""
+      },
+      {
+        "name": "onHover",
+        "type": "((text: string | null) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onMarkerSelect",
+        "type": "((m: MapMarker) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "wrapWidth",
+        "type": "number",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "MediaPlayer": {
+    "description": "Video or audio with the kit's own controls. Keyboard, when the player has focus:\nSpace or K play/pause · J and L back/forward 10 s · ← → 5 s · ↑ ↓ volume · M mute · F fullscreen · C captions · 0–9 jump to 0–90%.",
+    "props": [
+      {
+        "name": "src",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": "Accessible name, and the title shown on the audio player."
+      },
+      {
+        "name": "aspect",
+        "type": "string",
+        "required": false,
+        "default": "16 / 9",
+        "description": "CSS aspect-ratio for video."
+      },
+      {
+        "name": "autoPlay",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "chapters",
+        "type": "MediaChapter[]",
+        "required": false,
+        "default": "[]",
+        "description": "Marks on the timeline."
+      },
+      {
+        "name": "kind",
+        "type": "\"audio\" | \"video\"",
+        "required": false,
+        "default": "video",
+        "description": ""
+      },
+      {
+        "name": "loop",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "muted",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onEnded",
+        "type": "(() => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onTimeUpdate",
+        "type": "((seconds: number) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "poster",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "tracks",
+        "type": "MediaTrack[]",
+        "required": false,
+        "default": "[]",
+        "description": "WebVTT caption files."
+      }
+    ]
+  },
+  "MediaPlaylist": {
+    "description": "A list of media with the player above it, for playlists, lessons or recordings.",
+    "props": [
+      {
+        "name": "items",
+        "type": "{ src: string; title: string; poster?: string | undefined; duration?: string | undefined; meta?: ReactNode; }[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "kind",
+        "type": "\"audio\" | \"video\"",
+        "required": false,
+        "default": "video",
+        "description": ""
+      }
+    ]
+  },
+  "Navbar": {
+    "description": "Top navigation: brand, links (with optional dropdowns), a slot for search, actions and a user menu.\nBelow 760px the links move into a slide-in menu opened from a menu button.",
+    "props": [
+      {
+        "name": "items",
+        "type": "NavbarItem[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": "Buttons and NotificationCenter, shown on the right."
+      },
+      {
+        "name": "brand",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "search",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "sticky",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": ""
+      },
+      {
+        "name": "user",
+        "type": "{ name: string; detail?: string; src?: string; items: MenuItem[]; } | undefined",
         "required": false,
         "default": null,
         "description": ""
@@ -3150,6 +3497,13 @@
         "description": ""
       },
       {
+        "name": "cards",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Below 640px, shows each row as a card with labelled fields."
+      },
+      {
         "name": "defaultSort",
         "type": "SortState",
         "required": false,
@@ -3169,6 +3523,13 @@
         "required": false,
         "default": null,
         "description": ""
+      },
+      {
+        "name": "expandable",
+        "type": "((r: R) => ReactNode)",
+        "required": false,
+        "default": null,
+        "description": "Detail shown under a row when its chevron is opened."
       },
       {
         "name": "hiddenColumns",
@@ -3253,6 +3614,13 @@
         "required": false,
         "default": null,
         "description": "Current sort. Pass with onSortChange to control it, for example to sort on a server."
+      },
+      {
+        "name": "stickyFirst",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Keeps the first column in view while the table scrolls sideways."
       }
     ]
   },
@@ -3267,6 +3635,78 @@
         "description": ""
       }
     ]
+  },
+  "NotificationCenter": {
+    "description": "A bell with an unread count that opens the notification list. You own the list:\nmark items read in onRead / onReadAll, remove them in onDismiss.",
+    "props": [
+      {
+        "name": "items",
+        "type": "NotificationItem[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "empty",
+        "type": "ReactNode",
+        "required": false,
+        "default": "You're all caught up.",
+        "description": ""
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onDismiss",
+        "type": "((id: string) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onOpen",
+        "type": "((item: NotificationItem) => void)",
+        "required": false,
+        "default": null,
+        "description": "Called when an item is clicked, after it is marked read."
+      },
+      {
+        "name": "onRead",
+        "type": "((id: string) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onReadAll",
+        "type": "(() => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": "Notifications",
+        "description": ""
+      }
+    ]
+  },
+  "useUndoToast": {
+    "description": "Do the action now, offer Undo in a toast, and only call `commit` when the toast runs out.\n  const undoable = useUndoToast();\n  undoable(\"Workflow deleted\", { apply: () => hide(id), undo: () => show(id), commit: () => api.delete(id) });",
+    "props": []
   },
   "Menu": {
     "description": "Action menu opened from any trigger. Arrow keys, Home and End move; Enter selects; Esc closes and refocuses the trigger.",
@@ -3645,6 +4085,13 @@
         "description": ""
       },
       {
+        "name": "distanceUnit",
+        "type": "\"km\" | \"mi\"",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
         "name": "dotCount",
         "type": "number",
         "required": false,
@@ -3673,6 +4120,13 @@
         "description": ""
       },
       {
+        "name": "lines",
+        "type": "MapLine[]",
+        "required": false,
+        "default": "[]",
+        "description": "Routes between points, with optional distance labels."
+      },
+      {
         "name": "locale",
         "type": "string",
         "required": false,
@@ -3684,13 +4138,20 @@
         "type": "MapMarker[]",
         "required": false,
         "default": "[]",
-        "description": ""
+        "description": "Pins, or sized bubbles when given a `value`."
       },
       {
         "name": "maxHeight",
         "type": "number",
         "required": false,
         "default": "460",
+        "description": ""
+      },
+      {
+        "name": "onMarkerSelect",
+        "type": "((m: MapMarker) => void)",
+        "required": false,
+        "default": null,
         "description": ""
       },
       {
@@ -3727,6 +4188,13 @@
         "required": false,
         "default": "filled",
         "description": ""
+      },
+      {
+        "name": "zoomable",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Adds zoom buttons, Ctrl/⌘ + wheel and double-click zoom, and drag to pan."
       }
     ]
   },
@@ -3770,6 +4238,14 @@
     "description": "Read or switch the theme and accent from anywhere under <ThemeProvider>.",
     "props": []
   },
+  "luminance": {
+    "description": "Relative luminance (WCAG) of a #rrggbb colour, or null if it can't be read.",
+    "props": []
+  },
+  "inkFor": {
+    "description": "",
+    "props": []
+  },
   "ThemeProvider": {
     "description": "Wrap your app once. Sets theme, accent and base styles, hosts overlays and toasts.\n`theme=\"system\"` follows the OS light/dark setting.",
     "props": [
@@ -3793,6 +4269,20 @@
         "required": false,
         "default": "comfortable",
         "description": "Compact lowers control heights and table row padding."
+      },
+      {
+        "name": "displayFont",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "CSS font-family for headings. Defaults to `font`."
+      },
+      {
+        "name": "font",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "CSS font-family for body text, such as `\"Atkinson Hyperlegible\", system-ui, sans-serif`. Load the font yourself."
       },
       {
         "name": "fullHeight",
@@ -3831,6 +4321,80 @@
       }
     ]
   },
+  "contrastRatio": {
+    "description": "WCAG contrast ratio between two #rrggbb colours, or null if either can't be read.",
+    "props": []
+  },
+  "themeCode": {
+    "description": "The JSX and CSS that reproduce a theme choice in your app.",
+    "props": [
+      {
+        "name": "accent",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "density",
+        "type": "\"comfortable\" | \"compact\"",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "font",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": "Key from THEME_FONTS."
+      },
+      {
+        "name": "radius",
+        "type": "\"none\" | \"small\" | \"medium\" | \"large\"",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "theme",
+        "type": "ThemeName",
+        "required": true,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "ThemeBuilder": {
+    "description": "Pick an accent, radius, density, typeface and base theme, see them on real components, and copy the code.\n`loadFonts` adds a Google Fonts stylesheet so the typefaces show; leave it off if your app must not call Google.",
+    "props": [
+      {
+        "name": "initial",
+        "type": "Partial<ThemeChoice>",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "loadFonts",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "((c: ThemeChoice) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "THEME_FONTS": {
+    "description": "Typefaces the builder offers. `google` is the Google Fonts family name, used when loadFonts is on.",
+    "props": []
+  },
   "WorldMap": {
     "description": "A map of the world, dotted (default) or filled with real outlines. Colour countries three ways, which combine:\n`colors` per country wins, then `groups` (named sets, each its own colour, with a legend), then `values` (shaded by amount).",
     "props": [
@@ -3840,6 +4404,13 @@
         "required": false,
         "default": null,
         "description": "Exact colour per country, such as { IE: \"var(--ok)\", FR: \"#c26a1c\" }. Wins over groups and values."
+      },
+      {
+        "name": "distanceUnit",
+        "type": "\"km\" | \"mi\"",
+        "required": false,
+        "default": null,
+        "description": "Distance labels in kilometres (default) or miles."
       },
       {
         "name": "format",
@@ -3863,6 +4434,13 @@
         "description": ""
       },
       {
+        "name": "lines",
+        "type": "MapLine[]",
+        "required": false,
+        "default": "[]",
+        "description": "Routes between two points, drawn along the shortest path over the globe, with optional distance labels."
+      },
+      {
         "name": "locale",
         "type": "string",
         "required": false,
@@ -3874,6 +4452,13 @@
         "type": "MapMarker[]",
         "required": false,
         "default": "[]",
+        "description": "Points to pin. Give them a `value` to draw sized bubbles instead of pins."
+      },
+      {
+        "name": "onMarkerSelect",
+        "type": "((m: MapMarker) => void)",
+        "required": false,
+        "default": null,
         "description": ""
       },
       {
@@ -3917,6 +4502,13 @@
         "required": false,
         "default": "dots",
         "description": ""
+      },
+      {
+        "name": "zoomable",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Adds zoom buttons, Ctrl/⌘ + wheel and double-click zoom, and drag to pan."
       }
     ]
   },

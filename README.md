@@ -70,6 +70,9 @@ function Toolbar() {
 - `accent`: used for selection, focus, links and charts. Primary buttons use **ink**, the strongest neutral, so the accent is never the loudest thing on screen. Text on accent fills switches between black and white for contrast.
 - `radius`: `none`, `small`, `medium`, `large`. Radius is set by role (chip 4, control 7, panel 10, floating 10, modal 14) and this scales them together.
 - `density`: `comfortable` or `compact` (control height and table rows).
+- `font` and `displayFont`: CSS font-family stacks for body text and headings. Load the font yourself.
+
+The **ThemeBuilder** usage page (`#usage/ThemeBuilder`) lets you try accents, corners, density and typefaces on real components and copy the result.
 
 Every component reads CSS variables in `src/lib/tokens.css`, so you can also override them on any element:
 
@@ -95,15 +98,17 @@ The library ships no web fonts. It uses the system UI face until you set `--font
 
 | Group | Components |
 |---|---|
-| Setup | `ThemeProvider`, `useTheme`, `useToast`, `useHotkey` |
+| Setup | `ThemeProvider`, `ThemeBuilder`, `useTheme`, `useToast`, `useHotkey`, `useMediaQuery`, `useLocalStorage`, `useClipboard`, `usePolling`, `useDebounced` |
 | Actions | `Button` (primary, default, accent, soft, ghost, danger; sm, md, lg; loading; icons; block), `IconButton` |
 | Forms | `Field`, `Input`, `SearchInput`, `Textarea`, `Select`, `Checkbox` (incl. indeterminate), `RadioGroup`, `Switch`, `Slider`, `Segmented`, `ChoiceCard`, `Filter` |
-| Display | `Card`, `Badge`, `StatusChip`, `Tag`, `Avatar`, `AvatarGroup`, `Kbd`, `Divider`, `StatTile`, `RunBars`, `PageTitle`, `Head` |
-| Feedback | `Banner`, toasts, `Progress`, `Spinner`, `Skeleton`, `EmptyState`, `ErrorState`, `Tooltip` |
-| Navigation | `Sidebar`, `NavGroup`, `NavItem`, `Tabs`, `Breadcrumb`, `Pagination`, `Stepper`, `Tree`, `Dropdown` |
+| Display | `MediaPlayer`, `MediaPlaylist`, `Card`, `Badge`, `StatusChip`, `Tag`, `Avatar`, `AvatarGroup`, `Kbd`, `Divider`, `StatTile`, `RunBars`, `PageTitle`, `Head` |
+| Feedback | `Banner`, toasts, `useUndoToast`, `NotificationCenter`, `Progress`, `Spinner`, `Skeleton`, `EmptyState`, `ErrorState`, `Tooltip` |
+| Navigation | `Navbar`, `Sidebar`, `NavGroup`, `NavItem`, `Tabs`, `Breadcrumb`, `Pagination`, `Stepper`, `Tree`, `Dropdown` |
 | Overlays | `Menu`, `Popover`, `Modal`, `Drawer`, `CommandPalette` |
-| Data | `DataTable` (sort, select, compact, loading, empty), `TableHeader`, `Table`, `Feed` |
-| Charts | `TideChart`, `HalftoneChart`, `RidgelineChart`, `BarChart`, `AreaChart`, `LineChart`, `Donut`, `Sparkline`, `Legend` |
+| Data | `DataTable` (sort, select, compact, loading, empty, expandable rows, inline edit, sticky first column, cards on phones), `toCSV`, `downloadCSV`, `TableHeader`, `Table`, `Feed` |
+| Formatting | `formatNumber`, `formatCompact`, `formatCurrency`, `formatPercent`, `formatDelta`, `formatBytes`, `formatDuration`, `formatRelative`, `formatDate`, `formatDateRange`, `formatList` |
+| Maps | `WorldMap`, `CountryMap`, `RegionMap` with markers, bubbles, `lines` (great-circle routes with distances) and `zoomable`; `distanceKm`, `formatDistance`, `bearing`, `greatCircle`, `routeKm` |
+| Charts | `FunnelChart`, `SankeyChart`, `TideChart`, `HalftoneChart`, `RidgelineChart`, `BarChart`, `AreaChart`, `LineChart`, `Donut`, `Sparkline`, `Legend` |
 
 Overlays close with Esc or an outside click. `Menu` and `CommandPalette` work with the arrow keys and Enter. Motion is turned off when the OS asks for reduced motion.
 
@@ -114,7 +119,7 @@ Every component has a usage page: when to use it, a working example with copyabl
 - **In the browser:** `npm run dev`, then **Usage docs** in the sidebar. Link to a component with `#usage/Combobox`.
 - **As Markdown:** [`docs/README.md`](docs/README.md) indexes one file per component in `docs/components/`. These read well on Gitea and in AI coding tools.
 
-The props tables come from the TypeScript types (`react-docgen-typescript`), so types and defaults stay correct. The prose and prop descriptions live in `src/docs/meta-a.json` and `meta-b.json`. Examples live in `src/docs/examples/`, between `// #region Name` markers; the page renders them and shows the same text as code.
+The props tables come from the TypeScript types (`react-docgen-typescript`), so types and defaults stay correct. The prose and prop descriptions live in `src/docs/meta-*.json`. Examples live in `src/docs/examples/`, between `// #region Name` markers; the page renders them and shows the same text as code.
 
 After changing a component or its notes, run `npm run docs` to regenerate `src/docs/props.json` and the Markdown.
 
@@ -137,7 +142,11 @@ import ie from "@psbailey/tidewater/maps/IE";         // any ISO alpha-2 code
 import ieCounties from "@psbailey/tidewater/maps/regions/IE";
 <RegionMap shape={ieCounties} values={{ D: 42, CO: 18 }} />
 const usStates = await loadRegionShape("US");
-``` `Illustration` has nine spot pictures for empty, error and success states.
+
+// Routes, bubbles and zoom work on all three maps
+<WorldMap zoomable lines={[{ from: dublin, to: newYork, showDistance: true }]} markers={[{ ...dublin, label: "Dublin", value: 4210 }]} />
+```
+ `Illustration` has nine spot pictures for empty, error and success states.
 
 ## Tests
 

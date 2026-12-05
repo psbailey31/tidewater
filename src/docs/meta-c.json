@@ -363,7 +363,7 @@
     "hooks": "monthNames(locale?, \"long\" | \"short\") → 12 names\nweekdayNames(locale?, style?, weekStartsOn = 1) → 7 names from Monday\nmonthOptions(locale?) → values \"1\"…\"12\"\nweekdayOptions(locale?, weekStartsOn?) → values \"0\" (Sunday)…\"6\""
   },
   "WorldMap": {
-    "group": "Charts",
+    "group": "Maps",
     "file": "datasets",
     "summary": "A world map, dotted or filled with country outlines. Colour countries by value, by named group or by exact colour, mark places, let people pick a country.",
     "when": "Where users, runs or sales come from. groups colours named sets (Customers, Trials) and adds a legend; colors sets any country's colour; values shades by amount. They combine: colors wins, then groups, then values. Use a table next to it when exact numbers matter.",
@@ -373,7 +373,7 @@
     ],
     "props": {
       "values": "Number per country code: { IE: 120, US: 940 }.",
-      "markers": "{ lat, lon, label, tone? }[]",
+      "markers": "{ lat, lon, label, tone?, value?, detail? }[]. With value they become sized bubbles.",
       "onSelect": "Called with the country code when a country is clicked or Enter is pressed.",
       "variant": "dots (default, built in) or filled (real outlines; pass shapes).",
       "shapes": "For filled: import world from \"@psbailey/tidewater/maps/world\" (100 KB, loaded only by apps that import it).",
@@ -383,7 +383,7 @@
     "hooks": "mapPoint(lat, lon) → { x, y } in the map's SVG coordinates, for drawing your own overlay."
   },
   "CountryMap": {
-    "group": "Charts",
+    "group": "Maps",
     "file": "datasets",
     "summary": "One country on its own, filled or dotted, with markers by latitude and longitude.",
     "when": "Store finders, regional offices, delivery areas. Each country is its own file, so an app downloads only the ones it imports.",
@@ -400,7 +400,7 @@
     }
   },
   "RegionMap": {
-    "group": "Charts",
+    "group": "Maps",
     "file": "datasets",
     "summary": "A country split into its states, provinces or counties, filled or dotted, coloured like WorldMap.",
     "when": "Sales by state, stores by county, coverage by province. Colour by values, by groups (each its own colour, with a legend) or by exact colors; they combine. Region codes match regionOptions(): \"CA\" for California, \"D\" for Dublin.",
@@ -419,7 +419,7 @@
     }
   },
   "MapDrillDown": {
-    "group": "Charts",
+    "group": "Maps",
     "file": "datasets",
     "propsOf": [],
     "summary": "World → country → regions: click a country to open its regions, loaded only when needed.",

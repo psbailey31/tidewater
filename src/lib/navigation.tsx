@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { Icon } from "./icons";
 import { Pagination } from "./kit";
@@ -68,6 +68,17 @@ export type DataColumn<R> = {
   compare?: (a: R, b: R) => number;
   /** Direction used on the first click. Default "asc"; "desc" suits dates and counts. */
   firstDir?: "asc" | "desc";
+  /** Inline editing: Enter or double-click opens the editor, Enter saves, Esc cancels. */
+  edit?: {
+    value: (r: R) => string | number;
+    onCommit: (r: R, value: string) => void | Promise<void>;
+    type?: "text" | "number" | "select";
+    options?: { value: string; label: string }[];
+    /** Return an error message to keep the editor open. */
+    validate?: (value: string, r: R) => string | null;
+  };
+  /** Value used by toCSV/downloadCSV. Falls back to `sort`, then to render() when it returns text. */
+  exportValue?: (r: R) => string | number | null | undefined;
   align?: "left" | "right"; width?: number | string;
 };
 export type SortState = { key: string; dir: "asc" | "desc" } | null;
@@ -92,7 +103,7 @@ export function TableHeader({ label, sortable, dir, onSort, align }: { label: st
 }
 
 export function DataTable<R>({ columns, rows, rowKey, selectable, selected, onSelectChange, density = "comfortable", empty, loading,
-  pageSize, page: pageProp, onPageChange, hiddenColumns, onRowClick, defaultSort = null, sort: sortProp, onSortChange, manualSort }: {
+  pageSize, page: pageProp, onPageChange, hiddenColumns, onRowClick, defaultSort = null, sort: sortProp, onSortChange, manualSort, expandable, stickyFirst, cards }: {
   columns: DataColumn<R>[]; rows: R[]; rowKey: (r: R) => string;
   selectable?: boolean; selected?: string[]; onSelectChange?: (ids: string[]) => void;
   density?: "comfortable" | "compact"; empty?: ReactNode; loading?: boolean;
@@ -110,6 +121,12 @@ export function DataTable<R>({ columns, rows, rowKey, selectable, selected, onSe
   onSortChange?: (sort: SortState) => void;
   /** Rows arrive already sorted (server-side); the headers only report clicks through onSortChange. */
   manualSort?: boolean;
+  /** Detail shown under a row when its chevron is opened. */
+  expandable?: (r: R) => ReactNode;
+  /** Keeps the first column in view while the table scrolls sideways. */
+  stickyFirst?: boolean;
+  /** Below 640px, shows each row as a card with labelled fields. */
+  cards?: boolean;
   onRowClick?: (r: R) => void;
 }) {
   const str = useStrings();
@@ -147,14 +164,18 @@ export function DataTable<R>({ columns, rows, rowKey, selectable, selected, onSe
     view.forEach((r) => (allOn ? n.delete(rowKey(r)) : n.add(rowKey(r))));
     onSelectChange?.([...n]);
   };
-  const span = cols.length + (selectable ? 1 : 0);
+  const [openRows, setOpenRows] = useState<Set<string>>(new Set());
+  const toggleOpen = (id: string) => setOpenRows((o) => { const n = new Set(o); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  const span = cols.length + (selectable ? 1 : 0) + (expandable ? 1 : 0);
+  const cls = ["tw-table", density === "compact" && "tw-table--dense", stickyFirst && "tw-table--sticky", cards && "tw-table--cards"].filter(Boolean).join(" ");
 
   return (
     <div className="tw-datatable">
       <div className="tw-table-wrap">
-        <table className={`tw-table${density === "compact" ? " tw-table--dense" : ""}`}>
+        <table className={cls}>
           <thead>
             <tr>
+              {expandable && <th style={{ width: 32 }}><span className="tw-sr">Details</span></th>}
               {selectable && (
                 <th style={{ width: 32 }}>
                   <input type="checkbox" className="tw-cb" aria-label={str.selectAll} checked={allOn} ref={(el) => { if (el) el.indeterminate = some; }}
@@ -179,12 +200,27 @@ export function DataTable<R>({ columns, rows, rowKey, selectable, selected, onSe
             {!loading && view.length === 0 && <tr className="is-empty"><td colSpan={span}>{empty ?? <div className="tw-empty">{str.noRows}</div>}</td></tr>}
             {!loading && view.map((r) => {
               const id = rowKey(r);
+              const isOpen = openRows.has(id);
               return (
-                <tr key={id} aria-selected={selectable ? sel.has(id) : undefined} className={onRowClick ? "is-clickable" : undefined}
-                  onClick={onRowClick && ((e) => { if (!(e.target as HTMLElement).closest("input,button,a")) onRowClick(r); })}>
-                  {selectable && <td><input type="checkbox" className="tw-cb" aria-label={str.selectRow(id)} checked={sel.has(id)} onChange={() => toggle(id)} /></td>}
-                  {cols.map((c) => <td key={c.key} style={{ textAlign: c.align, width: c.width }}>{c.render(r)}</td>)}
-                </tr>
+                <Fragment key={id}>
+                  <tr aria-selected={selectable ? sel.has(id) : undefined} className={[onRowClick && "is-clickable", isOpen && "is-open"].filter(Boolean).join(" ") || undefined}
+                    onClick={onRowClick && ((e) => { if (!(e.target as HTMLElement).closest("input,button,a,select,.tw-cell-edit")) onRowClick(r); })}>
+                    {expandable && (
+                      <td className="tw-table__toggle">
+                        <button type="button" className="tw-btn tw-btn--ghost tw-btn--icon tw-btn--sm" aria-expanded={isOpen} aria-label={`Details for ${id}`} onClick={() => toggleOpen(id)}>
+                          <Icon name={isOpen ? "chevron-down" : "chevron-right"} size={14} />
+                        </button>
+                      </td>
+                    )}
+                    {selectable && <td><input type="checkbox" className="tw-cb" aria-label={str.selectRow(id)} checked={sel.has(id)} onChange={() => toggle(id)} /></td>}
+                    {cols.map((c) => (
+                      <td key={c.key} data-label={c.header} style={{ textAlign: c.align, width: c.width }}>
+                        {c.edit ? <EditableCell row={r} col={c} /> : c.render(r)}
+                      </td>
+                    ))}
+                  </tr>
+                  {expandable && isOpen && <tr className="tw-table__detail"><td colSpan={span}>{expandable(r)}</td></tr>}
+                </Fragment>
               );
             })}
           </tbody>
@@ -195,5 +231,50 @@ export function DataTable<R>({ columns, rows, rowKey, selectable, selected, onSe
           note={str.showing((page - 1) * pageSize + 1, Math.min(page * pageSize, sorted.length), sorted.length)} />
       )}
     </div>
+  );
+}
+
+/* Inline editor for a DataTable cell. Shows the rendered value until opened. */
+function EditableCell<R>({ row, col }: { row: R; col: DataColumn<R> }) {
+  const e = col.edit!;
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const open = () => { setDraft(String(e.value(row) ?? "")); setError(null); setEditing(true); };
+  const save = async () => {
+    const err = e.validate?.(draft, row) ?? null;
+    if (err) { setError(err); return; }
+    setSaving(true);
+    try { await e.onCommit(row, draft); setEditing(false); }
+    catch (x) { setError(x instanceof Error ? x.message : "Could not save"); }
+    finally { setSaving(false); }
+  };
+  const keys = (k: React.KeyboardEvent) => {
+    if (k.key === "Enter") { k.preventDefault(); void save(); }
+    else if (k.key === "Escape") { k.preventDefault(); k.stopPropagation(); setEditing(false); }
+  };
+  if (!editing) {
+    return (
+      <button type="button" className="tw-cell-edit" onDoubleClick={open} onClick={(ev) => ev.detail === 0 && open()} onKeyDown={(k) => { if (k.key === "Enter" || k.key === "F2") { k.preventDefault(); open(); } }}
+        aria-label={`Edit ${col.header}`} title="Double-click or press Enter to edit">
+        {col.render(row)}<Icon name="edit" size={12} className="tw-cell-edit__icon" />
+      </button>
+    );
+  }
+  return (
+    <span className="tw-cell-edit__box">
+      {e.type === "select" ? (
+        <select autoFocus className="tw-select tw-cell-edit__input" value={draft} aria-label={col.header} aria-invalid={!!error || undefined} disabled={saving}
+          onChange={(x) => setDraft(x.target.value)} onKeyDown={keys} onBlur={() => void save()}>
+          {e.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
+      ) : (
+        <input autoFocus className="tw-input tw-cell-edit__input" type={e.type === "number" ? "number" : "text"} value={draft} aria-label={col.header}
+          aria-invalid={!!error || undefined} disabled={saving} onChange={(x) => setDraft(x.target.value)} onKeyDown={keys} onBlur={() => void save()}
+          onFocus={(x) => x.target.select()} />
+      )}
+      {error && <span className="tw-hint tw-hint--error" role="alert">{error}</span>}
+    </span>
   );
 }

@@ -1,0 +1,215 @@
+{
+  "ThemeBuilder": {
+    "group": "Setup",
+    "file": "theme",
+    "summary": "Pick an accent, corners, density, typeface and base theme, see them on real components, and copy the code.",
+    "when": "Choosing a brand look for a new app, or an in-app appearance page for admins. The output is a ThemeProvider line, or CSS variables if you don't use the provider.",
+    "a11y": [
+      "The accent hint shows its contrast against the theme's surface. Below 3:1, focus rings and chart lines get hard to see.",
+      "Swatches are a radio group; the colour picker and hex field are labelled."
+    ],
+    "props": {
+      "initial": "Starting choice: { theme, accent, radius, density, font }.",
+      "onChange": "Called with the full choice after each change.",
+      "loadFonts": "Adds a Google Fonts stylesheet so the typefaces show. Off by default, so nothing calls Google unless you ask."
+    },
+    "hooks": "themeCode(choice) → { jsx, css } for your own UI. contrastRatio(a, b) gives the WCAG ratio of two #rrggbb colours. THEME_FONTS lists the typefaces."
+  },
+  "Navbar": {
+    "group": "Navigation",
+    "file": "app",
+    "summary": "Top navigation: brand, links with optional dropdowns, search, actions and a user menu. Collapses to a menu button on phones.",
+    "when": "Apps with a handful of top-level sections, or marketing-style dashboards. For many sections or deep nesting, use Sidebar in an AppShell.",
+    "instead": "Don't put more than about six links in it; past that, people stop reading them.",
+    "a11y": [
+      "Links sit in a labelled <nav>; the active one has aria-current=\"page\".",
+      "Below 760px the links move into a drawer opened by a labelled menu button. Focus is trapped in the drawer and Esc closes it."
+    ],
+    "props": {
+      "items": "{ id, label, href?, onClick?, icon?, badge?, active?, items? }[]. items makes a dropdown.",
+      "search": "Any node, usually a SearchInput. Hidden on phones, shown at the top of the drawer.",
+      "actions": "Buttons or a NotificationCenter, on the right.",
+      "user": "{ name, detail?, src?, items: MenuItem[] } for the avatar menu.",
+      "sticky": "Stays at the top while the page scrolls. Default true."
+    }
+  },
+  "NotificationCenter": {
+    "group": "Feedback",
+    "file": "app",
+    "summary": "A bell with an unread count that opens a list of notifications. Items can be marked read, all at once, or dismissed.",
+    "when": "Things that happened while someone was away: failures, invites, quota warnings. Use a toast for the result of something they just did.",
+    "a11y": [
+      "The bell's name includes the unread count (\"Notifications, 3 unread\").",
+      "Unread items are bold and have a dot, so the state doesn't rely on colour alone."
+    ],
+    "props": {
+      "items": "{ id, title, body?, time, read?, tone?, icon?, href? }[]. You own the list.",
+      "onRead": "Called with the id when an unread item is opened.",
+      "onReadAll": "Shows \"Mark all read\" when given.",
+      "onDismiss": "Shows a remove button on each item when given.",
+      "onOpen": "Called with the item after it is marked read, to navigate."
+    }
+  },
+  "UndoToast": {
+    "group": "Feedback",
+    "file": "app",
+    "propsOf": [],
+    "summary": "Do a destructive action straight away, offer Undo in a toast, and only commit it when the toast runs out.",
+    "when": "Deleting, archiving or moving things one at a time. It is faster than a confirm dialog and just as safe.",
+    "instead": "Use useConfirm for actions you can't hold back, such as payments or emails sent to customers.",
+    "a11y": [
+      "The toast is announced, and its Undo button can be reached with the keyboard before it times out (6 s by default)."
+    ],
+    "hooks": "const undoable = useUndoToast();\nundoable(\"Deleted Nightly sync\", { apply, undo, commit, duration?, description? })\n\napply runs now, undo runs if Undo is pressed, commit runs when the toast closes without Undo."
+  },
+  "MediaPlayer": {
+    "group": "Display",
+    "file": "media",
+    "summary": "Video or audio with the kit's own controls: seek bar with chapters and buffering, volume, speed, captions, picture in picture and full screen.",
+    "when": "Recordings, walkthroughs, call audio. It plays whatever the browser plays (MP4/H.264, WebM, MP3, AAC); for HLS streams, attach hls.js to the element yourself.",
+    "a11y": [
+      "Focus the player and use Space or K to play and pause, J and L to jump 10 s, arrow keys to seek 5 s and change volume, M to mute, F for full screen, C for captions, and 0 to 9 to jump to 0 to 90%.",
+      "Every control is a labelled button. The seek bar is a slider with the time as its value text.",
+      "Captions use the browser's own <track> rendering, so the user's caption settings apply."
+    ],
+    "props": {
+      "src": "URL of the media file.",
+      "kind": "video (default) or audio. Audio shows the title and a compact bar.",
+      "title": "Accessible name. Shown on the audio player.",
+      "tracks": "WebVTT caption files: { src, label, srclang, kind?, default? }[]. Cross-origin files need CORS.",
+      "chapters": "{ time, title }[]. Marks on the timeline; the name shows on hover.",
+      "aspect": "CSS aspect-ratio for video, default 16 / 9."
+    }
+  },
+  "MediaPlaylist": {
+    "group": "Display",
+    "file": "media",
+    "summary": "A player with a numbered list under it. Moves to the next item when one ends.",
+    "when": "Lessons, onboarding videos, call recordings in order.",
+    "props": {
+      "items": "{ src, title, poster?, duration?, meta? }[]",
+      "kind": "video or audio."
+    }
+  },
+  "FunnelChart": {
+    "group": "Charts",
+    "file": "charts3",
+    "summary": "Stages in order, with how many made it through each and the share kept from the stage before.",
+    "when": "Sign-up to paid, checkout steps, run stages. Stages must be in order and each a subset of the one before.",
+    "instead": "Use a BarChart when the stages aren't a sequence.",
+    "a11y": [
+      "Numbers and percentages are real text next to each bar, not only bar widths."
+    ],
+    "props": {
+      "stages": "{ label, value }[], first stage first.",
+      "format": "Formats the counts."
+    }
+  },
+  "SankeyChart": {
+    "group": "Charts",
+    "file": "charts3",
+    "summary": "Flows between steps, where each band's width is its volume. Columns come from each node's distance from the start.",
+    "when": "Where traffic, money or runs go: sources to outcomes, retries to results. Keep it to about 12 nodes.",
+    "instead": "Links must not form a loop. For a single path, use FunnelChart.",
+    "a11y": [
+      "Hovering a band names it and its volume. A hidden table lists every link for screen readers."
+    ],
+    "props": {
+      "links": "{ source, target, value }[]. Node names are the strings used here.",
+      "colors": "Colour per node name. Others use the series colours by column.",
+      "height": "Chart height in its own units, default 260."
+    }
+  },
+  "TableExpandable": {
+    "group": "Data",
+    "file": "data3",
+    "propsOf": [],
+    "summary": "DataTable rows that open to show more detail underneath.",
+    "when": "Detail that is useful in passing but would crowd the row: owner, notes, a small chart. Pass expandable={(row) => node}.",
+    "instead": "If people need the detail to decide, give it a column. If it's a whole page, use onRowClick to open a Drawer.",
+    "a11y": [
+      "Each row has a toggle button with aria-expanded, named after the row."
+    ]
+  },
+  "TableInlineEdit": {
+    "group": "Data",
+    "file": "data3",
+    "propsOf": [],
+    "summary": "Edit a DataTable cell in place: text, number or a select, with validation and async saving.",
+    "when": "Quick fixes to a few fields, such as names, owners and limits. Add edit: { value, onCommit, type?, options?, validate? } to a column.",
+    "instead": "Use a form in a Drawer when changes depend on each other or need review before saving.",
+    "a11y": [
+      "Each editable cell is a button: Enter, F2 or double-click opens the editor. Enter saves, Esc cancels, leaving the field saves.",
+      "Validation errors are announced and keep the editor open. If onCommit throws, its message is shown."
+    ]
+  },
+  "TableCardsAndExport": {
+    "group": "Data",
+    "file": "data3",
+    "propsOf": [],
+    "summary": "Three DataTable options: a sticky first column, rows as cards on phones, and CSV export.",
+    "when": "stickyFirst for wide tables that scroll sideways. cards for tables people use on phones: below 640px each row becomes a card with its column names. downloadCSV(name, rows, columns) saves what the table shows.",
+    "a11y": [
+      "In card mode the header row stays in the markup for screen readers, and each value is labelled by its column."
+    ]
+  },
+  "Formatting": {
+    "group": "Data sets",
+    "file": "utils",
+    "propsOf": [],
+    "summary": "Number, money, percentage, size, duration, date and list formatting that follows the user's language.",
+    "when": "Anywhere you show a number or date. They use the browser's Intl data, so en-IE gets \"€7,420.00\" and de-DE gets \"7.420,00 €\" with no extra code.",
+    "hooks": "formatNumber(n, { locale?, decimals? })\nformatCompact(n)              2.5M\nformatCurrency(n, \"EUR\", { compact? })\nformatPercent(0.994)          99.4%\nformatDelta(0.2, { percent })  +20%\nformatBytes(n)                1.5 KB\nformatDuration(ms, { style: \"short\" | \"clock\" })\nformatRelative(date)          3 hours ago\nformatDate(date, \"short\" | \"long\" | \"time\" | \"datetime\", { timeZone? })\nformatDateRange(a, b)         3–9 Mar 2026\nformatList([\"a\", \"b\"])        a and b"
+  },
+  "Hooks": {
+    "group": "Setup",
+    "file": "utils",
+    "propsOf": [],
+    "summary": "Small hooks the kit uses itself: media queries, saved state, clipboard, polling and debouncing.",
+    "when": "Dashboards that refresh, remember a view, or adapt to the window.",
+    "hooks": "useMediaQuery(\"(max-width: 760px)\") → boolean\nuseLocalStorage(key, initial) → [value, set], synced across tabs\nuseClipboard() → { copy(text), copied }\nusePolling(fn, ms | null) → { refresh, lastRun }, paused in background tabs\nuseDebounced(value, ms) → value after it stops changing"
+  },
+  "CSV": {
+    "group": "Data sets",
+    "file": "utils",
+    "propsOf": [],
+    "summary": "Turn rows into CSV text or a downloaded file, using the same column definitions as DataTable.",
+    "when": "Export buttons. Each column uses exportValue, then sort, then render() if it returns plain text, so formatted cells export as raw values.",
+    "hooks": "toCSV(rows, columns) → string\ndownloadCSV(\"runs.csv\", rows, columns)\n\nValues with commas, quotes or line breaks are quoted. The file starts with a byte-order mark so Excel reads accents."
+  },
+  "MapRoutes": {
+    "group": "Maps",
+    "file": "mapwork",
+    "propsOf": [],
+    "summary": "Lines between places on any map, drawn along the shortest path over the globe, with distance labels and zoom.",
+    "when": "Routes, replication links, shipments. Pass lines to WorldMap, CountryMap or RegionMap, and zoomable to let people look closer.",
+    "a11y": [
+      "Hovering a line shows its label and distance in the map's caption. Lines and distances are also in the hidden table.",
+      "Zoom buttons are labelled. Ctrl or ⌘ with the scroll wheel zooms, so plain scrolling still moves the page."
+    ],
+    "hooks": "lines: { from, to, label?, tone?, dashed?, straight?, showDistance?, weight? }[]\nzoomable: zoom buttons, Ctrl/⌘ + wheel, double-click (Shift to zoom out), drag to pan\ndistanceUnit: \"km\" | \"mi\" (default follows the locale)"
+  },
+  "MapBubbles": {
+    "group": "Maps",
+    "file": "mapwork",
+    "propsOf": [],
+    "summary": "Markers sized by a value, for amounts at places rather than across whole countries.",
+    "when": "Users per city, runs per data centre. Give markers a value; bubble area follows it. Use WorldMap values for country totals instead.",
+    "hooks": "markers: { lat, lon, label, tone?, value?, detail? }[]\nonMarkerSelect(marker) when one is clicked"
+  },
+  "CountryRoute": {
+    "group": "Maps",
+    "file": "mapwork",
+    "propsOf": [],
+    "summary": "Stops and straight legs on one country, with the total distance.",
+    "when": "Delivery runs, site visits, field work. straight: true draws a direct line, which is what people expect over short distances."
+  },
+  "Distances": {
+    "group": "Maps",
+    "file": "mapwork",
+    "propsOf": [],
+    "summary": "Distance, heading and route length between latitudes and longitudes. Pure maths, no map needed.",
+    "when": "Nearest office, travel estimates, sorting by distance.",
+    "hooks": "distanceKm(a, b)      great-circle distance\nformatDistance(km, { unit?, locale? })  \"464 km\" or \"288 mi\"\nbearing(a, b)         0–360°, 0 = north\ngreatCircle(a, b, n)  points along the path\nmidpoint(a, b)\nrouteKm([a, b, c])    total length"
+  }
+}

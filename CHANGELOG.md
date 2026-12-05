@@ -2,6 +2,25 @@
 
 All notable changes to `@psbailey/tidewater`. Versions follow [semver](https://semver.org); before 1.0, a minor version can change APIs.
 
+## 0.8.0 — 2026-12-05
+
+### Added
+- **MediaPlayer** and **MediaPlaylist:** video and audio with the kit's own controls: seek bar with buffering, chapters and hover time, volume, speed, WebVTT captions, picture in picture, full screen, and YouTube-style keyboard shortcuts.
+- **Navbar:** top navigation with dropdown links, search, actions and a user menu; becomes a menu button and drawer below 760px.
+- **NotificationCenter** (bell with unread count, mark read, mark all read, dismiss) and **useUndoToast** (act now, Undo in a toast, commit when it closes).
+- **FunnelChart** and **SankeyChart**.
+- **DataTable:** `expandable` rows, inline editing per column (`edit`: text, number or select, with validation and async save), `stickyFirst`, and `cards` (rows become labelled cards below 640px). `toCSV` and `downloadCSV` export with the same column definitions (`exportValue`).
+- **Maps:** `lines` on WorldMap, CountryMap and RegionMap (great-circle or straight, dashed, weighted, tones, distance labels), bubble markers sized by `value`, `detail` text, `onMarkerSelect`, and `zoomable` (buttons, Ctrl/⌘ + wheel, double-click, drag to pan). `MapOverlay`, `MapControls` and `useZoomPan` for your own SVG maps.
+- **Geo helpers:** `distanceKm`, `formatDistance` (km or miles, by locale), `bearing`, `greatCircle`, `midpoint`, `routeKm`.
+- **Formatting helpers:** `formatNumber`, `formatCompact`, `formatCurrency`, `formatPercent`, `formatDelta`, `formatBytes`, `formatDuration`, `formatRelative`, `formatDate`, `formatDateRange`, `formatList`.
+- **Hooks:** `useMediaQuery`, `useLocalStorage`, `useClipboard`, `usePolling`, `useDebounced`.
+- **ThemeBuilder:** try accent, corners, density, typeface and base theme on live components, with a contrast check, and copy the `ThemeProvider` line or CSS. `ThemeProvider` gained `font` and `displayFont`.
+- 16 icons (media controls, map and navigation). 17 more tests (59 in total).
+
+### Changed
+- `MapMarker` now lives with the map overlay and gained `value` and `detail`; the import path is unchanged.
+- Map pages moved to their own **Maps** group in the docs.
+
 ## 0.7.0 — 2026-12-05
 
 ### Added

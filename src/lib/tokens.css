@@ -92,6 +92,7 @@
    so these must be re-declared on every element that changes theme, accent or radius;
    declaring them once on :root would freeze them to the dark theme's values. */
 :root, [data-theme], [data-radius], [data-density], .tw-root, [style*="--accent"] {
+  --font: var(--font-body);
   --accent-soft: color-mix(in srgb, var(--accent) 15%, var(--surface));
   --accent-line: color-mix(in srgb, var(--accent) 45%, var(--line));
   --accent-text: color-mix(in srgb, var(--accent) 75%, var(--text));

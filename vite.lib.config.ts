@@ -17,6 +17,8 @@ export default defineConfig({
   build: {
     outDir: "dist",
     emptyOutDir: false,
+    // public/ holds sample media for the docs site only.
+    copyPublicDir: false,
     cssCodeSplit: false,
     lib: {
       entry: { index: resolve(__dirname, "src/lib/index.ts"), ...maps },
