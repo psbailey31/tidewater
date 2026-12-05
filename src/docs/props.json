@@ -6780,6 +6780,207 @@
     "description": "Do the action now, offer Undo in a toast, and only call `commit` when the toast runs out.\n  const undoable = useUndoToast();\n  undoable(\"Workflow deleted\", { apply: () => hide(id), undo: () => show(id), commit: () => api.delete(id) });",
     "props": []
   },
+  "CronBuilder": {
+    "description": "Builds a five-field cron expression and reads it back in words (\"At 09:00, on weekdays\") with the next run times.\nControlled: `value` is the expression and `onChange` receives the new one. An invalid expression is still passed on\nwhile the user types, so check it with `parseCron(value).ok` before saving.",
+    "props": [
+      {
+        "name": "onChange",
+        "type": "(value: string) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": "The cron expression, for example `0 9 * * 1-5`."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Schedule",
+        "description": ""
+      },
+      {
+        "name": "now",
+        "type": "Date",
+        "required": false,
+        "default": null,
+        "description": "The time the upcoming runs are counted from. Defaults to the current time."
+      },
+      {
+        "name": "presets",
+        "type": "{ label: string; value: string; }[]",
+        "required": false,
+        "default": "[\n  { label: \"Every 5 minutes\", value: \"*/5 * * * *\" },\n  { label: \"Hourly\", value: \"0 * * * *\" },\n  { label: \"Daily at 09:00\", value: \"0 9 * * *\" },\n  { label: \"Weekdays at 09:00\", value: \"0 9 * * 1-5\" },\n  { label: \"Weekly on Monday\", value: \"0 9 * * 1\" },\n  { label: \"Monthly on the 1st\", value: \"0 9 1 * *\" },\n]",
+        "description": "Buttons that fill in a whole expression. Pass `[]` for none."
+      },
+      {
+        "name": "runs",
+        "type": "number",
+        "required": false,
+        "default": "3",
+        "description": "How many upcoming run times to list. 0 hides the list."
+      }
+    ]
+  },
+  "uptimePercent": {
+    "description": "Total uptime over the days that have data, as a percentage, or null when there is none.",
+    "props": []
+  },
+  "UptimeBar": {
+    "description": "One segment per day (or hour) showing whether a service was up. Status is shown by height as well as colour:\nfull for operational, shorter for degraded, short for an outage, and a dotted outline when there is no data.\nScreen readers get a summary and a list of the days that were not operational.",
+    "props": [
+      {
+        "name": "days",
+        "type": "UptimeDay[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "decimals",
+        "type": "number",
+        "required": false,
+        "default": "2",
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Uptime",
+        "description": ""
+      },
+      {
+        "name": "showTotal",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Show the total percentage above the bar and the date range below it."
+      }
+    ]
+  },
+  "PipelineGraph": {
+    "description": "The steps of a run as boxes joined by arrows, left to right in the order they can run. Steps with no dependencies\nare in the first column. Status is shown by shape (tick, cross, ring, dashed ring, dash) as well as colour.",
+    "props": [
+      {
+        "name": "steps",
+        "type": "PipelineStep[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Pipeline",
+        "description": ""
+      },
+      {
+        "name": "onStepClick",
+        "type": "((step: PipelineStep) => void)",
+        "required": false,
+        "default": null,
+        "description": "Makes each step a button. Called with the step."
+      },
+      {
+        "name": "selected",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Id of the step to mark as selected."
+      }
+    ]
+  },
+  "SloBurnDown": {
+    "description": "Error-budget burn-down for a service-level objective. The budget is what the target allows to fail across the window\n(for 99.9% over 30 days, 0.1% of the expected traffic). The line starts at 100% and falls as errors use it up; a dashed\ndiagonal shows an even burn, and a dashed continuation shows where today's pace ends.",
+    "props": [
+      {
+        "name": "days",
+        "type": "SloDay[]",
+        "required": true,
+        "default": null,
+        "description": "One entry per elapsed day of the window, oldest first."
+      },
+      {
+        "name": "target",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": "The objective as a percentage, for example 99.9."
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "default": "240",
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Error budget",
+        "description": ""
+      },
+      {
+        "name": "windowDays",
+        "type": "number",
+        "required": false,
+        "default": "30",
+        "description": "Length of the SLO window in days."
+      }
+    ]
+  },
+  "IncidentTimeline": {
+    "description": "Past and current incidents, newest first, each opening to the updates posted while it was handled.\nSeverity is written out, not only coloured, and the open incidents start expanded.",
+    "props": [
+      {
+        "name": "incidents",
+        "type": "Incident[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "defaultOpen",
+        "type": "\"none\" | \"all\" | \"unresolved\"",
+        "required": false,
+        "default": "unresolved",
+        "description": "Which incidents start open: the unresolved ones, all of them, or none."
+      },
+      {
+        "name": "empty",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": "Shown when the list is empty."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Incidents",
+        "description": ""
+      },
+      {
+        "name": "now",
+        "type": "Date",
+        "required": false,
+        "default": null,
+        "description": "The time used to measure incidents that are still open. Defaults to the current time."
+      }
+    ]
+  },
+  "CRON_PRESETS": {
+    "description": "Ready-made schedules shown as buttons above the fields.",
+    "props": []
+  },
   "Menu": {
     "description": "Action menu opened from any trigger. Arrow keys, Home and End move; Enter selects; Esc closes and refocuses the trigger.",
     "props": [

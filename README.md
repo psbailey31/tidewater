@@ -110,6 +110,7 @@ The library ships no web fonts. It uses the system UI face until you set `--font
 | Overlays | `Menu`, `Popover`, `Modal`, `Drawer`, `CommandPalette` |
 | Data | `DataTable` (sort, select, compact, loading, empty, expandable rows, inline edit, sticky first column, cards on phones, multi-column sort, resizable and reorderable columns, groups with subtotals and totals, bulk-action bar, `virtual` rows), `SavedViews` / `useSavedViews`, `toCSV`, `downloadCSV`, `TableHeader`, `Table`, `Feed` |
 | Planning | `KanbanBoard`, `SortableList`, `Checklist`, `Tour`, `EventCalendar`, `Gantt` (drag and keyboard moves, announced to screen readers) |
+| Ops | `CronBuilder` (reads the schedule in words), `PipelineGraph`, `UptimeBar`, `SloBurnDown`, `IncidentTimeline` |
 | Dev tools | `JsonViewer`, `DiffViewer`, `LogViewer`, `ShortcutsDialog` (fills itself from `useHotkey(key, fn, description)`), `QRCode` (no dependencies) |
 | Small parts | `Countdown`, `Stopwatch`, `StarRating`, `ColorPicker`, `SignaturePad`, `ImageGallery` |
 | Extensions | `cluster` and `legend="numbers"` on maps, `PlaceSearch`, `MapBreadcrumbs`, `WidgetPicker`, `LayoutTabs`, `AvatarUpload`, `useBrowserNotifications`; `MediaPlayer` waveform, thumbnails and transcript; `CommandPalette` sources and recents |

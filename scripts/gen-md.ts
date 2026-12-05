@@ -10,7 +10,7 @@ const read = (p: string) => readFileSync(join(root, p), "utf8");
 const META = { ...JSON.parse(read("src/docs/meta-a.json")), ...JSON.parse(read("src/docs/meta-b.json")), ...JSON.parse(read("src/docs/meta-c.json")), ...JSON.parse(read("src/docs/meta-d.json")) } as Record<string, Meta>;
 const PROPS = JSON.parse(read("src/docs/props.json")) as PropsJson;
 const LIB = libNamesFrom(PROPS);
-const GROUPS = ["Setup", "Actions", "Forms", "Pickers", "Display", "Feedback", "Navigation", "Layout", "Overlays", "Data", "Planning", "Dev tools", "Data sets", "Maps", "Charts", "Templates"];
+const GROUPS = ["Setup", "Actions", "Forms", "Pickers", "Display", "Feedback", "Navigation", "Layout", "Overlays", "Data", "Planning", "Ops", "Dev tools", "Data sets", "Maps", "Charts", "Templates"];
 
 const cell = (s: string) => s.replace(/\|/g, "\\|").replace(/\n/g, " ");
 const outDir = join(root, "docs/components");

@@ -41,6 +41,8 @@ import { ThemeProvider } from "@psbailey/tidewater";
    - Group subtotals cover the whole group, including rows on other pages. Don't use `groupBy` with `pageSize` unless repeated group headers are acceptable.
    - Saved setups: put everything that defines the view (sorts, hidden columns, order, widths, search) in one object, pass it to `<SavedViews current={…} onApply={…} {...useSavedViews("key")} />`, and apply it back to the table props.
 10. **Boards and planning:** `KanbanBoard` and `SortableList` are controlled: keep the data in state and set it from `onChange`. Give every item a stable `itemKey` and a text `itemLabel`. Mouse drag does not work on touch, so add a "Move to…" menu using `moveCard` if phones matter. `Tour` targets are CSS selectors; save "seen" with `useLocalStorage`. `Gantt` end dates are inclusive and must be midnight dates; it is read-only unless `onChange` is passed.
+
+11. **Ops:** `CronBuilder` is controlled and passes on invalid expressions while the user types, so check `parseCron(value).ok` before saving. It uses the local time zone and standard five-field cron (no seconds, no `L`, `W` or `#`). `SloBurnDown` takes one `{ total, bad }` per elapsed day, not cumulative numbers. `PipelineGraph` steps need unique ids and `deps` must name other step ids.
 10. **Maps are separate imports** so apps only load what they use:
    - `import world from "@psbailey/tidewater/maps/world"` for `<WorldMap variant="filled" shapes={world} />` (dot maps need nothing);
    - `import ie from "@psbailey/tidewater/maps/IE"` for `CountryMap`;

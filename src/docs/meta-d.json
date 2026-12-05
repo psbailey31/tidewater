@@ -1212,5 +1212,98 @@
       "The crop window is focusable: arrow keys move the photo (Shift for bigger steps), + and - zoom, and a labelled slider zooms too.",
       "Messages for a bad file are announced."
     ]
+  },
+  "CronBuilder": {
+    "group": "Ops",
+    "file": "ops",
+    "summary": "Build a cron schedule from presets or its five fields, and read it back in words with the next run times.",
+    "when": "Scheduled jobs, reports and backups where the user should not have to remember cron syntax. It is controlled: keep the expression in state. The expression is passed on while the user types, even when invalid, so check parseCron(value).ok before saving.",
+    "instead": "DatePicker or TimeInput when something runs once. Select when only a fixed list of schedules is allowed.",
+    "a11y": [
+      "Each field has a visible label and the expression box is described by the sentence below it.",
+      "The sentence is a live region, so a screen reader hears the schedule change as the user types.",
+      "An invalid expression sets aria-invalid on the inputs and the sentence says what is wrong."
+    ],
+    "props": {
+      "value": "The cron expression, for example “0 9 * * 1-5”.",
+      "onChange": "Called with the new expression on every edit.",
+      "runs": "How many upcoming run times to list. 0 hides the list.",
+      "presets": "Buttons that fill in a whole expression. Pass [] for none.",
+      "now": "The time upcoming runs are counted from. Mainly for tests."
+    }
+  },
+  "PipelineGraph": {
+    "group": "Ops",
+    "file": "ops",
+    "summary": "The steps of a build or deploy run as boxes joined by arrows, with a status for each.",
+    "when": "CI runs, deploys and data pipelines where steps depend on each other. Columns follow the dependency order, so steps with no dependencies sit in the first column. Pass onStepClick to make the boxes buttons, for example to open a log.",
+    "instead": "Gantt when the steps have dates. Stepper when the steps are a simple sequence the user moves through.",
+    "a11y": [
+      "Each box is named with its step, status, duration and what it waits for, so the graph can be understood without the arrows.",
+      "Status is shown by shape (tick, cross, ring, dashed ring, dash) as well as colour.",
+      "The spinner on a running step stops with reduced motion."
+    ],
+    "props": {
+      "steps": "The steps, each with id, name, status, optional duration in milliseconds and deps (ids of steps that must finish first).",
+      "onStepClick": "Makes each step a button. Called with the step.",
+      "selected": "Id of the step to mark as selected.",
+      "label": "Name of the group, read out with the status counts."
+    }
+  },
+  "UptimeBar": {
+    "group": "Ops",
+    "file": "ops",
+    "summary": "A row of day segments showing whether a service was up, with the total percentage.",
+    "when": "Status pages and service cards. Use one segment per day for 30 to 90 days, or per hour for a single day. Give each day an uptime percentage for an accurate total; without it, up counts as 100, degraded as 99 and down as 0.",
+    "instead": "AreaChart when the exact value over time matters. Sparkline inside a table row.",
+    "a11y": [
+      "The bar is one image with a written summary (total, outages, degraded days).",
+      "Days that were not operational are listed in text for screen readers.",
+      "Height carries status too: full is up, shorter is degraded, shortest is an outage, and a dotted outline means no data."
+    ],
+    "props": {
+      "days": "One entry per day: date, status, optional uptime percent and note.",
+      "label": "Title and accessible name.",
+      "showTotal": "Show the total percentage and the first and last dates.",
+      "decimals": "Decimal places in the total."
+    }
+  },
+  "SloBurnDown": {
+    "group": "Ops",
+    "file": "ops",
+    "summary": "Error-budget burn-down for a service-level objective, with an even-burn guide and a projection of today's pace.",
+    "when": "SRE reviews and service dashboards. Give it the objective (99.9), the window in days and one {total, bad} entry per elapsed day. The budget is what the target allows to fail over the whole window, based on the average daily traffic so far.",
+    "instead": "LineChart for a plain metric. Gauge for a single current value.",
+    "a11y": [
+      "A sentence under the chart states what is left, the burn rate and when the budget runs out, and it is a live region.",
+      "The chart is focusable: left and right arrows read each day, Home and End jump to the ends, Escape returns to the summary.",
+      "The badge says On track, Burning fast or Exhausted in words."
+    ],
+    "props": {
+      "days": "One entry per elapsed day, oldest first, with total and bad counts.",
+      "target": "The objective as a percentage, for example 99.9.",
+      "windowDays": "Length of the window in days.",
+      "label": "Title and accessible name.",
+      "height": "Chart height in pixels."
+    }
+  },
+  "IncidentTimeline": {
+    "group": "Ops",
+    "file": "ops",
+    "summary": "A list of incidents, newest first, each opening to the updates posted while it was handled.",
+    "when": "Status pages and post-incident reviews. Open incidents start expanded; set defaultOpen to “all” or “none” to change that. Updates are shown oldest first so they read as a story.",
+    "instead": "Timeline for events that are not incidents. Table when comparing many incidents by column.",
+    "a11y": [
+      "Each incident header is a button with aria-expanded.",
+      "Severity and state are written out, not only coloured.",
+      "Update times are real time elements."
+    ],
+    "props": {
+      "incidents": "The incidents: id, title, severity, status, start, optional end, affected and updates.",
+      "defaultOpen": "Which incidents start open: unresolved, all or none.",
+      "now": "Time used to measure incidents still open.",
+      "empty": "Shown when the list is empty.",
+      "label": "Accessible name of the list."
+    }
   }
 }

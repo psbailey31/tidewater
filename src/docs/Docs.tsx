@@ -14,6 +14,7 @@ import { DashboardGridExample } from "./examples/dashboard";
 import { TableExample } from "./examples/data";
 import { CodeBlockExample, ColumnToggleExample, DescriptionListExample, TableToolbarExample, TimelineExample, VirtualTableExample } from "./examples/data2";
 import { TableCardsAndExportExample, TableExpandableExample, TableInlineEditExample } from "./examples/data3";
+import { CronBuilderExample, IncidentTimelineExample, PipelineGraphExample, SloBurnDownExample, UptimeBarExample } from "./examples/ops";
 import { ChecklistExample, EventCalendarExample, GanttExample, KanbanBoardExample, SortableListExample, TourExample } from "./examples/planning";
 import { AddressFormExample, AutosaveIndicatorExample, BicInputExample, EircodeInputExample, FormWizardExample, IbanInputExample, IrishStringsExample, PhoneInputExample, RepeatableRowsExample, VatInputExample } from "./examples/formsflow";
 import { TableBulkActionsExample, TableColumnsExample, TableGroupsExample, TableMultiSortExample, TableViewsExample, TableVirtualExample } from "./examples/tables";
@@ -358,6 +359,14 @@ export function Docs() {
         <Ex label="Tour" wide><TourExample /></Ex>
         <Ex label="EventCalendar" wide><EventCalendarExample /></Ex>
         <Ex label="Gantt" wide><GanttExample /></Ex>
+      </Section>
+
+      <Section id="ops" title="Ops" desc="CronBuilder, PipelineGraph, UptimeBar, SloBurnDown, IncidentTimeline.">
+        <Ex label="CronBuilder" wide><CronBuilderExample /></Ex>
+        <Ex label="PipelineGraph" wide><PipelineGraphExample /></Ex>
+        <Ex label="UptimeBar" wide><UptimeBarExample /></Ex>
+        <Ex label="SloBurnDown" wide><SloBurnDownExample /></Ex>
+        <Ex label="IncidentTimeline" wide><IncidentTimelineExample /></Ex>
       </Section>
 
       <Section id="forms-local" title="Forms and local inputs" desc="FormWizard, RepeatableRows, AutosaveIndicator, Eircode, IBAN, BIC, VAT, phone, address and Irish strings.">

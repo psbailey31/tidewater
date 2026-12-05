@@ -2,6 +2,12 @@
 
 All notable changes to `@psbailey/tidewater`. Versions follow [semver](https://semver.org); before 1.0, a minor version can change APIs.
 
+## 0.19.0 — 2026-12-05
+
+### Added
+- **Ops.** `CronBuilder` builds a five-field cron expression from presets or fields and reads it back in words with the next run times. `parseCron`, `describeCron` and `nextCronRuns` are exported. `PipelineGraph` draws run steps as boxes joined by arrows, with status by shape. `UptimeBar` shows one segment per day with a total (`uptimePercent`). `SloBurnDown` charts an error budget with an even-burn guide and a projection. `IncidentTimeline` lists incidents with their updates.
+- 5 new docs pages (group "Ops"), 24 new tests.
+
 ## 0.18.0 — 2026-12-05
 
 ### Added

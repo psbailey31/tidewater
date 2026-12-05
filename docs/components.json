@@ -1,6 +1,6 @@
 {
  "package": "@psbailey/tidewater",
- "version": "0.18.0",
+ "version": "0.19.0",
  "components": [
   {
    "name": "ThemeProvider",
@@ -11027,6 +11027,310 @@
    "a11y": [
     "The crop window is focusable: arrow keys move the photo (Shift for bigger steps), + and - zoom, and a labelled slider zooms too.",
     "Messages for a bad file are announced."
+   ]
+  },
+  {
+   "name": "CronBuilder",
+   "group": "Ops",
+   "summary": "Build a cron schedule from presets or its five fields, and read it back in words with the next run times.",
+   "when": "Scheduled jobs, reports and backups where the user should not have to remember cron syntax. It is controlled: keep the expression in state. The expression is passed on while the user types, even when invalid, so check parseCron(value).ok before saving.",
+   "instead": "DatePicker or TimeInput when something runs once. Select when only a fixed list of schedules is allowed.",
+   "doc": "components/CronBuilder.md",
+   "imports": [
+    "CronBuilder",
+    "parseCron"
+   ],
+   "example": "import { useState } from \"react\";\nimport { CronBuilder, parseCron } from \"@psbailey/tidewater\";\n\nexport function CronBuilderExample() {\n  const [cron, setCron] = useState(\"*/15 9-17 * * 1-5\");\n  return (\n    <div style={{ display: \"grid\", gap: 8 }}>\n      <CronBuilder value={cron} onChange={setCron} label=\"Report schedule\" />\n      <span className=\"tw-sub\">{parseCron(cron).ok ? \"Valid, ready to save.\" : \"Fix the expression before saving.\"}</span>\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "CronBuilder",
+     "name": "onChange",
+     "type": "(value: string) => void",
+     "required": true,
+     "default": null,
+     "description": "Called with the new expression on every edit."
+    },
+    {
+     "component": "CronBuilder",
+     "name": "value",
+     "type": "string",
+     "required": true,
+     "default": null,
+     "description": "The cron expression, for example “0 9 * * 1-5”."
+    },
+    {
+     "component": "CronBuilder",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "Schedule",
+     "description": "Accessible name."
+    },
+    {
+     "component": "CronBuilder",
+     "name": "now",
+     "type": "Date",
+     "required": false,
+     "default": null,
+     "description": "The time upcoming runs are counted from. Mainly for tests."
+    },
+    {
+     "component": "CronBuilder",
+     "name": "presets",
+     "type": "{ label: string; value: string; }[]",
+     "required": false,
+     "default": "[\n  { label: \"Every 5 minutes\", value: \"*/5 * * * *\" },\n  { label: \"Hourly\", value: \"0 * * * *\" },\n  { label: \"Daily at 09:00\", value: \"0 9 * * *\" },\n  { label: \"Weekdays at 09:00\", value: \"0 9 * * 1-5\" },\n  { label: \"Weekly on Monday\", value: \"0 9 * * 1\" },\n  { label: \"Monthly on the 1st\", value: \"0 9 1 * *\" },\n]",
+     "description": "Buttons that fill in a whole expression. Pass [] for none."
+    },
+    {
+     "component": "CronBuilder",
+     "name": "runs",
+     "type": "number",
+     "required": false,
+     "default": "3",
+     "description": "How many upcoming run times to list. 0 hides the list."
+    }
+   ],
+   "a11y": [
+    "Each field has a visible label and the expression box is described by the sentence below it.",
+    "The sentence is a live region, so a screen reader hears the schedule change as the user types.",
+    "An invalid expression sets aria-invalid on the inputs and the sentence says what is wrong."
+   ]
+  },
+  {
+   "name": "PipelineGraph",
+   "group": "Ops",
+   "summary": "The steps of a build or deploy run as boxes joined by arrows, with a status for each.",
+   "when": "CI runs, deploys and data pipelines where steps depend on each other. Columns follow the dependency order, so steps with no dependencies sit in the first column. Pass onStepClick to make the boxes buttons, for example to open a log.",
+   "instead": "Gantt when the steps have dates. Stepper when the steps are a simple sequence the user moves through.",
+   "doc": "components/PipelineGraph.md",
+   "imports": [
+    "PipelineGraph",
+    "UptimeDay",
+    "PipelineStep",
+    "SloDay",
+    "Incident"
+   ],
+   "example": "import { useState } from \"react\";\nimport { PipelineGraph } from \"@psbailey/tidewater\";\nimport type { UptimeDay, PipelineStep, SloDay, Incident } from \"@psbailey/tidewater\";\n\nconst minutesAgo = (m: number) => new Date(Date.now() - m * 60000);\nconst STEPS: PipelineStep[] = [\n  { id: \"checkout\", name: \"Checkout\", status: \"success\", duration: 4000 },\n  { id: \"lint\", name: \"Lint\", status: \"success\", duration: 21000, deps: [\"checkout\"] },\n  { id: \"test\", name: \"Unit tests\", status: \"success\", duration: 94000, deps: [\"checkout\"] },\n  { id: \"e2e\", name: \"End-to-end\", status: \"failed\", duration: 212000, deps: [\"test\"] },\n  { id: \"build\", name: \"Build image\", status: \"success\", duration: 58000, deps: [\"lint\", \"test\"] },\n  { id: \"deploy\", name: \"Deploy to staging\", status: \"skipped\", deps: [\"build\", \"e2e\"] },\n  { id: \"notify\", name: \"Notify team\", status: \"running\", deps: [\"deploy\"] },\n];\nconst UPTIME: UptimeDay[] = Array.from({ length: 60 }, (_, i) => {\n  const date = new Date(Date.now() - (59 - i) * 864e5);\n  if (i === 14) return { date, status: \"down\", uptime: 91.2, note: \"Database failover\" };\n  if (i === 15 || i === 41) return { date, status: \"degraded\", uptime: 99.1, note: \"Slow responses from the search service\" };\n  if (i === 3) return { date, status: \"unknown\" };\n  return { date, status: \"up\", uptime: 100 };\n});\nconst SLO_DAYS: SloDay[] = [2, 3, 1, 0, 4, 2, 31, 22, 6, 3, 2, 18].map((bad) => ({ total: 4000, bad }));\nconst INCIDENTS: Incident[] = [\n  { id: \"i3\", title: \"Checkout is slow for some customers\", severity: \"major\", status: \"monitoring\", start: minutesAgo(95), affected: [\"Checkout\", \"Payments\"],\n    updates: [\n      { at: minutesAgo(95), status: \"investigating\", text: \"We are seeing slow payment confirmations and are looking into it.\" },\n      { at: minutesAgo(70), status: \"identified\", text: \"A connection pool on the payments database was running out of connections.\" },\n      { at: minutesAgo(25), status: \"monitoring\", text: \"The pool size is raised and response times are back to normal. We are watching it.\" },\n    ] },\n  { id: \"i2\", title: \"Email receipts delayed\", severity: \"minor\", status: \"resolved\", start: minutesAgo(60 * 30), end: minutesAgo(60 * 28), affected: [\"Email\"],\n    updates: [\n      { at: minutesAgo(60 * 30), status: \"investigating\", text: \"Receipts are arriving about 20 minutes late.\" },\n      { at: minutesAgo(60 * 28), status: \"resolved\", text: \"The mail queue has drained.\" },\n    ] },\n  { id: \"i1\", title: \"Dashboard unavailable\", severity: \"critical\", status: \"resolved\", start: minutesAgo(60 * 24 * 6), end: minutesAgo(60 * 24 * 6 - 47), affected: [\"Dashboard\", \"API\"] },\n];\n\nexport function PipelineGraphExample() {\n  const [picked, setPicked] = useState(\"e2e\");\n  return (\n    <div style={{ display: \"grid\", gap: 8 }}>\n      <PipelineGraph label=\"Build 1482\" steps={STEPS} selected={picked} onStepClick={(s) => setPicked(s.id)} />\n      <span className=\"tw-sub\">Selected step: {STEPS.find((s) => s.id === picked)?.name}</span>\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "PipelineGraph",
+     "name": "steps",
+     "type": "PipelineStep[]",
+     "required": true,
+     "default": null,
+     "description": "The steps, each with id, name, status, optional duration in milliseconds and deps (ids of steps that must finish first)."
+    },
+    {
+     "component": "PipelineGraph",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "Pipeline",
+     "description": "Name of the group, read out with the status counts."
+    },
+    {
+     "component": "PipelineGraph",
+     "name": "onStepClick",
+     "type": "((step: PipelineStep) => void)",
+     "required": false,
+     "default": null,
+     "description": "Makes each step a button. Called with the step."
+    },
+    {
+     "component": "PipelineGraph",
+     "name": "selected",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "Id of the step to mark as selected."
+    }
+   ],
+   "a11y": [
+    "Each box is named with its step, status, duration and what it waits for, so the graph can be understood without the arrows.",
+    "Status is shown by shape (tick, cross, ring, dashed ring, dash) as well as colour.",
+    "The spinner on a running step stops with reduced motion."
+   ]
+  },
+  {
+   "name": "UptimeBar",
+   "group": "Ops",
+   "summary": "A row of day segments showing whether a service was up, with the total percentage.",
+   "when": "Status pages and service cards. Use one segment per day for 30 to 90 days, or per hour for a single day. Give each day an uptime percentage for an accurate total; without it, up counts as 100, degraded as 99 and down as 0.",
+   "instead": "AreaChart when the exact value over time matters. Sparkline inside a table row.",
+   "doc": "components/UptimeBar.md",
+   "imports": [
+    "UptimeBar",
+    "UptimeDay",
+    "PipelineStep",
+    "SloDay",
+    "Incident"
+   ],
+   "example": "import { UptimeBar } from \"@psbailey/tidewater\";\nimport type { UptimeDay, PipelineStep, SloDay, Incident } from \"@psbailey/tidewater\";\n\nconst minutesAgo = (m: number) => new Date(Date.now() - m * 60000);\nconst STEPS: PipelineStep[] = [\n  { id: \"checkout\", name: \"Checkout\", status: \"success\", duration: 4000 },\n  { id: \"lint\", name: \"Lint\", status: \"success\", duration: 21000, deps: [\"checkout\"] },\n  { id: \"test\", name: \"Unit tests\", status: \"success\", duration: 94000, deps: [\"checkout\"] },\n  { id: \"e2e\", name: \"End-to-end\", status: \"failed\", duration: 212000, deps: [\"test\"] },\n  { id: \"build\", name: \"Build image\", status: \"success\", duration: 58000, deps: [\"lint\", \"test\"] },\n  { id: \"deploy\", name: \"Deploy to staging\", status: \"skipped\", deps: [\"build\", \"e2e\"] },\n  { id: \"notify\", name: \"Notify team\", status: \"running\", deps: [\"deploy\"] },\n];\nconst UPTIME: UptimeDay[] = Array.from({ length: 60 }, (_, i) => {\n  const date = new Date(Date.now() - (59 - i) * 864e5);\n  if (i === 14) return { date, status: \"down\", uptime: 91.2, note: \"Database failover\" };\n  if (i === 15 || i === 41) return { date, status: \"degraded\", uptime: 99.1, note: \"Slow responses from the search service\" };\n  if (i === 3) return { date, status: \"unknown\" };\n  return { date, status: \"up\", uptime: 100 };\n});\nconst SLO_DAYS: SloDay[] = [2, 3, 1, 0, 4, 2, 31, 22, 6, 3, 2, 18].map((bad) => ({ total: 4000, bad }));\nconst INCIDENTS: Incident[] = [\n  { id: \"i3\", title: \"Checkout is slow for some customers\", severity: \"major\", status: \"monitoring\", start: minutesAgo(95), affected: [\"Checkout\", \"Payments\"],\n    updates: [\n      { at: minutesAgo(95), status: \"investigating\", text: \"We are seeing slow payment confirmations and are looking into it.\" },\n      { at: minutesAgo(70), status: \"identified\", text: \"A connection pool on the payments database was running out of connections.\" },\n      { at: minutesAgo(25), status: \"monitoring\", text: \"The pool size is raised and response times are back to normal. We are watching it.\" },\n    ] },\n  { id: \"i2\", title: \"Email receipts delayed\", severity: \"minor\", status: \"resolved\", start: minutesAgo(60 * 30), end: minutesAgo(60 * 28), affected: [\"Email\"],\n    updates: [\n      { at: minutesAgo(60 * 30), status: \"investigating\", text: \"Receipts are arriving about 20 minutes late.\" },\n      { at: minutesAgo(60 * 28), status: \"resolved\", text: \"The mail queue has drained.\" },\n    ] },\n  { id: \"i1\", title: \"Dashboard unavailable\", severity: \"critical\", status: \"resolved\", start: minutesAgo(60 * 24 * 6), end: minutesAgo(60 * 24 * 6 - 47), affected: [\"Dashboard\", \"API\"] },\n];\n\nexport function UptimeBarExample() {\n  return <UptimeBar label=\"api.example.ie, last 60 days\" days={UPTIME} />;\n}",
+   "props": [
+    {
+     "component": "UptimeBar",
+     "name": "days",
+     "type": "UptimeDay[]",
+     "required": true,
+     "default": null,
+     "description": "One entry per day: date, status, optional uptime percent and note."
+    },
+    {
+     "component": "UptimeBar",
+     "name": "decimals",
+     "type": "number",
+     "required": false,
+     "default": "2",
+     "description": "Decimal places in the total."
+    },
+    {
+     "component": "UptimeBar",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "Uptime",
+     "description": "Title and accessible name."
+    },
+    {
+     "component": "UptimeBar",
+     "name": "showTotal",
+     "type": "boolean",
+     "required": false,
+     "default": "true",
+     "description": "Show the total percentage and the first and last dates."
+    }
+   ],
+   "a11y": [
+    "The bar is one image with a written summary (total, outages, degraded days).",
+    "Days that were not operational are listed in text for screen readers.",
+    "Height carries status too: full is up, shorter is degraded, shortest is an outage, and a dotted outline means no data."
+   ]
+  },
+  {
+   "name": "SloBurnDown",
+   "group": "Ops",
+   "summary": "Error-budget burn-down for a service-level objective, with an even-burn guide and a projection of today's pace.",
+   "when": "SRE reviews and service dashboards. Give it the objective (99.9), the window in days and one {total, bad} entry per elapsed day. The budget is what the target allows to fail over the whole window, based on the average daily traffic so far.",
+   "instead": "LineChart for a plain metric. Gauge for a single current value.",
+   "doc": "components/SloBurnDown.md",
+   "imports": [
+    "SloBurnDown",
+    "UptimeDay",
+    "PipelineStep",
+    "SloDay",
+    "Incident"
+   ],
+   "example": "import { SloBurnDown } from \"@psbailey/tidewater\";\nimport type { UptimeDay, PipelineStep, SloDay, Incident } from \"@psbailey/tidewater\";\n\nconst minutesAgo = (m: number) => new Date(Date.now() - m * 60000);\nconst STEPS: PipelineStep[] = [\n  { id: \"checkout\", name: \"Checkout\", status: \"success\", duration: 4000 },\n  { id: \"lint\", name: \"Lint\", status: \"success\", duration: 21000, deps: [\"checkout\"] },\n  { id: \"test\", name: \"Unit tests\", status: \"success\", duration: 94000, deps: [\"checkout\"] },\n  { id: \"e2e\", name: \"End-to-end\", status: \"failed\", duration: 212000, deps: [\"test\"] },\n  { id: \"build\", name: \"Build image\", status: \"success\", duration: 58000, deps: [\"lint\", \"test\"] },\n  { id: \"deploy\", name: \"Deploy to staging\", status: \"skipped\", deps: [\"build\", \"e2e\"] },\n  { id: \"notify\", name: \"Notify team\", status: \"running\", deps: [\"deploy\"] },\n];\nconst UPTIME: UptimeDay[] = Array.from({ length: 60 }, (_, i) => {\n  const date = new Date(Date.now() - (59 - i) * 864e5);\n  if (i === 14) return { date, status: \"down\", uptime: 91.2, note: \"Database failover\" };\n  if (i === 15 || i === 41) return { date, status: \"degraded\", uptime: 99.1, note: \"Slow responses from the search service\" };\n  if (i === 3) return { date, status: \"unknown\" };\n  return { date, status: \"up\", uptime: 100 };\n});\nconst SLO_DAYS: SloDay[] = [2, 3, 1, 0, 4, 2, 31, 22, 6, 3, 2, 18].map((bad) => ({ total: 4000, bad }));\nconst INCIDENTS: Incident[] = [\n  { id: \"i3\", title: \"Checkout is slow for some customers\", severity: \"major\", status: \"monitoring\", start: minutesAgo(95), affected: [\"Checkout\", \"Payments\"],\n    updates: [\n      { at: minutesAgo(95), status: \"investigating\", text: \"We are seeing slow payment confirmations and are looking into it.\" },\n      { at: minutesAgo(70), status: \"identified\", text: \"A connection pool on the payments database was running out of connections.\" },\n      { at: minutesAgo(25), status: \"monitoring\", text: \"The pool size is raised and response times are back to normal. We are watching it.\" },\n    ] },\n  { id: \"i2\", title: \"Email receipts delayed\", severity: \"minor\", status: \"resolved\", start: minutesAgo(60 * 30), end: minutesAgo(60 * 28), affected: [\"Email\"],\n    updates: [\n      { at: minutesAgo(60 * 30), status: \"investigating\", text: \"Receipts are arriving about 20 minutes late.\" },\n      { at: minutesAgo(60 * 28), status: \"resolved\", text: \"The mail queue has drained.\" },\n    ] },\n  { id: \"i1\", title: \"Dashboard unavailable\", severity: \"critical\", status: \"resolved\", start: minutesAgo(60 * 24 * 6), end: minutesAgo(60 * 24 * 6 - 47), affected: [\"Dashboard\", \"API\"] },\n];\n\nexport function SloBurnDownExample() {\n  return <SloBurnDown label=\"Checkout availability\" target={99.9} windowDays={30} days={SLO_DAYS} />;\n}",
+   "props": [
+    {
+     "component": "SloBurnDown",
+     "name": "days",
+     "type": "SloDay[]",
+     "required": true,
+     "default": null,
+     "description": "One entry per elapsed day, oldest first, with total and bad counts."
+    },
+    {
+     "component": "SloBurnDown",
+     "name": "target",
+     "type": "number",
+     "required": true,
+     "default": null,
+     "description": "The objective as a percentage, for example 99.9."
+    },
+    {
+     "component": "SloBurnDown",
+     "name": "height",
+     "type": "number",
+     "required": false,
+     "default": "240",
+     "description": "Chart height in pixels."
+    },
+    {
+     "component": "SloBurnDown",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "Error budget",
+     "description": "Title and accessible name."
+    },
+    {
+     "component": "SloBurnDown",
+     "name": "windowDays",
+     "type": "number",
+     "required": false,
+     "default": "30",
+     "description": "Length of the window in days."
+    }
+   ],
+   "a11y": [
+    "A sentence under the chart states what is left, the burn rate and when the budget runs out, and it is a live region.",
+    "The chart is focusable: left and right arrows read each day, Home and End jump to the ends, Escape returns to the summary.",
+    "The badge says On track, Burning fast or Exhausted in words."
+   ]
+  },
+  {
+   "name": "IncidentTimeline",
+   "group": "Ops",
+   "summary": "A list of incidents, newest first, each opening to the updates posted while it was handled.",
+   "when": "Status pages and post-incident reviews. Open incidents start expanded; set defaultOpen to “all” or “none” to change that. Updates are shown oldest first so they read as a story.",
+   "instead": "Timeline for events that are not incidents. Table when comparing many incidents by column.",
+   "doc": "components/IncidentTimeline.md",
+   "imports": [
+    "IncidentTimeline",
+    "UptimeDay",
+    "PipelineStep",
+    "SloDay",
+    "Incident"
+   ],
+   "example": "import { IncidentTimeline } from \"@psbailey/tidewater\";\nimport type { UptimeDay, PipelineStep, SloDay, Incident } from \"@psbailey/tidewater\";\n\nconst minutesAgo = (m: number) => new Date(Date.now() - m * 60000);\nconst STEPS: PipelineStep[] = [\n  { id: \"checkout\", name: \"Checkout\", status: \"success\", duration: 4000 },\n  { id: \"lint\", name: \"Lint\", status: \"success\", duration: 21000, deps: [\"checkout\"] },\n  { id: \"test\", name: \"Unit tests\", status: \"success\", duration: 94000, deps: [\"checkout\"] },\n  { id: \"e2e\", name: \"End-to-end\", status: \"failed\", duration: 212000, deps: [\"test\"] },\n  { id: \"build\", name: \"Build image\", status: \"success\", duration: 58000, deps: [\"lint\", \"test\"] },\n  { id: \"deploy\", name: \"Deploy to staging\", status: \"skipped\", deps: [\"build\", \"e2e\"] },\n  { id: \"notify\", name: \"Notify team\", status: \"running\", deps: [\"deploy\"] },\n];\nconst UPTIME: UptimeDay[] = Array.from({ length: 60 }, (_, i) => {\n  const date = new Date(Date.now() - (59 - i) * 864e5);\n  if (i === 14) return { date, status: \"down\", uptime: 91.2, note: \"Database failover\" };\n  if (i === 15 || i === 41) return { date, status: \"degraded\", uptime: 99.1, note: \"Slow responses from the search service\" };\n  if (i === 3) return { date, status: \"unknown\" };\n  return { date, status: \"up\", uptime: 100 };\n});\nconst SLO_DAYS: SloDay[] = [2, 3, 1, 0, 4, 2, 31, 22, 6, 3, 2, 18].map((bad) => ({ total: 4000, bad }));\nconst INCIDENTS: Incident[] = [\n  { id: \"i3\", title: \"Checkout is slow for some customers\", severity: \"major\", status: \"monitoring\", start: minutesAgo(95), affected: [\"Checkout\", \"Payments\"],\n    updates: [\n      { at: minutesAgo(95), status: \"investigating\", text: \"We are seeing slow payment confirmations and are looking into it.\" },\n      { at: minutesAgo(70), status: \"identified\", text: \"A connection pool on the payments database was running out of connections.\" },\n      { at: minutesAgo(25), status: \"monitoring\", text: \"The pool size is raised and response times are back to normal. We are watching it.\" },\n    ] },\n  { id: \"i2\", title: \"Email receipts delayed\", severity: \"minor\", status: \"resolved\", start: minutesAgo(60 * 30), end: minutesAgo(60 * 28), affected: [\"Email\"],\n    updates: [\n      { at: minutesAgo(60 * 30), status: \"investigating\", text: \"Receipts are arriving about 20 minutes late.\" },\n      { at: minutesAgo(60 * 28), status: \"resolved\", text: \"The mail queue has drained.\" },\n    ] },\n  { id: \"i1\", title: \"Dashboard unavailable\", severity: \"critical\", status: \"resolved\", start: minutesAgo(60 * 24 * 6), end: minutesAgo(60 * 24 * 6 - 47), affected: [\"Dashboard\", \"API\"] },\n];\n\nexport function IncidentTimelineExample() {\n  return <IncidentTimeline incidents={INCIDENTS} />;\n}",
+   "props": [
+    {
+     "component": "IncidentTimeline",
+     "name": "incidents",
+     "type": "Incident[]",
+     "required": true,
+     "default": null,
+     "description": "The incidents: id, title, severity, status, start, optional end, affected and updates."
+    },
+    {
+     "component": "IncidentTimeline",
+     "name": "defaultOpen",
+     "type": "\"none\" | \"all\" | \"unresolved\"",
+     "required": false,
+     "default": "unresolved",
+     "description": "Which incidents start open: unresolved, all or none."
+    },
+    {
+     "component": "IncidentTimeline",
+     "name": "empty",
+     "type": "ReactNode",
+     "required": false,
+     "default": null,
+     "description": "Shown when the list is empty."
+    },
+    {
+     "component": "IncidentTimeline",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "Incidents",
+     "description": "Accessible name of the list."
+    },
+    {
+     "component": "IncidentTimeline",
+     "name": "now",
+     "type": "Date",
+     "required": false,
+     "default": null,
+     "description": "Time used to measure incidents still open."
+    }
+   ],
+   "a11y": [
+    "Each incident header is a button with aria-expanded.",
+    "Severity and state are written out, not only coloured.",
+    "Update times are real time elements."
    ]
   }
  ]

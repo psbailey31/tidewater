@@ -167,6 +167,14 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [EventCalendar](components/EventCalendar.md): Events in a month grid or a week with an hour scale.
 - [Gantt](components/Gantt.md): Tasks as bars on a timeline, with dependency arrows and a line for today.
 
+## Ops
+
+- [CronBuilder](components/CronBuilder.md): Build a cron schedule from presets or its five fields, and read it back in words with the next run times.
+- [PipelineGraph](components/PipelineGraph.md): The steps of a build or deploy run as boxes joined by arrows, with a status for each.
+- [UptimeBar](components/UptimeBar.md): A row of day segments showing whether a service was up, with the total percentage.
+- [SloBurnDown](components/SloBurnDown.md): Error-budget burn-down for a service-level objective, with an even-burn guide and a projection of today's pace.
+- [IncidentTimeline](components/IncidentTimeline.md): A list of incidents, newest first, each opening to the updates posted while it was handled.
+
 ## Dev tools
 
 - [JsonViewer](components/JsonViewer.md): A collapsible tree for any JSON value, with a filter box and copy-path buttons.
