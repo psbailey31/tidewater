@@ -534,5 +534,78 @@
       "data": "{ label, open, high, low, close }[].",
       "markers": "Moments to point out, such as releases."
     }
+  },
+  "TableMultiSort": {
+    "group": "Data",
+    "file": "tables",
+    "propsOf": [],
+    "summary": "Sort by several columns. Shift+click adds a column, and each sorted header shows its place.",
+    "when": "Lists where one column has many ties, such as region then total. Add multiSort, and read or control the list with sorts, defaultSorts and onSortsChange. onSortChange still reports the first column.",
+    "instead": "A single column sort needs no extra props: defaultSort and sort work as before.",
+    "a11y": [
+      "Shift+Enter on a header button adds it to the sort, the same as Shift+click. Each sorted header keeps aria-sort and shows its number.",
+      "Without Shift, a click sorts by that column alone."
+    ]
+  },
+  "TableColumns": {
+    "group": "Data",
+    "file": "tables",
+    "propsOf": [],
+    "summary": "Resize columns by dragging a header edge, and reorder them by dragging a grip. Both work from the keyboard.",
+    "when": "Wide tables where people want to see their own columns. Add resizable and reorderable. Keep the layout in your own state with columnWidths and columnOrder, so it can go into a saved view. Set resizable: false or movable: false on a column to lock it.",
+    "a11y": [
+      "The resize edge is a focusable separator. Left and right arrows change the width by 16px, or 64px with Shift. Double-click restores the original width.",
+      "The grip is a button: focus it and press the left or right arrow to move the column. The move is announced, for example “Region moved to position 2 of 6”.",
+      "Dragging with a pointer is an extra, not the only way."
+    ]
+  },
+  "TableGroups": {
+    "group": "Data",
+    "file": "tables",
+    "propsOf": [],
+    "summary": "Group rows under collapsible headers with a subtotal per column, and a totals row at the bottom.",
+    "when": "Rows with a natural category, such as region or owner. groupBy returns the group name. Give a column total: (rows) => value to fill its subtotal and the totals row. Groups appear in the order their first row appears in the sorted rows. Subtotals cover the whole group, including rows on other pages.",
+    "instead": "Filter tabs or a Select when people only ever look at one group at a time.",
+    "a11y": [
+      "Each group header has a button with aria-expanded, and a checkbox that selects the whole group (indeterminate when some are picked)."
+    ]
+  },
+  "TableBulkActions": {
+    "group": "Data",
+    "file": "tables",
+    "propsOf": [],
+    "summary": "A bar above the table with actions for the selected rows, and a link to select every row, not only the page.",
+    "when": "Delete, export, assign. Pass bulkActions as nodes, or as a function that receives { ids, rows, clear }. The bar shows only while rows are selected.",
+    "a11y": [
+      "The bar is a labelled region and the count is a live status, so the change is announced when the first row is ticked.",
+      "Select-all on the header covers the current page. “Select all N rows” in the bar covers every row."
+    ]
+  },
+  "TableViews": {
+    "group": "Data",
+    "file": "tables",
+    "propsOf": [
+      "SavedViews"
+    ],
+    "summary": "Save the current filters, sort, columns, order and widths under a name, and bring them back later.",
+    "when": "Tables people set up the same way each time. SavedViews shows the list and the save form; useSavedViews keeps them in localStorage. The state you save is whatever object you pass as current, so include search and filters as well as the table settings. The button says “changed” when the table no longer matches the active view.",
+    "props": {
+      "current": "The table setup now. A plain object; key order does not matter when comparing.",
+      "defaultState": "Adds a Default view entry that applies this state.",
+      "onApply": "Called with the saved state. Put it back into your table props.",
+      "onSave": "Called with a name and the current state. Return the new id to make that view active."
+    },
+    "hooks": "useSavedViews<V>(storageKey, initial?) → { views, onSave, onUpdate, onDelete }\n\nSpread the result into <SavedViews>. To store views on a server instead, skip the hook and pass your own views and callbacks."
+  },
+  "TableVirtual": {
+    "group": "Data",
+    "file": "tables",
+    "propsOf": [],
+    "summary": "Thousands of rows without slowdown: only the rows in view are drawn.",
+    "when": "Add virtual to DataTable, with a height and a rowHeight. Sorting, selection, multi-sort, grouping, totals and column changes still work. Rows share one height, so long text is cut off with an ellipsis. pageSize and expandable are ignored in this mode.",
+    "instead": "pageSize for most tables. VirtualTable is the lighter component when you need no sorting or selection.",
+    "a11y": [
+      "The scrolling area is a focusable region named “Table, N rows”. Rows carry aria-rowindex, so screen readers announce their real position."
+    ]
   }
 }

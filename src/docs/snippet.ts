@@ -11,7 +11,7 @@ export type Meta = {
   template?: boolean;
 };
 
-const TYPE_EXPORTS = ["Option", "DateRange", "MenuGroup", "DataColumn", "Column", "TreeNode", "Command", "MenuItem", "IconName", "Status", "AccordionItem", "TimelineItem", "RangePreset", "Series", "ConfirmOptions", "Strings", "TabItem", "MapMarker", "IllustrationName", "SortState", "MapGroup", "WorldShapes", "CountryShape", "RegionShape", "MapLine", "LatLon", "NotificationItem", "NavbarItem", "SankeyLink", "MediaTrack", "MediaChapter", "ThemeChoice", "MapTone", "ZoomState", "City", "CityData", "ClockZone", "GridItem", "DashboardWidget", "SummaryOptions", "ChartMarker", "ChartRange", "RangePresetId", "LiveData", "Presence", "AvatarProps", "IconAnimation", "IconColor"];
+const TYPE_EXPORTS = ["Option", "DateRange", "MenuGroup", "DataColumn", "Column", "TreeNode", "Command", "MenuItem", "IconName", "Status", "AccordionItem", "TimelineItem", "RangePreset", "Series", "ConfirmOptions", "Strings", "TabItem", "MapMarker", "IllustrationName", "SortState", "MapGroup", "WorldShapes", "CountryShape", "RegionShape", "MapLine", "LatLon", "NotificationItem", "NavbarItem", "SankeyLink", "MediaTrack", "MediaChapter", "ThemeChoice", "MapTone", "ZoomState", "City", "CityData", "ClockZone", "GridItem", "DashboardWidget", "SummaryOptions", "ChartMarker", "ChartRange", "RangePresetId", "LiveData", "Presence", "AvatarProps", "IconAnimation", "IconColor", "SortKey", "SavedView", "BulkContext"];
 const REACT_TYPES = ["ReactNode", "CSSProperties", "FormEvent"];
 const OTHER: Record<string, string> = { useForm: "react-hook-form" };
 export const PACKAGE = "@psbailey/tidewater";

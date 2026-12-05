@@ -315,7 +315,7 @@
       "DataTable",
       "TableHeader"
     ],
-    "summary": "Table with sortable columns, row selection, pagination, hidden columns, compact density, loading and empty states.",
+    "summary": "Table with sortable columns, row selection, pagination, hidden columns, compact density, loading and empty states. Also: multi-column sort, resizable and reorderable columns, groups with subtotals, a bulk-action bar and virtual rows (see the Table pages).",
     "instead": "Table for simple read-only lists.",
     "a11y": [
       "Sortable headers are buttons with aria-sort. A click cycles: first direction, the other direction, unsorted.",

@@ -114,7 +114,7 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 
 ## Data
 
-- [DataTable](components/DataTable.md): Table with sortable columns, row selection, pagination, hidden columns, compact density, loading and empty states.
+- [DataTable](components/DataTable.md): Table with sortable columns, row selection, pagination, hidden columns, compact density, loading and empty states. Also: multi-column sort, resizable and reorderable columns, groups with subtotals, a bulk-action bar and virtual rows (see the Table pages).
 - [Table](components/Table.md): A simple read-only table.
 - [Feed](components/Feed.md): An activity list: what happened, details and when.
 - [TableToolbar](components/TableToolbar.md): The bar above a table: search, filters and actions.
@@ -127,6 +127,12 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [TableInlineEdit](components/TableInlineEdit.md): Edit a DataTable cell in place: text, number or a select, with validation and async saving.
 - [TableCardsAndExport](components/TableCardsAndExport.md): Three DataTable options: a sticky first column, rows as cards on phones, and CSV export.
 - [LiveData](components/LiveData.md): Data that refreshes on a timer: numbers count to their new value, charts glide instead of jumping, and the page says how fresh the data is.
+- [TableMultiSort](components/TableMultiSort.md): Sort by several columns. Shift+click adds a column, and each sorted header shows its place.
+- [TableColumns](components/TableColumns.md): Resize columns by dragging a header edge, and reorder them by dragging a grip. Both work from the keyboard.
+- [TableGroups](components/TableGroups.md): Group rows under collapsible headers with a subtotal per column, and a totals row at the bottom.
+- [TableBulkActions](components/TableBulkActions.md): A bar above the table with actions for the selected rows, and a link to select every row, not only the page.
+- [TableViews](components/TableViews.md): Save the current filters, sort, columns, order and widths under a name, and bring them back later.
+- [TableVirtual](components/TableVirtual.md): Thousands of rows without slowdown: only the rows in view are drawn.
 
 ## Data sets
 

@@ -2,6 +2,24 @@
 
 All notable changes to `@psbailey/tidewater`. Versions follow [semver](https://semver.org); before 1.0, a minor version can change APIs.
 
+## 0.14.0 — 2026-12-05
+
+### Added
+- **DataTable, bigger.** All new props are optional; existing tables behave as before.
+  - `multiSort`: Shift+click (or Shift+Enter) adds a sort column; headers show their number. `sorts`, `defaultSorts`, `onSortsChange`. `sort` and `onSortChange` still work for one column.
+  - `resizable` and `reorderable`: drag a header edge or grip, or use the arrow keys. `columnWidths`, `columnOrder` (and `on…Change`) so the layout can be saved. Per-column `resizable: false` and `movable: false`.
+  - `groupBy` with collapsible group headers, per-column `total` for subtotals, `showTotals` for a totals row, `groupsStartClosed`, `groupLabel`. A group checkbox selects the whole group.
+  - `bulkActions`: a bar above the table while rows are selected, with "Select all N rows".
+  - `virtual` (with `height`, `rowHeight`): draws only the rows in view.
+- `SavedViews` and `useSavedViews`: save, apply, update and delete named table setups; shows when the table no longer matches the active view.
+- New `Strings` keys for all of the above. `SortKey`, `SavedView` and `BulkContext` types.
+- Six docs pages: TableMultiSort, TableColumns, TableGroups, TableBulkActions, TableViews, TableVirtual.
+- `TableHeader` takes `priority`, `children` and `thProps`.
+
+### Notes
+- With `virtual`, `pageSize` and `expandable` are ignored.
+- Group subtotals cover the whole group, including rows on other pages.
+
 ## 0.13.0 — 2026-12-05
 
 ### Added

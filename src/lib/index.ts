@@ -25,8 +25,12 @@ export type { Status } from "./display";
 export { Menu, Popover, Drawer, CommandPalette, useHotkey } from "./overlays";
 export type { MenuItem, Command } from "./overlays";
 
-export { Sidebar, NavGroup, NavItem, Tree, TableHeader, DataTable } from "./navigation";
-export type { TreeNode, DataColumn, SortState } from "./navigation";
+export { Sidebar, NavGroup, NavItem, Tree, TableHeader } from "./navigation";
+export type { TreeNode, DataColumn, SortState, SortKey } from "./navigation";
+export { DataTable } from "./datatable";
+export type { BulkContext } from "./datatable";
+export { SavedViews, useSavedViews } from "./tableviews";
+export type { SavedView } from "./tableviews";
 
 export { Head, Banner, StatTile, RunBars, Stepper, ChoiceCard, Pagination, Filter, Feed } from "./kit";
 

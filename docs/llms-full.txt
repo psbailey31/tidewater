@@ -130,7 +130,7 @@ function ThemeSwitch() {
 | `font` | `string` | – | CSS font-family for body text, such as `"Atkinson Hyperlegible", system-ui, sans-serif`. Load the font yourself. |
 | `fullHeight` | `boolean` | – | Makes the wrapper at least the viewport height. |
 | `radius` | `"none" \| "small" \| "medium" \| "large"` | `medium` | Scales every corner radius together. |
-| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 39 more ...; resize: string; }>` | – | Replaces some or all of the kit's interface text, for translation or rewording. |
+| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 58 more ...; resize: string; }>` | – | Replaces some or all of the kit's interface text, for translation or rewording. |
 | `style` | `CSSProperties` | – | Inline styles for the wrapper. |
 | `theme` | `ThemeName \| "system"` | `dusk` | dusk (dark), sand (light) or system. |
 
@@ -2109,7 +2109,7 @@ export function CommandPaletteExample() {
 
 # DataTable
 
-Table with sortable columns, row selection, pagination, hidden columns, compact density, loading and empty states.
+Table with sortable columns, row selection, pagination, hidden columns, compact density, loading and empty states. Also: multi-column sort, resizable and reorderable columns, groups with subtotals, a bulk-action bar and virtual rows (see the Table pages).
 
 **Use it for:** You choose which columns sort and by what. Give a column sort: (row) => value to sort by that value (text sorts naturally, dates by time, empty values last), or compare: (a, b) => number for a custom order such as failed before running before done. Columns with neither are not sortable. firstDir picks the first-click direction.
 
@@ -2156,24 +2156,44 @@ export function DataTableExample() {
 | `columns` (required) | `DataColumn<R>[]` | – | { key, header, render, sort?, compare?, firstDir?, align?, width? }[]. header is the column title. |
 | `rowKey` (required) | `(r: R) => string` | – | Returns a stable unique key for a row. |
 | `rows` (required) | `R[]` | – | The data, one object per row. |
+| `bulkActions` | `ReactNode \| ((ctx: BulkContext<R>) => ReactNode)` | – | Shown above the table while rows are selected. Give nodes, or a function that receives the selected rows and a clear() function. |
 | `cards` | `boolean` | – | Below 640px, shows each row as a card with labelled fields. |
+| `columnOrder` | `string[]` | – | Column keys in display order. Pass with onColumnOrderChange to control it. Keys you leave out go last. |
+| `columnWidths` | `Record<string, number>` | – | Column widths in pixels by column key. Pass with onColumnWidthsChange to control them, or save them in a view. |
+| `defaultColumnOrder` | `string[]` | – |  |
 | `defaultSort` | `SortState` | `null` | Sort when the table first shows: { key, dir }. |
+| `defaultSorts` | `SortKey[]` | – | Sort list applied when the table first shows. |
 | `density` | `"comfortable" \| "compact"` | `comfortable` | compact tightens row padding. |
 | `empty` | `ReactNode` | – | Shown instead of rows when there are none. |
 | `expandable` | `((r: R) => ReactNode)` | – | Detail shown under a row when its chevron is opened. |
+| `groupBy` | `((r: R) => string)` | – | Groups rows that return the same text, in the order each group first appears. Each group gets a header row you can collapse. |
+| `groupLabel` | `((key: string, rows: R[]) => ReactNode)` | – | Text for a group's header row. Receives the key and all rows in the group. Default: the key and a count. |
+| `groupsStartClosed` | `boolean` | – | Start with every group collapsed. |
+| `height` | `number` | `420` | Height of the scrolling area when `virtual`, in pixels. Default 420. |
 | `hiddenColumns` | `string[]` | – | Column keys to hide. Pair with <ColumnToggle> to let people choose. |
 | `loading` | `boolean` | – | Shows skeleton rows. |
 | `manualSort` | `boolean` | – | Rows are already sorted by your server; the table only reports clicks. |
+| `minColumnWidth` | `number` | `64` | Narrowest a column can be made, in pixels. Default 64. |
+| `multiSort` | `boolean` | – | Lets people hold Shift and click more headers to sort by several columns. Each sorted header shows its position. |
+| `onColumnOrderChange` | `((order: string[]) => void)` | – |  |
+| `onColumnWidthsChange` | `((widths: Record<string, number>) => void)` | – |  |
 | `onPageChange` | `((page: number) => void)` | – |  |
 | `onRowClick` | `((r: R) => void)` | – |  |
 | `onSelectChange` | `((ids: string[]) => void)` | – | Called with the selected row keys. |
 | `onSortChange` | `((sort: SortState) => void)` | – | Called with { key, dir } or null when a header is clicked. |
+| `onSortsChange` | `((sorts: SortKey[]) => void)` | – |  |
 | `page` | `number` | – | Current page, starting at 1. Pass with onPageChange to control it; otherwise the table keeps its own. |
 | `pageSize` | `number` | – | Rows per page. Adds pagination under the table. Leave out to show every row. |
+| `reorderable` | `boolean` | – | Adds a grip to each header. Drag it to move the column, or focus it and press the left and right arrow keys. |
+| `resizable` | `boolean` | – | Adds a drag handle to each header's right edge. Arrow keys resize it when focused. Double-click restores the original width. |
+| `rowHeight` | `number` | `40` | Row height when `virtual`, in pixels. Default 40. |
 | `selectable` | `boolean` | – | Adds a checkbox column. |
 | `selected` | `string[]` | – | Id of the selected entry. |
+| `showTotals` | `boolean` | – | Adds a totals row under the table, using each column's `total`. |
 | `sort` | `SortState` | – | Controlled sort. Pair with onSortChange. |
+| `sorts` | `SortKey[]` | – | Current sort as a list, first entry first. Pass with onSortsChange to control it. Takes the place of `sort`. |
 | `stickyFirst` | `boolean` | – | Keeps the first column in view while the table scrolls sideways. |
+| `virtual` | `boolean` | – | Draws only the rows in view, so thousands of rows stay fast. Rows share one height; long text is cut off with an ellipsis. Ignores pageSize and expandable. |
 
 ## TableHeader props
 
@@ -2181,9 +2201,12 @@ export function DataTableExample() {
 |---|---|---|---|
 | `label` (required) | `string` | – | Accessible name. |
 | `align` | `"left" \| "right"` | – | Which edge the panel lines up with. |
+| `children` | `ReactNode` | – | Extra controls placed after the label, such as a resize handle. |
 | `dir` | `"desc" \| "asc" \| null` | – | Current sort direction, or null. |
-| `onSort` | `(() => void)` | – | Called when the header is pressed. |
+| `onSort` | `((e: MouseEvent<HTMLButtonElement, MouseEvent>) => void)` | – | Called when the header is pressed. |
+| `priority` | `number` | – | Position in a multi-column sort (1, 2, 3…). Shown as a small number next to the arrow. |
 | `sortable` | `boolean` | – | Shows the sort control. |
+| `thProps` | `(ThHTMLAttributes<HTMLTableCellElement> & { [data: `data-${string}`]: string; })` | – | Extra attributes for the <th>. |
 
 ## Keyboard and accessibility
 
@@ -2584,7 +2607,7 @@ export function StringsExample() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 39 more ...; resize: string; }>` | – | Partial<Strings>. Only the keys you pass change; the rest fall back to the parent or to English. |
+| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 58 more ...; resize: string; }>` | – | Partial<Strings>. Only the keys you pass change; the rest fall back to the parent or to English. |
 
 ## Hook
 
@@ -6598,3 +6621,356 @@ export function CandlestickChartExample() {
 - Focus the chart and use Left and Right. The readout gives open, high, low, close and the change.
 - Up and down differ by body fill as well as colour.
 - Screen readers always get a plain-English summary; the summary prop shows it as text.
+
+
+---
+
+# TableMultiSort
+
+Sort by several columns. Shift+click adds a column, and each sorted header shows its place.
+
+**Use it for:** Lists where one column has many ties, such as region then total. Add multiSort, and read or control the list with sorts, defaultSorts and onSortsChange. onSortChange still reports the first column.
+
+**Use something else:** A single column sort needs no extra props: defaultSort and sort work as before.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { DataTable, StatusChip } from "@psbailey/tidewater";
+import type { DataColumn, Status, SortKey } from "@psbailey/tidewater";
+
+type Order = { id: string; customer: string; region: string; status: Status; items: number; total: number; placed: Date };
+const PROVINCES = ["Leinster", "Munster", "Connacht", "Ulster"];
+const CUSTOMERS = ["Harbour Logistics", "Northwind Foods", "Bluefin Analytics", "Copperleaf Studio", "Tern Energy", "Glenmore Dairy", "Slate & Sons", "Kestrel Print"];
+const STATUSES: Status[] = ["done", "running", "paused", "failed"];
+const ORDERS: Order[] = Array.from({ length: 14 }, (_, i) => ({
+  id: `O-${2001 + i}`, customer: CUSTOMERS[i % CUSTOMERS.length], region: PROVINCES[(i * 3) % PROVINCES.length], status: STATUSES[(i * 5) % STATUSES.length],
+  items: 2 + ((i * 7) % 19), total: 180 + ((i * 937) % 4200), placed: new Date(2026, 10, 1 + i),
+}));
+const eur = (n: number) => n.toLocaleString("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const sum = (rows: Order[], f: (o: Order) => number) => rows.reduce((s, r) => s + f(r), 0);
+const ORDER_COLUMNS: DataColumn<Order>[] = [
+  { key: "id", header: "Order", render: (r) => r.id, sort: (r) => r.id },
+  { key: "customer", header: "Customer", render: (r) => r.customer, sort: (r) => r.customer },
+  { key: "region", header: "Region", render: (r) => r.region, sort: (r) => r.region },
+  { key: "status", header: "Status", render: (r) => <StatusChip status={r.status} />, sort: (r) => r.status },
+  { key: "items", header: "Items", align: "right", render: (r) => r.items, sort: (r) => r.items, total: (rows) => sum(rows, (o) => o.items) },
+  { key: "total", header: "Total", align: "right", render: (r) => eur(r.total), sort: (r) => r.total, firstDir: "desc", total: (rows) => eur(sum(rows, (o) => o.total)) },
+];
+
+export function TableMultiSortExample() {
+  const [sorts, setSorts] = useState<SortKey[]>([{ key: "region", dir: "asc" }, { key: "total", dir: "desc" }]);
+  return (
+    <div style={{ display: "grid", gap: 10 }}>
+      <p className="tw-sub">Click a header to sort by it alone. Hold Shift and click to add another column. Each header shows its place in the order.</p>
+      <DataTable columns={ORDER_COLUMNS} rows={ORDERS} rowKey={(r) => r.id} multiSort sorts={sorts} onSortsChange={setSorts} />
+    </div>
+  );
+}
+```
+
+## Keyboard and accessibility
+
+- Shift+Enter on a header button adds it to the sort, the same as Shift+click. Each sorted header keeps aria-sort and shows its number.
+- Without Shift, a click sorts by that column alone.
+
+
+---
+
+# TableColumns
+
+Resize columns by dragging a header edge, and reorder them by dragging a grip. Both work from the keyboard.
+
+**Use it for:** Wide tables where people want to see their own columns. Add resizable and reorderable. Keep the layout in your own state with columnWidths and columnOrder, so it can go into a saved view. Set resizable: false or movable: false on a column to lock it.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { Button, DataTable, StatusChip } from "@psbailey/tidewater";
+import type { DataColumn, Status } from "@psbailey/tidewater";
+
+type Order = { id: string; customer: string; region: string; status: Status; items: number; total: number; placed: Date };
+const PROVINCES = ["Leinster", "Munster", "Connacht", "Ulster"];
+const CUSTOMERS = ["Harbour Logistics", "Northwind Foods", "Bluefin Analytics", "Copperleaf Studio", "Tern Energy", "Glenmore Dairy", "Slate & Sons", "Kestrel Print"];
+const STATUSES: Status[] = ["done", "running", "paused", "failed"];
+const ORDERS: Order[] = Array.from({ length: 14 }, (_, i) => ({
+  id: `O-${2001 + i}`, customer: CUSTOMERS[i % CUSTOMERS.length], region: PROVINCES[(i * 3) % PROVINCES.length], status: STATUSES[(i * 5) % STATUSES.length],
+  items: 2 + ((i * 7) % 19), total: 180 + ((i * 937) % 4200), placed: new Date(2026, 10, 1 + i),
+}));
+const eur = (n: number) => n.toLocaleString("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const sum = (rows: Order[], f: (o: Order) => number) => rows.reduce((s, r) => s + f(r), 0);
+const ORDER_COLUMNS: DataColumn<Order>[] = [
+  { key: "id", header: "Order", render: (r) => r.id, sort: (r) => r.id },
+  { key: "customer", header: "Customer", render: (r) => r.customer, sort: (r) => r.customer },
+  { key: "region", header: "Region", render: (r) => r.region, sort: (r) => r.region },
+  { key: "status", header: "Status", render: (r) => <StatusChip status={r.status} />, sort: (r) => r.status },
+  { key: "items", header: "Items", align: "right", render: (r) => r.items, sort: (r) => r.items, total: (rows) => sum(rows, (o) => o.items) },
+  { key: "total", header: "Total", align: "right", render: (r) => eur(r.total), sort: (r) => r.total, firstDir: "desc", total: (rows) => eur(sum(rows, (o) => o.total)) },
+];
+
+export function TableColumnsExample() {
+  const [widths, setWidths] = useState<Record<string, number>>({});
+  const [order, setOrder] = useState<string[]>([]);
+  return (
+    <div style={{ display: "grid", gap: 10 }}>
+      <p className="tw-sub">Drag the edge of a header to resize it, or focus the edge and use the arrow keys. Drag the dots on a header to move it, or focus them and use the arrow keys.</p>
+      <DataTable columns={ORDER_COLUMNS} rows={ORDERS.slice(0, 6)} rowKey={(r) => r.id} resizable reorderable
+        columnWidths={widths} onColumnWidthsChange={setWidths} columnOrder={order} onColumnOrderChange={setOrder} />
+      <div className="row">
+        <Button size="sm" onClick={() => { setWidths({}); setOrder([]); }}>Reset layout</Button>
+      </div>
+    </div>
+  );
+}
+```
+
+## Keyboard and accessibility
+
+- The resize edge is a focusable separator. Left and right arrows change the width by 16px, or 64px with Shift. Double-click restores the original width.
+- The grip is a button: focus it and press the left or right arrow to move the column. The move is announced, for example “Region moved to position 2 of 6”.
+- Dragging with a pointer is an extra, not the only way.
+
+
+---
+
+# TableGroups
+
+Group rows under collapsible headers with a subtotal per column, and a totals row at the bottom.
+
+**Use it for:** Rows with a natural category, such as region or owner. groupBy returns the group name. Give a column total: (rows) => value to fill its subtotal and the totals row. Groups appear in the order their first row appears in the sorted rows. Subtotals cover the whole group, including rows on other pages.
+
+**Use something else:** Filter tabs or a Select when people only ever look at one group at a time.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { DataTable, StatusChip } from "@psbailey/tidewater";
+import type { DataColumn, Status } from "@psbailey/tidewater";
+
+type Order = { id: string; customer: string; region: string; status: Status; items: number; total: number; placed: Date };
+const PROVINCES = ["Leinster", "Munster", "Connacht", "Ulster"];
+const CUSTOMERS = ["Harbour Logistics", "Northwind Foods", "Bluefin Analytics", "Copperleaf Studio", "Tern Energy", "Glenmore Dairy", "Slate & Sons", "Kestrel Print"];
+const STATUSES: Status[] = ["done", "running", "paused", "failed"];
+const ORDERS: Order[] = Array.from({ length: 14 }, (_, i) => ({
+  id: `O-${2001 + i}`, customer: CUSTOMERS[i % CUSTOMERS.length], region: PROVINCES[(i * 3) % PROVINCES.length], status: STATUSES[(i * 5) % STATUSES.length],
+  items: 2 + ((i * 7) % 19), total: 180 + ((i * 937) % 4200), placed: new Date(2026, 10, 1 + i),
+}));
+const eur = (n: number) => n.toLocaleString("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const sum = (rows: Order[], f: (o: Order) => number) => rows.reduce((s, r) => s + f(r), 0);
+const ORDER_COLUMNS: DataColumn<Order>[] = [
+  { key: "id", header: "Order", render: (r) => r.id, sort: (r) => r.id },
+  { key: "customer", header: "Customer", render: (r) => r.customer, sort: (r) => r.customer },
+  { key: "region", header: "Region", render: (r) => r.region, sort: (r) => r.region },
+  { key: "status", header: "Status", render: (r) => <StatusChip status={r.status} />, sort: (r) => r.status },
+  { key: "items", header: "Items", align: "right", render: (r) => r.items, sort: (r) => r.items, total: (rows) => sum(rows, (o) => o.items) },
+  { key: "total", header: "Total", align: "right", render: (r) => eur(r.total), sort: (r) => r.total, firstDir: "desc", total: (rows) => eur(sum(rows, (o) => o.total)) },
+];
+
+export function TableGroupsExample() {
+  const [selected, setSelected] = useState<string[]>([]);
+  return (
+    <DataTable columns={ORDER_COLUMNS} rows={ORDERS} rowKey={(r) => r.id} selectable selected={selected} onSelectChange={setSelected}
+      groupBy={(r) => r.region} showTotals defaultSorts={[{ key: "total", dir: "desc" }]} />
+  );
+}
+```
+
+## Keyboard and accessibility
+
+- Each group header has a button with aria-expanded, and a checkbox that selects the whole group (indeterminate when some are picked).
+
+
+---
+
+# TableBulkActions
+
+A bar above the table with actions for the selected rows, and a link to select every row, not only the page.
+
+**Use it for:** Delete, export, assign. Pass bulkActions as nodes, or as a function that receives { ids, rows, clear }. The bar shows only while rows are selected.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { Button, DataTable, Icon, StatusChip } from "@psbailey/tidewater";
+import type { DataColumn, Status } from "@psbailey/tidewater";
+
+type Order = { id: string; customer: string; region: string; status: Status; items: number; total: number; placed: Date };
+const PROVINCES = ["Leinster", "Munster", "Connacht", "Ulster"];
+const CUSTOMERS = ["Harbour Logistics", "Northwind Foods", "Bluefin Analytics", "Copperleaf Studio", "Tern Energy", "Glenmore Dairy", "Slate & Sons", "Kestrel Print"];
+const STATUSES: Status[] = ["done", "running", "paused", "failed"];
+const ORDERS: Order[] = Array.from({ length: 14 }, (_, i) => ({
+  id: `O-${2001 + i}`, customer: CUSTOMERS[i % CUSTOMERS.length], region: PROVINCES[(i * 3) % PROVINCES.length], status: STATUSES[(i * 5) % STATUSES.length],
+  items: 2 + ((i * 7) % 19), total: 180 + ((i * 937) % 4200), placed: new Date(2026, 10, 1 + i),
+}));
+const eur = (n: number) => n.toLocaleString("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const sum = (rows: Order[], f: (o: Order) => number) => rows.reduce((s, r) => s + f(r), 0);
+const ORDER_COLUMNS: DataColumn<Order>[] = [
+  { key: "id", header: "Order", render: (r) => r.id, sort: (r) => r.id },
+  { key: "customer", header: "Customer", render: (r) => r.customer, sort: (r) => r.customer },
+  { key: "region", header: "Region", render: (r) => r.region, sort: (r) => r.region },
+  { key: "status", header: "Status", render: (r) => <StatusChip status={r.status} />, sort: (r) => r.status },
+  { key: "items", header: "Items", align: "right", render: (r) => r.items, sort: (r) => r.items, total: (rows) => sum(rows, (o) => o.items) },
+  { key: "total", header: "Total", align: "right", render: (r) => eur(r.total), sort: (r) => r.total, firstDir: "desc", total: (rows) => eur(sum(rows, (o) => o.total)) },
+];
+
+export function TableBulkActionsExample() {
+  const [rows, setRows] = useState(ORDERS);
+  const [selected, setSelected] = useState<string[]>([]);
+  return (
+    <DataTable columns={ORDER_COLUMNS} rows={rows} rowKey={(r) => r.id} pageSize={5} selectable selected={selected} onSelectChange={setSelected}
+      bulkActions={({ ids, clear }) => (
+        <>
+          <Button size="sm" icon={<Icon name="download" />} onClick={() => clear()}>Export</Button>
+          <Button size="sm" variant="danger" icon={<Icon name="trash" />} onClick={() => { setRows((rs) => rs.filter((r) => !ids.includes(r.id))); clear(); }}>Delete</Button>
+        </>
+      )} />
+  );
+}
+```
+
+## Keyboard and accessibility
+
+- The bar is a labelled region and the count is a live status, so the change is announced when the first row is ticked.
+- Select-all on the header covers the current page. “Select all N rows” in the bar covers every row.
+
+
+---
+
+# TableViews
+
+Save the current filters, sort, columns, order and widths under a name, and bring them back later.
+
+**Use it for:** Tables people set up the same way each time. SavedViews shows the list and the save form; useSavedViews keeps them in localStorage. The state you save is whatever object you pass as current, so include search and filters as well as the table settings. The button says “changed” when the table no longer matches the active view.
+
+## Example
+
+```tsx
+import { useState, useMemo } from "react";
+import { ColumnToggle, DataTable, SavedViews, StatusChip, TableToolbar, useSavedViews } from "@psbailey/tidewater";
+import type { DataColumn, Status, SortKey } from "@psbailey/tidewater";
+
+type Order = { id: string; customer: string; region: string; status: Status; items: number; total: number; placed: Date };
+const PROVINCES = ["Leinster", "Munster", "Connacht", "Ulster"];
+const CUSTOMERS = ["Harbour Logistics", "Northwind Foods", "Bluefin Analytics", "Copperleaf Studio", "Tern Energy", "Glenmore Dairy", "Slate & Sons", "Kestrel Print"];
+const STATUSES: Status[] = ["done", "running", "paused", "failed"];
+const ORDERS: Order[] = Array.from({ length: 14 }, (_, i) => ({
+  id: `O-${2001 + i}`, customer: CUSTOMERS[i % CUSTOMERS.length], region: PROVINCES[(i * 3) % PROVINCES.length], status: STATUSES[(i * 5) % STATUSES.length],
+  items: 2 + ((i * 7) % 19), total: 180 + ((i * 937) % 4200), placed: new Date(2026, 10, 1 + i),
+}));
+const eur = (n: number) => n.toLocaleString("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const sum = (rows: Order[], f: (o: Order) => number) => rows.reduce((s, r) => s + f(r), 0);
+const ORDER_COLUMNS: DataColumn<Order>[] = [
+  { key: "id", header: "Order", render: (r) => r.id, sort: (r) => r.id },
+  { key: "customer", header: "Customer", render: (r) => r.customer, sort: (r) => r.customer },
+  { key: "region", header: "Region", render: (r) => r.region, sort: (r) => r.region },
+  { key: "status", header: "Status", render: (r) => <StatusChip status={r.status} />, sort: (r) => r.status },
+  { key: "items", header: "Items", align: "right", render: (r) => r.items, sort: (r) => r.items, total: (rows) => sum(rows, (o) => o.items) },
+  { key: "total", header: "Total", align: "right", render: (r) => eur(r.total), sort: (r) => r.total, firstDir: "desc", total: (rows) => eur(sum(rows, (o) => o.total)) },
+];
+
+type OrderView = { sorts: SortKey[]; hidden: string[]; order: string[]; widths: Record<string, number>; search: string };
+const DEFAULT_VIEW: OrderView = { sorts: [], hidden: [], order: [], widths: {}, search: "" };
+
+export function TableViewsExample() {
+  const [view, setView] = useState<OrderView>(DEFAULT_VIEW);
+  const saved = useSavedViews<OrderView>("orders-example", [
+    { id: "big", name: "Biggest orders", state: { ...DEFAULT_VIEW, sorts: [{ key: "total", dir: "desc" }], hidden: ["items"] } },
+  ]);
+  const patch = (p: Partial<OrderView>) => setView((v) => ({ ...v, ...p }));
+  const rows = useMemo(() => ORDERS.filter((r) => `${r.customer} ${r.region}`.toLowerCase().includes(view.search.toLowerCase())), [view.search]);
+  return (
+    <div>
+      <TableToolbar search={{ value: view.search, onChange: (search) => patch({ search }), placeholder: "Search customer or region" }}
+        actions={(
+          <>
+            <ColumnToggle columns={ORDER_COLUMNS} hidden={view.hidden} onChange={(hidden) => patch({ hidden })} locked={["id"]} />
+            <SavedViews {...saved} current={view} defaultState={DEFAULT_VIEW} onApply={(state) => setView(state)} />
+          </>
+        )} />
+      <DataTable columns={ORDER_COLUMNS} rows={rows} rowKey={(r) => r.id} multiSort resizable reorderable
+        sorts={view.sorts} onSortsChange={(sorts) => patch({ sorts })} hiddenColumns={view.hidden}
+        columnOrder={view.order} onColumnOrderChange={(order) => patch({ order })}
+        columnWidths={view.widths} onColumnWidthsChange={(widths) => patch({ widths })} />
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `current` (required) | `V` | – | The table setup now. A plain object; key order does not matter when comparing. |
+| `onApply` (required) | `(state: V, view: SavedView<V> \| null) => void` | – | Called with the saved state. Put it back into your table props. |
+| `onSave` (required) | `(name: string, state: V) => string \| void` | – | Called with a name and the current state. Return the new id to make that view active. |
+| `views` (required) | `SavedView<V>[]` | – |  |
+| `defaultState` | `V` | – | Adds a Default view entry that applies this state. |
+| `onDelete` | `((id: string) => void)` | – |  |
+| `onUpdate` | `((id: string, state: V) => void)` | – |  |
+
+## Hook
+
+```ts
+useSavedViews<V>(storageKey, initial?) → { views, onSave, onUpdate, onDelete }
+
+Spread the result into <SavedViews>. To store views on a server instead, skip the hook and pass your own views and callbacks.
+```
+
+
+---
+
+# TableVirtual
+
+Thousands of rows without slowdown: only the rows in view are drawn.
+
+**Use it for:** Add virtual to DataTable, with a height and a rowHeight. Sorting, selection, multi-sort, grouping, totals and column changes still work. Rows share one height, so long text is cut off with an ellipsis. pageSize and expandable are ignored in this mode.
+
+**Use something else:** pageSize for most tables. VirtualTable is the lighter component when you need no sorting or selection.
+
+## Example
+
+```tsx
+import { useMemo } from "react";
+import { DataTable, StatusChip } from "@psbailey/tidewater";
+import type { DataColumn, Status } from "@psbailey/tidewater";
+
+type Order = { id: string; customer: string; region: string; status: Status; items: number; total: number; placed: Date };
+const PROVINCES = ["Leinster", "Munster", "Connacht", "Ulster"];
+const CUSTOMERS = ["Harbour Logistics", "Northwind Foods", "Bluefin Analytics", "Copperleaf Studio", "Tern Energy", "Glenmore Dairy", "Slate & Sons", "Kestrel Print"];
+const STATUSES: Status[] = ["done", "running", "paused", "failed"];
+const ORDERS: Order[] = Array.from({ length: 14 }, (_, i) => ({
+  id: `O-${2001 + i}`, customer: CUSTOMERS[i % CUSTOMERS.length], region: PROVINCES[(i * 3) % PROVINCES.length], status: STATUSES[(i * 5) % STATUSES.length],
+  items: 2 + ((i * 7) % 19), total: 180 + ((i * 937) % 4200), placed: new Date(2026, 10, 1 + i),
+}));
+const eur = (n: number) => n.toLocaleString("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const sum = (rows: Order[], f: (o: Order) => number) => rows.reduce((s, r) => s + f(r), 0);
+const ORDER_COLUMNS: DataColumn<Order>[] = [
+  { key: "id", header: "Order", render: (r) => r.id, sort: (r) => r.id },
+  { key: "customer", header: "Customer", render: (r) => r.customer, sort: (r) => r.customer },
+  { key: "region", header: "Region", render: (r) => r.region, sort: (r) => r.region },
+  { key: "status", header: "Status", render: (r) => <StatusChip status={r.status} />, sort: (r) => r.status },
+  { key: "items", header: "Items", align: "right", render: (r) => r.items, sort: (r) => r.items, total: (rows) => sum(rows, (o) => o.items) },
+  { key: "total", header: "Total", align: "right", render: (r) => eur(r.total), sort: (r) => r.total, firstDir: "desc", total: (rows) => eur(sum(rows, (o) => o.total)) },
+];
+
+export function TableVirtualExample() {
+  const rows = useMemo<Order[]>(() => Array.from({ length: 20000 }, (_, i) => ({
+    id: `O-${10000 + i}`, customer: CUSTOMERS[i % CUSTOMERS.length], region: PROVINCES[(i * 3) % PROVINCES.length], status: STATUSES[(i * 5) % STATUSES.length],
+    items: 1 + (i % 23), total: 90 + ((i * 7919) % 9000), placed: new Date(2026, 0, 1 + (i % 330)),
+  })), []);
+  return (
+    <div style={{ display: "grid", gap: 8 }}>
+      <p className="tw-sub">{rows.length.toLocaleString("en-IE")} rows. Only the ones in view are in the page.</p>
+      <DataTable columns={ORDER_COLUMNS} rows={rows} rowKey={(r) => r.id} virtual height={320} rowHeight={40} multiSort />
+    </div>
+  );
+}
+```
+
+## Keyboard and accessibility
+
+- The scrolling area is a focusable region named “Table, N rows”. Rows carry aria-rowindex, so screen readers announce their real position.

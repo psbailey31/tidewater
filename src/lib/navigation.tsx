@@ -1,8 +1,6 @@
-import { Fragment, useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import { useState } from "react";
+import type { MouseEvent, ReactNode, ThHTMLAttributes } from "react";
 import { Icon } from "./icons";
-import { Pagination } from "./kit";
-import { useStrings } from "./strings";
 
 /* ---------- Sidebar ---------- */
 export function Sidebar({ brand, children, footer }: { brand?: ReactNode; children: ReactNode; footer?: ReactNode }) {
@@ -79,12 +77,19 @@ export type DataColumn<R> = {
   };
   /** Value used by toCSV/downloadCSV. Falls back to `sort`, then to render() when it returns text. */
   exportValue?: (r: R) => string | number | null | undefined;
+  /** Shown in group subtotal rows and the totals row, for example the sum of a column. Receives every row of the group (or of the table). */
+  total?: (rows: R[]) => ReactNode;
+  /** Set to false to stop this column being resized when the table is `resizable`. */
+  resizable?: boolean;
+  /** Set to false to keep this column where it is when the table is `reorderable`. It can still be moved past by others. */
+  movable?: boolean;
   align?: "left" | "right"; width?: number | string;
 };
-export type SortState = { key: string; dir: "asc" | "desc" } | null;
+export type SortKey = { key: string; dir: "asc" | "desc" };
+export type SortState = SortKey | null;
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
-function compareValues(x: unknown, y: unknown) {
+export function compareValues(x: unknown, y: unknown) {
   const empty = (v: unknown) => v === null || v === undefined || v === "";
   if (empty(x) || empty(y)) return empty(x) === empty(y) ? 0 : empty(x) ? 1 : -1;
   if (x instanceof Date && y instanceof Date) return x.getTime() - y.getTime();
@@ -93,188 +98,24 @@ function compareValues(x: unknown, y: unknown) {
 }
 
 /** Table header cell that toggles sort direction. Usable on its own in any table. */
-export function TableHeader({ label, sortable, dir, onSort, align }: { label: string; sortable?: boolean; dir?: "asc" | "desc" | null; onSort?: () => void; align?: "left" | "right" }) {
-  if (!sortable) return <th style={{ textAlign: align }}>{label}</th>;
+export function TableHeader({ label, sortable, dir, onSort, align, priority, children, thProps }: {
+  label: string; sortable?: boolean; dir?: "asc" | "desc" | null; onSort?: (e: MouseEvent<HTMLButtonElement>) => void; align?: "left" | "right";
+  /** Position in a multi-column sort (1, 2, 3…). Shown as a small number next to the arrow. */
+  priority?: number;
+  /** Extra controls placed after the label, such as a resize handle. */
+  children?: ReactNode;
+  /** Extra attributes for the <th>. */
+  thProps?: ThHTMLAttributes<HTMLTableCellElement> & { [data: `data-${string}`]: string | undefined };
+}) {
+  const style = { textAlign: align, ...thProps?.style };
+  if (!sortable) return <th {...thProps} style={style}>{label}{children}</th>;
   return (
-    <th aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : "none"} style={{ textAlign: align }}>
-      <button className="tw-th-sort" onClick={onSort}>{label}<Icon name={dir === "asc" ? "arrow-up" : dir === "desc" ? "arrow-down" : "chevrons-up-down"} size={12} className={dir ? undefined : "tw-th-sort__idle"} /></button>
+    <th {...thProps} aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : "none"} style={style}>
+      <button className="tw-th-sort" onClick={onSort}>{label}<Icon name={dir === "asc" ? "arrow-up" : dir === "desc" ? "arrow-down" : "chevrons-up-down"} size={12} className={dir ? undefined : "tw-th-sort__idle"} />
+        {priority !== undefined && <span className="tw-th-sort__n" aria-label={`sort ${priority}`}>{priority}</span>}
+      </button>
+      {children}
     </th>
   );
 }
 
-export function DataTable<R>({ columns, rows, rowKey, selectable, selected, onSelectChange, density = "comfortable", empty, loading,
-  pageSize, page: pageProp, onPageChange, hiddenColumns, onRowClick, defaultSort = null, sort: sortProp, onSortChange, manualSort, expandable, stickyFirst, cards }: {
-  columns: DataColumn<R>[]; rows: R[]; rowKey: (r: R) => string;
-  selectable?: boolean; selected?: string[]; onSelectChange?: (ids: string[]) => void;
-  density?: "comfortable" | "compact"; empty?: ReactNode; loading?: boolean;
-  /** Rows per page. Adds pagination under the table. Leave out to show every row. */
-  pageSize?: number;
-  /** Current page, starting at 1. Pass with onPageChange to control it; otherwise the table keeps its own. */
-  page?: number;
-  onPageChange?: (page: number) => void;
-  /** Column keys to hide. Pair with <ColumnToggle> to let people choose. */
-  hiddenColumns?: string[];
-  /** Sort applied when the table first shows, e.g. { key: "started", dir: "desc" }. */
-  defaultSort?: SortState;
-  /** Current sort. Pass with onSortChange to control it, for example to sort on a server. */
-  sort?: SortState;
-  onSortChange?: (sort: SortState) => void;
-  /** Rows arrive already sorted (server-side); the headers only report clicks through onSortChange. */
-  manualSort?: boolean;
-  /** Detail shown under a row when its chevron is opened. */
-  expandable?: (r: R) => ReactNode;
-  /** Keeps the first column in view while the table scrolls sideways. */
-  stickyFirst?: boolean;
-  /** Below 640px, shows each row as a card with labelled fields. */
-  cards?: boolean;
-  onRowClick?: (r: R) => void;
-}) {
-  const str = useStrings();
-  const [ownSort, setOwnSort] = useState<SortState>(defaultSort);
-  const sort = sortProp !== undefined ? sortProp : ownSort;
-  const setSort = (next: SortState) => { if (sortProp === undefined) setOwnSort(next); onSortChange?.(next); };
-  const [ownPage, setOwnPage] = useState(1);
-  const sorted = useMemo(() => {
-    const col = columns.find((c) => c.key === sort?.key);
-    if (manualSort || !sort || !col || (!col.sort && !col.compare)) return rows;
-    const cmp = col.compare ?? ((a: R, b: R) => compareValues(col.sort!(a), col.sort!(b)));
-    const sign = sort.dir === "asc" ? 1 : -1;
-    // Stable: equal rows keep their original order. Empty sort values stay last in both directions.
-    return rows.map((r, i) => [r, i] as const).sort(([a, i], [b, j]) => {
-      if (!col.compare) {
-        const ea = col.sort!(a), eb = col.sort!(b);
-        const ae = ea === null || ea === undefined || ea === "", be = eb === null || eb === undefined || eb === "";
-        if (ae !== be) return ae ? 1 : -1;
-      }
-      return cmp(a, b) * sign || i - j;
-    }).map(([r]) => r);
-  }, [rows, columns, sort, manualSort]);
-  const pages = pageSize ? Math.max(1, Math.ceil(sorted.length / pageSize)) : 1;
-  const page = Math.min(pageProp ?? ownPage, pages);
-  const setPage = (p: number) => { onPageChange ? onPageChange(p) : setOwnPage(p); };
-  const view = pageSize ? sorted.slice((page - 1) * pageSize, page * pageSize) : sorted;
-  const cols = hiddenColumns?.length ? columns.filter((c) => !hiddenColumns.includes(c.key)) : columns;
-
-  const sel = new Set(selected ?? []);
-  const allOn = view.length > 0 && view.every((r) => sel.has(rowKey(r)));
-  const some = !allOn && view.some((r) => sel.has(rowKey(r)));
-  const toggle = (id: string) => { const n = new Set(sel); n.has(id) ? n.delete(id) : n.add(id); onSelectChange?.([...n]); };
-  const toggleAll = () => {
-    const n = new Set(sel);
-    view.forEach((r) => (allOn ? n.delete(rowKey(r)) : n.add(rowKey(r))));
-    onSelectChange?.([...n]);
-  };
-  const [openRows, setOpenRows] = useState<Set<string>>(new Set());
-  const toggleOpen = (id: string) => setOpenRows((o) => { const n = new Set(o); n.has(id) ? n.delete(id) : n.add(id); return n; });
-  const span = cols.length + (selectable ? 1 : 0) + (expandable ? 1 : 0);
-  const cls = ["tw-table", density === "compact" && "tw-table--dense", stickyFirst && "tw-table--sticky", cards && "tw-table--cards"].filter(Boolean).join(" ");
-
-  return (
-    <div className="tw-datatable">
-      <div className="tw-table-wrap">
-        <table className={cls}>
-          <thead>
-            <tr>
-              {expandable && <th style={{ width: 32 }}><span className="tw-sr">Details</span></th>}
-              {selectable && (
-                <th style={{ width: 32 }}>
-                  <input type="checkbox" className="tw-cb" aria-label={str.selectAll} checked={allOn} ref={(el) => { if (el) el.indeterminate = some; }}
-                    onChange={toggleAll} />
-                </th>
-              )}
-              {cols.map((c) => (
-                <TableHeader key={c.key} label={c.header} sortable={!!(c.sort || c.compare)} align={c.align}
-                  dir={sort?.key === c.key ? sort.dir : null}
-                  onSort={() => {
-                    // Click cycles: first direction → the other → unsorted.
-                    const first = c.firstDir ?? "asc", other = first === "asc" ? "desc" : "asc";
-                    setSort(sort?.key !== c.key ? { key: c.key, dir: first } : sort.dir === first ? { key: c.key, dir: other } : null);
-                  }} />
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {loading && Array.from({ length: Math.min(pageSize ?? 4, 6) }, (_, i) => (
-              <tr key={`sk${i}`}>{Array.from({ length: span }, (_, j) => <td key={j}><span className="tw-skeleton" style={{ width: j === 0 ? "70%" : "50%", height: 10 }} /></td>)}</tr>
-            ))}
-            {!loading && view.length === 0 && <tr className="is-empty"><td colSpan={span}>{empty ?? <div className="tw-empty">{str.noRows}</div>}</td></tr>}
-            {!loading && view.map((r) => {
-              const id = rowKey(r);
-              const isOpen = openRows.has(id);
-              return (
-                <Fragment key={id}>
-                  <tr aria-selected={selectable ? sel.has(id) : undefined} className={[onRowClick && "is-clickable", isOpen && "is-open"].filter(Boolean).join(" ") || undefined}
-                    onClick={onRowClick && ((e) => { if (!(e.target as HTMLElement).closest("input,button,a,select,.tw-cell-edit")) onRowClick(r); })}>
-                    {expandable && (
-                      <td className="tw-table__toggle">
-                        <button type="button" className="tw-btn tw-btn--ghost tw-btn--icon tw-btn--sm" aria-expanded={isOpen} aria-label={`Details for ${id}`} onClick={() => toggleOpen(id)}>
-                          <Icon name={isOpen ? "chevron-down" : "chevron-right"} size={14} />
-                        </button>
-                      </td>
-                    )}
-                    {selectable && <td><input type="checkbox" className="tw-cb" aria-label={str.selectRow(id)} checked={sel.has(id)} onChange={() => toggle(id)} /></td>}
-                    {cols.map((c) => (
-                      <td key={c.key} data-label={c.header} style={{ textAlign: c.align, width: c.width }}>
-                        {c.edit ? <EditableCell row={r} col={c} /> : c.render(r)}
-                      </td>
-                    ))}
-                  </tr>
-                  {expandable && isOpen && <tr className="tw-table__detail"><td colSpan={span}>{expandable(r)}</td></tr>}
-                </Fragment>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      {pageSize && !loading && sorted.length > pageSize && (
-        <Pagination page={page} pages={pages} onChange={setPage}
-          note={str.showing((page - 1) * pageSize + 1, Math.min(page * pageSize, sorted.length), sorted.length)} />
-      )}
-    </div>
-  );
-}
-
-/* Inline editor for a DataTable cell. Shows the rendered value until opened. */
-function EditableCell<R>({ row, col }: { row: R; col: DataColumn<R> }) {
-  const e = col.edit!;
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const open = () => { setDraft(String(e.value(row) ?? "")); setError(null); setEditing(true); };
-  const save = async () => {
-    const err = e.validate?.(draft, row) ?? null;
-    if (err) { setError(err); return; }
-    setSaving(true);
-    try { await e.onCommit(row, draft); setEditing(false); }
-    catch (x) { setError(x instanceof Error ? x.message : "Could not save"); }
-    finally { setSaving(false); }
-  };
-  const keys = (k: React.KeyboardEvent) => {
-    if (k.key === "Enter") { k.preventDefault(); void save(); }
-    else if (k.key === "Escape") { k.preventDefault(); k.stopPropagation(); setEditing(false); }
-  };
-  if (!editing) {
-    return (
-      <button type="button" className="tw-cell-edit" onDoubleClick={open} onClick={(ev) => ev.detail === 0 && open()} onKeyDown={(k) => { if (k.key === "Enter" || k.key === "F2") { k.preventDefault(); open(); } }}
-        aria-label={`Edit ${col.header}`} title="Double-click or press Enter to edit">
-        {col.render(row)}<Icon name="edit" size={12} className="tw-cell-edit__icon" />
-      </button>
-    );
-  }
-  return (
-    <span className="tw-cell-edit__box">
-      {e.type === "select" ? (
-        <select autoFocus className="tw-select tw-cell-edit__input" value={draft} aria-label={col.header} aria-invalid={!!error || undefined} disabled={saving}
-          onChange={(x) => setDraft(x.target.value)} onKeyDown={keys} onBlur={() => void save()}>
-          {e.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
-      ) : (
-        <input autoFocus className="tw-input tw-cell-edit__input" type={e.type === "number" ? "number" : "text"} value={draft} aria-label={col.header}
-          aria-invalid={!!error || undefined} disabled={saving} onChange={(x) => setDraft(x.target.value)} onKeyDown={keys} onBlur={() => void save()}
-          onFocus={(x) => x.target.select()} />
-      )}
-      {error && <span className="tw-hint tw-hint--error" role="alert">{error}</span>}
-    </span>
-  );
-}

@@ -2939,6 +2939,298 @@
       }
     ]
   },
+  "DataTable": {
+    "description": "",
+    "props": [
+      {
+        "name": "columns",
+        "type": "DataColumn<R>[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "rowKey",
+        "type": "(r: R) => string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "rows",
+        "type": "R[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "bulkActions",
+        "type": "ReactNode | ((ctx: BulkContext<R>) => ReactNode)",
+        "required": false,
+        "default": null,
+        "description": "Shown above the table while rows are selected. Give nodes, or a function that receives the selected rows and a clear() function."
+      },
+      {
+        "name": "cards",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Below 640px, shows each row as a card with labelled fields."
+      },
+      {
+        "name": "columnOrder",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": "Column keys in display order. Pass with onColumnOrderChange to control it. Keys you leave out go last."
+      },
+      {
+        "name": "columnWidths",
+        "type": "Record<string, number>",
+        "required": false,
+        "default": null,
+        "description": "Column widths in pixels by column key. Pass with onColumnWidthsChange to control them, or save them in a view."
+      },
+      {
+        "name": "defaultColumnOrder",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "defaultSort",
+        "type": "SortState",
+        "required": false,
+        "default": "null",
+        "description": "Sort applied when the table first shows, e.g. { key: \"started\", dir: \"desc\" }."
+      },
+      {
+        "name": "defaultSorts",
+        "type": "SortKey[]",
+        "required": false,
+        "default": null,
+        "description": "Sort list applied when the table first shows."
+      },
+      {
+        "name": "density",
+        "type": "\"comfortable\" | \"compact\"",
+        "required": false,
+        "default": "comfortable",
+        "description": ""
+      },
+      {
+        "name": "empty",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "expandable",
+        "type": "((r: R) => ReactNode)",
+        "required": false,
+        "default": null,
+        "description": "Detail shown under a row when its chevron is opened."
+      },
+      {
+        "name": "groupBy",
+        "type": "((r: R) => string)",
+        "required": false,
+        "default": null,
+        "description": "Groups rows that return the same text, in the order each group first appears. Each group gets a header row you can collapse."
+      },
+      {
+        "name": "groupLabel",
+        "type": "((key: string, rows: R[]) => ReactNode)",
+        "required": false,
+        "default": null,
+        "description": "Text for a group's header row. Receives the key and all rows in the group. Default: the key and a count."
+      },
+      {
+        "name": "groupsStartClosed",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Start with every group collapsed."
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "default": "420",
+        "description": "Height of the scrolling area when `virtual`, in pixels. Default 420."
+      },
+      {
+        "name": "hiddenColumns",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": "Column keys to hide. Pair with <ColumnToggle> to let people choose."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "manualSort",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Rows arrive already sorted (server-side); the headers only report clicks through onSortChange."
+      },
+      {
+        "name": "minColumnWidth",
+        "type": "number",
+        "required": false,
+        "default": "64",
+        "description": "Narrowest a column can be made, in pixels. Default 64."
+      },
+      {
+        "name": "multiSort",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Lets people hold Shift and click more headers to sort by several columns. Each sorted header shows its position."
+      },
+      {
+        "name": "onColumnOrderChange",
+        "type": "((order: string[]) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onColumnWidthsChange",
+        "type": "((widths: Record<string, number>) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onPageChange",
+        "type": "((page: number) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onRowClick",
+        "type": "((r: R) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onSelectChange",
+        "type": "((ids: string[]) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onSortChange",
+        "type": "((sort: SortState) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onSortsChange",
+        "type": "((sorts: SortKey[]) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "page",
+        "type": "number",
+        "required": false,
+        "default": null,
+        "description": "Current page, starting at 1. Pass with onPageChange to control it; otherwise the table keeps its own."
+      },
+      {
+        "name": "pageSize",
+        "type": "number",
+        "required": false,
+        "default": null,
+        "description": "Rows per page. Adds pagination under the table. Leave out to show every row."
+      },
+      {
+        "name": "reorderable",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Adds a grip to each header. Drag it to move the column, or focus it and press the left and right arrow keys."
+      },
+      {
+        "name": "resizable",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Adds a drag handle to each header's right edge. Arrow keys resize it when focused. Double-click restores the original width."
+      },
+      {
+        "name": "rowHeight",
+        "type": "number",
+        "required": false,
+        "default": "40",
+        "description": "Row height when `virtual`, in pixels. Default 40."
+      },
+      {
+        "name": "selectable",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "selected",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "showTotals",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Adds a totals row under the table, using each column's `total`."
+      },
+      {
+        "name": "sort",
+        "type": "SortState",
+        "required": false,
+        "default": null,
+        "description": "Current sort. Pass with onSortChange to control it, for example to sort on a server."
+      },
+      {
+        "name": "sorts",
+        "type": "SortKey[]",
+        "required": false,
+        "default": null,
+        "description": "Current sort as a list, first entry first. Pass with onSortsChange to control it. Takes the place of `sort`."
+      },
+      {
+        "name": "stickyFirst",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Keeps the first column in view while the table scrolls sideways."
+      },
+      {
+        "name": "virtual",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Draws only the rows in view, so thousands of rows stay fast. Rows share one height; long text is cut off with an ellipsis. Ignores pageSize and expandable."
+      }
+    ]
+  },
   "Calendar": {
     "description": "Month calendar. Single date (`value`) or range (`range`) mode.\nArrow keys move by day and week, PageUp/PageDown by month, Enter picks.\n`weekStartsOn` 1 = Monday (default), 0 = Sunday. Names come from the locale.",
     "props": [
@@ -4868,6 +5160,13 @@
         "description": ""
       },
       {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": "Extra controls placed after the label, such as a resize handle."
+      },
+      {
         "name": "dir",
         "type": "\"desc\" | \"asc\" | null",
         "required": false,
@@ -4876,10 +5175,17 @@
       },
       {
         "name": "onSort",
-        "type": "(() => void)",
+        "type": "((e: MouseEvent<HTMLButtonElement, MouseEvent>) => void)",
         "required": false,
         "default": null,
         "description": ""
+      },
+      {
+        "name": "priority",
+        "type": "number",
+        "required": false,
+        "default": null,
+        "description": "Position in a multi-column sort (1, 2, 3…). Shown as a small number next to the arrow."
       },
       {
         "name": "sortable",
@@ -4887,158 +5193,13 @@
         "required": false,
         "default": null,
         "description": ""
-      }
-    ]
-  },
-  "DataTable": {
-    "description": "",
-    "props": [
-      {
-        "name": "columns",
-        "type": "DataColumn<R>[]",
-        "required": true,
-        "default": null,
-        "description": ""
       },
       {
-        "name": "rowKey",
-        "type": "(r: R) => string",
-        "required": true,
-        "default": null,
-        "description": ""
-      },
-      {
-        "name": "rows",
-        "type": "R[]",
-        "required": true,
-        "default": null,
-        "description": ""
-      },
-      {
-        "name": "cards",
-        "type": "boolean",
+        "name": "thProps",
+        "type": "(ThHTMLAttributes<HTMLTableCellElement> & { [data: `data-${string}`]: string; })",
         "required": false,
         "default": null,
-        "description": "Below 640px, shows each row as a card with labelled fields."
-      },
-      {
-        "name": "defaultSort",
-        "type": "SortState",
-        "required": false,
-        "default": "null",
-        "description": "Sort applied when the table first shows, e.g. { key: \"started\", dir: \"desc\" }."
-      },
-      {
-        "name": "density",
-        "type": "\"comfortable\" | \"compact\"",
-        "required": false,
-        "default": "comfortable",
-        "description": ""
-      },
-      {
-        "name": "empty",
-        "type": "ReactNode",
-        "required": false,
-        "default": null,
-        "description": ""
-      },
-      {
-        "name": "expandable",
-        "type": "((r: R) => ReactNode)",
-        "required": false,
-        "default": null,
-        "description": "Detail shown under a row when its chevron is opened."
-      },
-      {
-        "name": "hiddenColumns",
-        "type": "string[]",
-        "required": false,
-        "default": null,
-        "description": "Column keys to hide. Pair with <ColumnToggle> to let people choose."
-      },
-      {
-        "name": "loading",
-        "type": "boolean",
-        "required": false,
-        "default": null,
-        "description": ""
-      },
-      {
-        "name": "manualSort",
-        "type": "boolean",
-        "required": false,
-        "default": null,
-        "description": "Rows arrive already sorted (server-side); the headers only report clicks through onSortChange."
-      },
-      {
-        "name": "onPageChange",
-        "type": "((page: number) => void)",
-        "required": false,
-        "default": null,
-        "description": ""
-      },
-      {
-        "name": "onRowClick",
-        "type": "((r: R) => void)",
-        "required": false,
-        "default": null,
-        "description": ""
-      },
-      {
-        "name": "onSelectChange",
-        "type": "((ids: string[]) => void)",
-        "required": false,
-        "default": null,
-        "description": ""
-      },
-      {
-        "name": "onSortChange",
-        "type": "((sort: SortState) => void)",
-        "required": false,
-        "default": null,
-        "description": ""
-      },
-      {
-        "name": "page",
-        "type": "number",
-        "required": false,
-        "default": null,
-        "description": "Current page, starting at 1. Pass with onPageChange to control it; otherwise the table keeps its own."
-      },
-      {
-        "name": "pageSize",
-        "type": "number",
-        "required": false,
-        "default": null,
-        "description": "Rows per page. Adds pagination under the table. Leave out to show every row."
-      },
-      {
-        "name": "selectable",
-        "type": "boolean",
-        "required": false,
-        "default": null,
-        "description": ""
-      },
-      {
-        "name": "selected",
-        "type": "string[]",
-        "required": false,
-        "default": null,
-        "description": ""
-      },
-      {
-        "name": "sort",
-        "type": "SortState",
-        "required": false,
-        "default": null,
-        "description": "Current sort. Pass with onSortChange to control it, for example to sort on a server."
-      },
-      {
-        "name": "stickyFirst",
-        "type": "boolean",
-        "required": false,
-        "default": null,
-        "description": "Keeps the first column in view while the table scrolls sideways."
+        "description": "Extra attributes for the <th>."
       }
     ]
   },
@@ -5621,7 +5782,7 @@
     "props": [
       {
         "name": "strings",
-        "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 39 more ...; resize: string; }>",
+        "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 58 more ...; resize: string; }>",
         "required": false,
         "default": null,
         "description": ""
@@ -5648,9 +5809,99 @@
     "description": "",
     "props": []
   },
+  "selectedCount": {
+    "description": "",
+    "props": []
+  },
+  "selectAllRows": {
+    "description": "",
+    "props": []
+  },
+  "resizeColumn": {
+    "description": "",
+    "props": []
+  },
+  "moveColumn": {
+    "description": "",
+    "props": []
+  },
+  "toggleGroup": {
+    "description": "",
+    "props": []
+  },
+  "tableRows": {
+    "description": "",
+    "props": []
+  },
+  "updateView": {
+    "description": "",
+    "props": []
+  },
+  "deleteView": {
+    "description": "",
+    "props": []
+  },
   "useStrings": {
     "description": "The current interface text. Components call this; you only need it for your own components.",
     "props": []
+  },
+  "useSavedViews": {
+    "description": "Saved views kept in localStorage under `storageKey`. Spread the result into <SavedViews>.",
+    "props": []
+  },
+  "SavedViews": {
+    "description": "A Views button. People pick a saved setup, save the current one under a name, or update or delete one.",
+    "props": [
+      {
+        "name": "current",
+        "type": "V",
+        "required": true,
+        "default": null,
+        "description": "The table's setup right now. It is compared with the active view to show when it has changed."
+      },
+      {
+        "name": "onApply",
+        "type": "(state: V, view: SavedView<V> | null) => void",
+        "required": true,
+        "default": null,
+        "description": "Called when someone picks a view. Put its state back into your table props. `view` is null for the default."
+      },
+      {
+        "name": "onSave",
+        "type": "(name: string, state: V) => string | void",
+        "required": true,
+        "default": null,
+        "description": "Called with a name and the current state. Return the new id so the view becomes the active one."
+      },
+      {
+        "name": "views",
+        "type": "SavedView<V>[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "defaultState",
+        "type": "V",
+        "required": false,
+        "default": null,
+        "description": "Adds a \"Default view\" entry that applies this state."
+      },
+      {
+        "name": "onDelete",
+        "type": "((id: string) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onUpdate",
+        "type": "((id: string, state: V) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
   },
   "useTheme": {
     "description": "Read or switch the theme and accent from anywhere under <ThemeProvider>.",
@@ -5718,7 +5969,7 @@
       },
       {
         "name": "strings",
-        "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 39 more ...; resize: string; }>",
+        "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 58 more ...; resize: string; }>",
         "required": false,
         "default": null,
         "description": "Replaces some or all of the kit's interface text, for translation or rewording."

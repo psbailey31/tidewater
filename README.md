@@ -108,7 +108,7 @@ The library ships no web fonts. It uses the system UI face until you set `--font
 | Feedback | `Banner`, toasts, `useUndoToast`, `NotificationCenter`, `Progress`, `Spinner`, `Skeleton`, `EmptyState`, `ErrorState`, `Tooltip` |
 | Navigation | `Navbar`, `Sidebar`, `NavGroup`, `NavItem`, `Tabs`, `Breadcrumb`, `Pagination`, `Stepper`, `Tree`, `Dropdown` |
 | Overlays | `Menu`, `Popover`, `Modal`, `Drawer`, `CommandPalette` |
-| Data | `DataTable` (sort, select, compact, loading, empty, expandable rows, inline edit, sticky first column, cards on phones), `toCSV`, `downloadCSV`, `TableHeader`, `Table`, `Feed` |
+| Data | `DataTable` (sort, select, compact, loading, empty, expandable rows, inline edit, sticky first column, cards on phones, multi-column sort, resizable and reorderable columns, groups with subtotals and totals, bulk-action bar, `virtual` rows), `SavedViews` / `useSavedViews`, `toCSV`, `downloadCSV`, `TableHeader`, `Table`, `Feed` |
 | Formatting | `formatNumber`, `formatCompact`, `formatCurrency`, `formatPercent`, `formatDelta`, `formatBytes`, `formatDuration`, `formatRelative`, `formatDate`, `formatDateRange`, `formatList` |
 | Maps | `WorldMap` (with `night` shading), `CountryMap`, `RegionMap` with markers, bubbles, `lines` (great-circle routes with distances) and `zoomable`; `distanceKm`, `formatDistance`, `bearing`, `greatCircle`, `routeKm` |
 | Live data | `ChartGroup` (linked hover, shared markers, one date range) with `RangeSelect`, `useLiveData`, `Freshness`, `AnimatedNumber`; charts glide to new data |
