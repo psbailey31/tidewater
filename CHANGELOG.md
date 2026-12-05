@@ -2,6 +2,18 @@
 
 All notable changes to `@psbailey/tidewater`. Versions follow [semver](https://semver.org); before 1.0, a minor version can change APIs.
 
+## 0.17.0 — 2026-12-05
+
+### Added
+- **Forms and local inputs** (docs group "Forms").
+  - `FormWizard`: steps with per-step `validate`, error summary, focus to the first bad field, step announcements, final re-check of every step on submit.
+  - `RepeatableRows`: add, remove and reorder field groups with `min`, `max`, focus handling and announcements.
+  - `AutosaveIndicator` and `useAutosave`: debounced save, save again if the value changed mid-save, error and retry.
+  - `EircodeInput`, `IbanInput`, `BicInput`, `VatInput`, `PhoneInput`: format as you type, keep the caret, check on blur. Pure helpers are exported (`isEircode`, `isIban`, `isBic`, `isVatNumber`, `toE164`, `parsePhone`, and more).
+  - `AddressForm`, `validateAddress`, `emptyAddress`: county and Eircode for Ireland, region and postcode elsewhere.
+  - `stringsGA`: Irish (ga-IE) strings for `StringsProvider`. Not yet reviewed by a native speaker.
+- 37 new strings for the above in `defaultStrings`.
+
 ## 0.16.0 — 2026-12-05
 
 ### Added

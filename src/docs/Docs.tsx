@@ -15,6 +15,7 @@ import { TableExample } from "./examples/data";
 import { CodeBlockExample, ColumnToggleExample, DescriptionListExample, TableToolbarExample, TimelineExample, VirtualTableExample } from "./examples/data2";
 import { TableCardsAndExportExample, TableExpandableExample, TableInlineEditExample } from "./examples/data3";
 import { ChecklistExample, EventCalendarExample, GanttExample, KanbanBoardExample, SortableListExample, TourExample } from "./examples/planning";
+import { AddressFormExample, AutosaveIndicatorExample, BicInputExample, EircodeInputExample, FormWizardExample, IbanInputExample, IrishStringsExample, PhoneInputExample, RepeatableRowsExample, VatInputExample } from "./examples/formsflow";
 import { TableBulkActionsExample, TableColumnsExample, TableGroupsExample, TableMultiSortExample, TableViewsExample, TableVirtualExample } from "./examples/tables";
 import { CountryMapExample, IllustrationExample, MapDrillDownExample, RegionMapExample } from "./examples/datasets";
 import { DateRangePickerExample, InputGroupExample, OtpInputExample, PasswordInputExample, TimeInputExample } from "./examples/inputs2";
@@ -357,6 +358,19 @@ export function Docs() {
         <Ex label="Tour" wide><TourExample /></Ex>
         <Ex label="EventCalendar" wide><EventCalendarExample /></Ex>
         <Ex label="Gantt" wide><GanttExample /></Ex>
+      </Section>
+
+      <Section id="forms-local" title="Forms and local inputs" desc="FormWizard, RepeatableRows, AutosaveIndicator, Eircode, IBAN, BIC, VAT, phone, address and Irish strings.">
+        <Ex label="FormWizard" wide><FormWizardExample /></Ex>
+        <Ex label="RepeatableRows" wide><RepeatableRowsExample /></Ex>
+        <Ex label="AutosaveIndicator"><AutosaveIndicatorExample /></Ex>
+        <Ex label="EircodeInput"><EircodeInputExample /></Ex>
+        <Ex label="IbanInput"><IbanInputExample /></Ex>
+        <Ex label="BicInput"><BicInputExample /></Ex>
+        <Ex label="VatInput"><VatInputExample /></Ex>
+        <Ex label="PhoneInput"><PhoneInputExample /></Ex>
+        <Ex label="AddressForm" wide><AddressFormExample /></Ex>
+        <Ex label="Irish strings"><IrishStringsExample /></Ex>
       </Section>
 
       <Section id="patterns" title="Patterns" desc="Feed and PageTitle, for activity lists and page headers.">

@@ -145,7 +145,7 @@ function ThemeSwitch() {
 | `font` | `string` | – | CSS font-family for body text, such as `"Atkinson Hyperlegible", system-ui, sans-serif`. Load the font yourself. |
 | `fullHeight` | `boolean` | – | Makes the wrapper at least the viewport height. |
 | `radius` | `"none" \| "small" \| "medium" \| "large"` | `medium` | Scales every corner radius together. |
-| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 133 more ...; galleryCount: (i: number, n: number) => string; }>` | – | Replaces some or all of the kit's interface text, for translation or rewording. |
+| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 170 more ...; country: string; }>` | – | Replaces some or all of the kit's interface text, for translation or rewording. |
 | `style` | `CSSProperties` | – | Inline styles for the wrapper. |
 | `theme` | `ThemeName \| "system"` | `dusk` | dusk (dark), sand (light) or system. |
 
@@ -2622,7 +2622,7 @@ export function StringsExample() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 133 more ...; galleryCount: (i: number, n: number) => string; }>` | – | Partial<Strings>. Only the keys you pass change; the rest fall back to the parent or to English. |
+| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 170 more ...; country: string; }>` | – | Partial<Strings>. Only the keys you pass change; the rest fall back to the parent or to English. |
 
 ## Hook
 
@@ -7896,3 +7896,492 @@ export function ImageGalleryExample() {
 
 - Thumbnails are buttons named Open <alt> full screen. The viewer is a modal dialog: Tab stays inside, Esc closes and focus returns to the thumbnail.
 - The counter is announced as people move between pictures.
+
+
+---
+
+# FormWizard
+
+A form in steps, with validation before each Next, an error summary and focus that goes to the first bad field.
+
+**Use it for:** Sign-up, checkout and setup flows that are too long for one page. Give each step a validate function that returns messages by field key. When the reader presses Next and there are problems, they stay on the step, a summary lists the problems, and focus moves to the first field with a message. Name each input with the same key (name="email") so focus can find it. Earlier steps can be revisited at any time; later steps open only after the ones before pass. The last step shows the submit button and checks every step again, so a value changed on an earlier step cannot slip through.
+
+**Use something else:** A plain form with Field and Input when everything fits on one screen. Stepper alone when you only need a progress indicator.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { Field, FormWizard, IbanInput, Input } from "@psbailey/tidewater";
+import type { WizardStep } from "@psbailey/tidewater";
+
+export function FormWizardExample() {
+  type Signup = { name: string; email: string; iban: string; accepted: boolean };
+  const [values, setValues] = useState<Signup>({ name: "", email: "", iban: "", accepted: false });
+  const [sent, setSent] = useState<Signup | null>(null);
+  const steps: WizardStep<Signup>[] = [
+    {
+      id: "you", title: "About you", description: "We use this to set up your account.",
+      validate: (v) => ({ ...(v.name.trim() ? {} : { name: "Enter your name" }), ...(/^\S+@\S+\.\S+$/.test(v.email) ? {} : { email: "Enter a valid email address" }) }),
+      render: ({ values: v, set, errors }) => (
+        <>
+          <Field label="Full name" required error={errors.name}>{(id) => <Input id={id} name="name" value={v.name} invalid={!!errors.name} onChange={(e) => set("name", e.target.value)} />}</Field>
+          <Field label="Email" required error={errors.email}>{(id) => <Input id={id} name="email" type="email" value={v.email} invalid={!!errors.email} onChange={(e) => set("email", e.target.value)} />}</Field>
+        </>
+      ),
+    },
+    {
+      id: "pay", title: "Payment", optional: true, description: "Leave this blank to pay by card later.",
+      render: ({ values: v, set }) => <IbanInput name="iban" value={v.iban} onChange={(x) => set("iban", x)} />,
+    },
+    {
+      id: "review", title: "Review",
+      render: ({ values: v }) => <dl style={{ margin: 0 }}><dt className="tw-sub">Name</dt><dd style={{ margin: "0 0 8px" }}>{v.name}</dd><dt className="tw-sub">Email</dt><dd style={{ margin: "0 0 8px" }}>{v.email}</dd><dt className="tw-sub">IBAN</dt><dd style={{ margin: 0 }}>{v.iban || "Not given"}</dd></dl>,
+    },
+  ];
+  return (
+    <div style={{ display: "grid", gap: 12 }}>
+      <FormWizard values={values} onChange={setValues} steps={steps} label="Sign up" submitLabel="Create account" onSubmit={async (v) => { await new Promise((r) => setTimeout(r, 600)); setSent(v); }} />
+      {sent && <p className="tw-sub" role="status">Account created for {sent.name}.</p>}
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `onChange` (required) | `(values: V) => void` | – | Called with the whole new values object. |
+| `onSubmit` (required) | `(values: V) => void \| Promise<void>` | – | Called with the values once every step passes. Return a promise to show a busy button. |
+| `steps` (required) | `WizardStep<V>[]` | – | The steps in order. Each has id, title, render and optionally description, optional and validate. |
+| `values` (required) | `object` | – | All field values, in one object (controlled). |
+| `defaultStep` | `number` | `0` | Index of the step to start on. |
+| `label` | `string` | – | Accessible name of the form. |
+| `submitLabel` | `string` | – | Text of the button on the last step. |
+
+## Keyboard and accessibility
+
+- The step list is an ordered list of buttons, and the current one has aria-current="step".
+- Each step change moves focus to the step heading and announces Step 2 of 3 and its title to screen readers.
+- Problems are listed in a group named Fix N problems to continue, and each field also carries its own message through Field.
+- Enter moves to the next step, and submits on the last. Steps that are not reached yet are disabled in the list.
+
+
+---
+
+# RepeatableRows
+
+A list of field groups the reader can add to, remove and reorder.
+
+**Use it for:** Phone numbers, order lines, team members and other lists where the count is not fixed. You supply renderRow for one row and newRow for a blank one. The list is controlled. Adding a row moves focus into its first field, and removing one moves focus to a neighbouring row, so keyboard users do not lose their place. min and max set the limits, and the add and remove buttons disable at them. Use rowKey when rows hold their own state.
+
+**Use something else:** DataTable for editing many similar records in a grid. Combobox with MultiSelect for choosing from a fixed list.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { Field, Input, RepeatableRows } from "@psbailey/tidewater";
+
+export function RepeatableRowsExample() {
+  type Line = { item: string; qty: number };
+  const [rows, setRows] = useState<Line[]>([{ item: "Oat milk", qty: 2 }]);
+  return (
+    <RepeatableRows<Line> label="Order lines" rows={rows} onChange={setRows} newRow={() => ({ item: "", qty: 1 })} min={1} max={5} reorder addLabel="Add line"
+      renderRow={(row, update, i) => (
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 90px", gap: 8 }}>
+          <Field label={`Item ${i + 1}`}>{(id) => <Input id={id} value={row.item} onChange={(e) => update({ item: e.target.value })} />}</Field>
+          <Field label="Quantity">{(id) => <Input id={id} type="number" min={1} value={row.qty} onChange={(e) => update({ qty: Number(e.target.value) })} />}</Field>
+        </div>
+      )} />
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `label` (required) | `string` | – | Accessible name of the group. |
+| `newRow` (required) | `() => T` | – | Makes the blank row that the add button appends. |
+| `onChange` (required) | `(rows: T[]) => void` | – | Called with the new list of rows. |
+| `renderRow` (required) | `(row: T, update: (patch: Partial<T>) => void, index: number) => ReactNode` | – | Draws one row's fields. update merges changes into that row. |
+| `rows` (required) | `T[]` | – | The rows (controlled). |
+| `addLabel` | `string` | – | Text of the add button. |
+| `empty` | `ReactNode` | – | Shown when there are no rows. |
+| `max` | `number` | – | Most rows. The add button disables at this count. |
+| `min` | `number` | `0` | Fewest rows. Remove buttons disable at this count. |
+| `reorder` | `boolean` | – | Shows move up and move down buttons. |
+| `rowKey` | `((row: T, index: number) => string)` | – | A stable key for a row. Defaults to its position. |
+
+## Keyboard and accessibility
+
+- The list is a group with your label, and each row is a group named Row 2 of 3.
+- Every button names its row (Remove row 2), and adding or removing a row is announced.
+- Move buttons are shown only when reorder is on, and the first and last are disabled at the ends.
+
+
+---
+
+# AutosaveIndicator
+
+A status line for a form that saves itself: unsaved, saving, saved at a time, or failed with a retry.
+
+**Use it for:** Drafts, settings pages and editors that save without a button. Pair it with useAutosave(value, save, { delay }), which waits until the value stops changing, saves once, and saves again if the value changed during the save. A rejected save sets the error status and retry() tries again. The first value is treated as already saved. You can also drive status yourself.
+
+**Use something else:** Toast for one-off confirmations after an explicit Save button.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { AutosaveIndicator, Field, Input, useAutosave } from "@psbailey/tidewater";
+
+export function AutosaveIndicatorExample() {
+  const [note, setNote] = useState("Draft notes");
+  const [fail, setFail] = useState(false);
+  const autosave = useAutosave(note, async () => {
+    await new Promise((r) => setTimeout(r, 500));
+    if (fail) throw new Error("offline");
+  }, { delay: 700 });
+  return (
+    <div style={{ display: "grid", gap: 8, maxWidth: 420 }}>
+      <Field label="Notes">{(id) => <Input id={id} value={note} onChange={(e) => setNote(e.target.value)} />}</Field>
+      <AutosaveIndicator status={autosave.status} savedAt={autosave.savedAt} onRetry={autosave.retry} />
+      <label className="tw-sub"><input type="checkbox" checked={fail} onChange={(e) => setFail(e.target.checked)} /> Pretend the network is down</label>
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `status` (required) | `AutosaveStatus` | – | idle, unsaved, saving, saved or error. |
+| `locale` | `string` | – | BCP 47 tag for the time. |
+| `onRetry` | `(() => void)` | – | Called by the Try again button in the error state. |
+| `savedAt` | `Date \| null` | – | When the last save finished, shown as a time. |
+
+## Hook
+
+```ts
+useAutosave(value, save, { delay = 800, enabled = true }) returns { status, savedAt, flush, retry }. flush() saves now without waiting.
+```
+
+## Keyboard and accessibility
+
+- The text sits in a polite live region, so changes are announced without taking focus.
+- Each state has its own icon shape (spinner, tick, dash, cross) as well as colour.
+- The retry button is a real button in the tab order.
+
+
+---
+
+# EircodeInput
+
+An Eircode field that upper-cases, adds the space and checks the format.
+
+**Use it for:** Irish addresses. Typing d02x285 becomes D02 X285, and the caret stays where you were typing. The check covers the routing key (a letter and two digits, or D6W) and the four-character code, using only the letters Eircodes use: A C D E F H K N P R T V W X Y. It checks the shape and cannot tell whether the address exists. The message appears when the reader leaves the field, not while they type. onChange also gives a second argument saying whether the value is valid; empty counts as valid, so add required to insist.
+
+**Use something else:** Input for postcodes in other countries. AddressForm when you need the whole address.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { EircodeInput } from "@psbailey/tidewater";
+
+export function EircodeInputExample() {
+  const [code, setCode] = useState("");
+  const [valid, setValid] = useState(true);
+  return (
+    <div style={{ maxWidth: 260 }}>
+      <EircodeInput value={code} onChange={(v, ok) => { setCode(v); setValid(ok); }} hint="Find it on any Irish letter or at eircode.ie" />
+      <p className="tw-sub" role="status">{code === "" ? "Empty" : valid ? "Looks like an Eircode" : "Not an Eircode yet"}</p>
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `onChange` (required) | `(value: string, valid: boolean) => void` | – | Called with the formatted text and whether it is valid. |
+| `value` (required) | `string` | – | The text, already formatted (controlled). |
+| `autoFocus` | `boolean` | – |  |
+| `disabled` | `boolean` | – | Greys the control out and blocks interaction. |
+| `error` | `string` | – | A message from outside, shown straight away. |
+| `hint` | `string` | – | Help text. |
+| `label` | `string` | – | Visible label. Defaults to Eircode. |
+| `name` | `string` | – | Field name, also used by FormWizard to find it. |
+| `placeholder` | `string` | – | Text shown while empty. |
+| `required` | `boolean` | – | Shows the required mark and a message when left empty. |
+
+## Keyboard and accessibility
+
+- The label, message and aria-invalid are wired through Field, and the message uses role=alert.
+- autocomplete=postal-code lets browsers fill it.
+
+
+---
+
+# IbanInput
+
+An IBAN field that groups digits in fours and checks the length and check digits.
+
+**Use it for:** Bank details. The check uses each country's IBAN length and the mod-97 rule, which catches nearly every typing mistake and swapped digits. It works for the European countries in IBAN_LENGTHS. A valid IBAN can still belong to a closed account: only the bank knows that. Use isIban(text) and formatIban(text) outside the component.
+
+**Use something else:** BicInput for the bank's BIC. Input for account numbers outside IBAN countries.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { IbanInput } from "@psbailey/tidewater";
+
+export function IbanInputExample() {
+  const [iban, setIban] = useState("IE29 AIBK 9311 5212 3456 78");
+  return <div style={{ maxWidth: 380 }}><IbanInput value={iban} onChange={(v) => setIban(v)} /></div>;
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `onChange` (required) | `(value: string, valid: boolean) => void` | – | Called with the grouped text and whether it is valid. |
+| `value` (required) | `string` | – | The text, already grouped (controlled). |
+| `autoFocus` | `boolean` | – |  |
+| `disabled` | `boolean` | – | Greys the control out and blocks interaction. |
+| `error` | `string` | – | A message from outside, for example from a form's validation. It replaces the built-in one. |
+| `hint` | `string` | – | Help text under the field. |
+| `label` | `string` | – | Visible label. Defaults to IBAN. |
+| `name` | `string` | – | Form field name, or the person's name for Avatar. |
+| `placeholder` | `string` | – | Text shown while empty. |
+| `required` | `boolean` | – |  |
+
+## Keyboard and accessibility
+
+- Spaces are added as you type without moving the caret off the character you are editing.
+- The message is announced when the reader leaves the field.
+
+
+---
+
+# BicInput
+
+A BIC (SWIFT) field: 8 or 11 characters, upper-cased and checked.
+
+**Use it for:** Bank transfers that need the bank's code next to the IBAN. A BIC is four letters of bank, two of country, two of place and an optional three of branch.
+
+**Use something else:** IbanInput for the account number itself.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { BicInput } from "@psbailey/tidewater";
+
+export function BicInputExample() {
+  const [bic, setBic] = useState("");
+  return <div style={{ maxWidth: 260 }}><BicInput value={bic} onChange={(v) => setBic(v)} hint="8 or 11 characters" /></div>;
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `onChange` (required) | `(value: string, valid: boolean) => void` | – | Called with the text and whether it is valid. |
+| `value` (required) | `string` | – | The text, upper-cased (controlled). |
+| `autoFocus` | `boolean` | – |  |
+| `disabled` | `boolean` | – | Greys the control out and blocks interaction. |
+| `error` | `string` | – | A message from outside, for example from a form's validation. It replaces the built-in one. |
+| `hint` | `string` | – | Help text under the field. |
+| `label` | `string` | – | Visible label. Defaults to BIC. |
+| `name` | `string` | – | Form field name, or the person's name for Avatar. |
+| `placeholder` | `string` | – | Text shown while empty. |
+| `required` | `boolean` | – |  |
+
+## Keyboard and accessibility
+
+- Same labelling and message handling as the other local inputs.
+
+
+---
+
+# VatInput
+
+A VAT number field that checks the Irish check letter and the shape of other EU numbers.
+
+**Use it for:** Business sign-up and invoicing. Type the number with its country prefix (IE6388047V). Without a prefix the number is read as defaultCountry. Irish numbers have the check letter verified, including the older formats and the two-letter form. Other countries are checked for length and layout only, so a well-formed number can still be one nobody holds. To confirm a registration, ask the EU's VIES service from your server.
+
+**Use something else:** Input when you do not need to check the number.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { VatInput } from "@psbailey/tidewater";
+
+export function VatInputExample() {
+  const [vat, setVat] = useState("IE6388047V");
+  return <div style={{ maxWidth: 300 }}><VatInput value={vat} onChange={(v) => setVat(v)} hint="Start with the country, such as IE or DE" /></div>;
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `onChange` (required) | `(value: string, valid: boolean) => void` | – | Called with the text and whether it is valid. |
+| `value` (required) | `string` | – | The text, upper-cased (controlled). |
+| `autoFocus` | `boolean` | – |  |
+| `defaultCountry` | `string` | `IE` | Country assumed when the text has no prefix. |
+| `disabled` | `boolean` | – | Greys the control out and blocks interaction. |
+| `error` | `string` | – | A message from outside, for example from a form's validation. It replaces the built-in one. |
+| `hint` | `string` | – | Help text under the field. |
+| `label` | `string` | – | Visible label. Defaults to VAT number. |
+| `name` | `string` | – | Form field name, or the person's name for Avatar. |
+| `placeholder` | `string` | – | Text shown while empty. |
+| `required` | `boolean` | – |  |
+
+## Keyboard and accessibility
+
+- Same labelling and message handling as the other local inputs.
+
+
+---
+
+# PhoneInput
+
+A phone field with a country code menu that gives you the international form.
+
+**Use it for:** Contact details. The value is E.164, such as +353871234567, which you can store and dial as it is. The leading 0 of a national number is dropped (Italy keeps it). Irish mobiles are checked against the real prefixes, 083, 085, 086, 087 and 089; other numbers must have 6 to 12 digits. A value set from outside, such as loaded data, replaces what is shown, and the country menu follows it.
+
+**Use something else:** Input type=tel if you only need free text.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { PhoneInput } from "@psbailey/tidewater";
+
+export function PhoneInputExample() {
+  const [phone, setPhone] = useState("");
+  return (
+    <div style={{ maxWidth: 420, display: "grid", gap: 6 }}>
+      <PhoneInput value={phone} onChange={(v) => setPhone(v)} />
+      <span className="tw-sub" role="status">Stored as: {phone || "nothing yet"}</span>
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `onChange` (required) | `(value: string, valid: boolean) => void` | – | Called with the international number and whether it is valid. |
+| `value` (required) | `string` | – | The international number (controlled). |
+| `countries` | `string[]` | – | Country codes to offer. Defaults to all with a known calling code. |
+| `defaultCountry` | `string` | `IE` | Country shown first. |
+| `disabled` | `boolean` | – | Greys the control out and blocks interaction. |
+| `error` | `string` | – | A message from outside, for example from a form's validation. It replaces the built-in one. |
+| `hint` | `string` | – | Help text under the field. |
+| `label` | `string` | – | Visible label. Defaults to Phone number. |
+| `name` | `string` | – | Form field name, or the person's name for Avatar. |
+| `placeholder` | `string` | – | Text shown while empty. |
+| `required` | `boolean` | – |  |
+
+## Keyboard and accessibility
+
+- The country menu has its own accessible name, Country code.
+- Typing keeps only digits, spaces, brackets, hyphens and dots.
+
+
+---
+
+# AddressForm
+
+A postal address form that adapts to the country: county and Eircode for Ireland, region and postcode elsewhere.
+
+**Use it for:** Checkout, billing and contact pages. Changing the country clears the county and the postcode, since they belong to the old country. All fields carry autocomplete tokens so browsers can fill them. Call validateAddress(address, strings) to get messages by field, then pass them as errors. Use idPrefix when two address forms share a page.
+
+**Use something else:** Individual Field and Input when you need only a city or a postcode.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { AddressForm, Button, defaultStrings, emptyAddress, validateAddress } from "@psbailey/tidewater";
+import type { Address } from "@psbailey/tidewater";
+
+export function AddressFormExample() {
+  const [address, setAddress] = useState<Address>(emptyAddress("IE"));
+  const [errors, setErrors] = useState<Partial<Record<keyof Address, string>>>({});
+  return (
+    <div style={{ display: "grid", gap: 12, maxWidth: 520 }}>
+      <AddressForm legend="Delivery address" value={address} onChange={(a) => { setAddress(a); setErrors({}); }} errors={errors} />
+      <div><Button variant="primary" onClick={() => setErrors(validateAddress(address, defaultStrings))}>Check address</Button></div>
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `onChange` (required) | `(value: Address) => void` | – | Called with the whole new address. |
+| `value` (required) | `Address` | – | The address (controlled). |
+| `countries` | `readonly string[]` | – | Country codes to offer. |
+| `disabled` | `boolean` | – | Greys the control out and blocks interaction. |
+| `errors` | `Partial<Record<keyof Address, string>>` | `{}` | Messages by field, from validateAddress. |
+| `idPrefix` | `string` | `address` | Prefix for the field names. |
+| `legend` | `string` | – | Name of the group, read by screen readers. |
+
+## Keyboard and accessibility
+
+- The fields sit in a fieldset with your legend as its name.
+- The country menu is a Combobox with its own label, and every message is linked to its field.
+
+
+---
+
+# IrishStrings
+
+Irish (ga-IE) interface text, ready to pass to StringsProvider or ThemeProvider.
+
+**Use it for:** Apps for Irish-speaking users. stringsGA covers the everyday strings: fields, dialogs, tables, calendars, the form components and the Irish inputs. Anything it leaves out falls back to English. Pair it with locale="ga-IE" on date and number components so month and weekday names are Irish too. The translation has not been reviewed by a native speaker, so have one check it before you ship, and correct it with a partial object of your own.
+
+**Use something else:** StringsProvider with your own partial object for any other language.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { DatePicker, EircodeInput, StringsProvider, stringsGA } from "@psbailey/tidewater";
+
+export function IrishStringsExample() {
+  const [irish, setIrish] = useState(true);
+  const [date, setDate] = useState<Date | null>(null);
+  const [code, setCode] = useState("");
+  return (
+    <div style={{ display: "grid", gap: 12, maxWidth: 360 }}>
+      <label className="tw-sub"><input type="checkbox" checked={irish} onChange={(e) => setIrish(e.target.checked)} /> Gaeilge</label>
+      <StringsProvider strings={irish ? stringsGA : undefined}>
+        <EircodeInput value={code} onChange={(v) => setCode(v)} required />
+        <DatePicker value={date} onChange={setDate} locale={irish ? "ga-IE" : "en-IE"} label="Dáta" />
+      </StringsProvider>
+    </div>
+  );
+}
+```
+
+## Keyboard and accessibility
+
+- Set lang="ga" on the page or on the section that uses it, so screen readers pick the right voice.

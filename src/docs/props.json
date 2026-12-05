@@ -3949,6 +3949,179 @@
       }
     ]
   },
+  "FormWizard": {
+    "description": "A form split into steps. \"Next\" runs the step's `validate`. When it finds problems the reader stays put,\nan error summary appears and focus moves to the first field that has one. Earlier steps can be revisited at any time;\nlater steps open only after the ones before them pass. The last step shows the submit button and re-checks every step first.\nThe form is controlled: keep `values` in your state. Field keys in `errors` are matched to `name` or `id` attributes, so give\neach input `name={key}` for focus to land on it.",
+    "props": [
+      {
+        "name": "onChange",
+        "type": "(values: V) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onSubmit",
+        "type": "(values: V) => void | Promise<void>",
+        "required": true,
+        "default": null,
+        "description": "Called with the values once every step passes. May return a promise: the button shows a spinner until it settles."
+      },
+      {
+        "name": "steps",
+        "type": "WizardStep<V>[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "values",
+        "type": "object",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "defaultStep",
+        "type": "number",
+        "required": false,
+        "default": "0",
+        "description": "Index of the step to start on."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Accessible name of the form."
+      },
+      {
+        "name": "submitLabel",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "RepeatableRows": {
+    "description": "A list of field groups the reader can add to and remove from: phone numbers, line items, team members.\nIt is controlled. `renderRow` draws one row's fields, and `update` merges changes into that row.\nAdding a row moves focus into it; removing one moves focus to a neighbour, and both are announced.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": "Accessible name of the group."
+      },
+      {
+        "name": "newRow",
+        "type": "() => T",
+        "required": true,
+        "default": null,
+        "description": "Makes the blank row that \"Add row\" appends."
+      },
+      {
+        "name": "onChange",
+        "type": "(rows: T[]) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "renderRow",
+        "type": "(row: T, update: (patch: Partial<T>) => void, index: number) => ReactNode",
+        "required": true,
+        "default": null,
+        "description": "The fields of one row."
+      },
+      {
+        "name": "rows",
+        "type": "T[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "addLabel",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Text of the add button."
+      },
+      {
+        "name": "empty",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": "Shown when there are no rows."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "default": null,
+        "description": "Most rows. The add button is disabled at this count."
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "required": false,
+        "default": "0",
+        "description": "Fewest rows. The remove button is disabled at this count."
+      },
+      {
+        "name": "reorder",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Shows move up and down buttons on each row."
+      },
+      {
+        "name": "rowKey",
+        "type": "((row: T, index: number) => string)",
+        "required": false,
+        "default": null,
+        "description": "A stable key for a row. Without one the position is used, which is fine unless rows hold uncontrolled state."
+      }
+    ]
+  },
+  "useAutosave": {
+    "description": "Saves `value` a short while after it stops changing. The first value is treated as already saved.\nOnly the latest save counts: if the value changes while a save is running, a new save follows it.\nA failed save (a rejected promise) sets `status` to \"error\"; `retry()` tries again.",
+    "props": []
+  },
+  "AutosaveIndicator": {
+    "description": "A small status line for a form that saves itself: \"Unsaved changes\", \"Saving…\", \"Saved at 14:32\" or \"Could not save\" with a retry button.\nPair it with `useAutosave`, or drive `status` yourself. Changes are announced politely; the saved state does not move the layout.",
+    "props": [
+      {
+        "name": "status",
+        "type": "AutosaveStatus",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "BCP 47 tag for the time. Defaults to the browser's."
+      },
+      {
+        "name": "onRetry",
+        "type": "(() => void)",
+        "required": false,
+        "default": null,
+        "description": "Called by the retry button in the error state."
+      },
+      {
+        "name": "savedAt",
+        "type": "Date | null",
+        "required": false,
+        "default": null,
+        "description": "When the last save finished. Shown as a time."
+      }
+    ]
+  },
   "RadioGroup": {
     "description": "Radio group. Pass options and a controlled value.",
     "props": [
@@ -5121,6 +5294,457 @@
       }
     ]
   },
+  "EircodeInput": {
+    "description": "An Eircode field. It upper-cases, adds the space after the routing key, and checks the shape (routing key plus four characters, using only the letters Eircodes use).\nIt checks the format only: it cannot tell whether the address exists.",
+    "props": [
+      {
+        "name": "onChange",
+        "type": "(value: string, valid: boolean) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "autoFocus",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "A message from outside, for example from a form's validation. It replaces the built-in one."
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Help text under the field."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Visible label."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "IbanInput": {
+    "description": "An IBAN field. It groups digits in fours as you type and checks the country's length and the mod-97 check digits, which catches almost every typing mistake.",
+    "props": [
+      {
+        "name": "onChange",
+        "type": "(value: string, valid: boolean) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "autoFocus",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "A message from outside, for example from a form's validation. It replaces the built-in one."
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Help text under the field."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Visible label."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "BicInput": {
+    "description": "A BIC (SWIFT code) field: 8 or 11 characters, upper-cased.",
+    "props": [
+      {
+        "name": "onChange",
+        "type": "(value: string, valid: boolean) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "autoFocus",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "A message from outside, for example from a form's validation. It replaces the built-in one."
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Help text under the field."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Visible label."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "VatInput": {
+    "description": "A VAT number field. Type it with its country prefix (\"IE6388047V\"). Without a prefix it is read as `defaultCountry`.\nIrish numbers have their check letter verified. Other EU countries are checked for length and shape only.",
+    "props": [
+      {
+        "name": "onChange",
+        "type": "(value: string, valid: boolean) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "autoFocus",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "defaultCountry",
+        "type": "string",
+        "required": false,
+        "default": "IE",
+        "description": "Country assumed when the text has no prefix."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "A message from outside, for example from a form's validation. It replaces the built-in one."
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Help text under the field."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Visible label."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "PhoneInput": {
+    "description": "A phone field with a country code menu. The value is the international form (\"+353871234567\"), ready to store or dial.\nA leading 0 is dropped, as the number is written for the country code. Irish mobiles are checked against the real prefixes (083, 085, 086, 087, 089).",
+    "props": [
+      {
+        "name": "onChange",
+        "type": "(value: string, valid: boolean) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "countries",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": "Country codes to offer. Defaults to every country that has a known calling code."
+      },
+      {
+        "name": "defaultCountry",
+        "type": "string",
+        "required": false,
+        "default": "IE",
+        "description": "Country shown first, and used when the value is empty."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "A message from outside, for example from a form's validation. It replaces the built-in one."
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Help text under the field."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Visible label."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "validateAddress": {
+    "description": "Checks an address and returns messages by field. Line 1, town or city and country are always required.\nIn Ireland the county is required and the Eircode must be valid; elsewhere the postcode is only required when `postcodeRequired` is set.\nMessages come from the current strings, so pass them in with `strings`.",
+    "props": []
+  },
+  "AddressForm": {
+    "description": "A postal address form that adapts to the country. For Ireland it shows a county menu and an Eircode field that checks its format;\nfor other countries it shows a region (a menu where the kit knows the regions) and a free postcode. Fields carry autocomplete tokens so browsers can fill them.\nPass `errors` (from `validateAddress`) to show messages.",
+    "props": [
+      {
+        "name": "onChange",
+        "type": "(value: Address) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "Address",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "countries",
+        "type": "readonly string[]",
+        "required": false,
+        "default": null,
+        "description": "Country codes to offer. Defaults to the kit's country list."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "errors",
+        "type": "Partial<Record<keyof Address, string>>",
+        "required": false,
+        "default": "{}",
+        "description": "Messages by field. Shown under each field."
+      },
+      {
+        "name": "idPrefix",
+        "type": "string",
+        "required": false,
+        "default": "address",
+        "description": "Prefix for the field names, so two address forms on one page keep distinct names."
+      },
+      {
+        "name": "legend",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Group name read by screen readers."
+      }
+    ]
+  },
+  "emptyAddress": {
+    "description": "A blank address in `country`.",
+    "props": []
+  },
   "useZoomPan": {
     "description": "Zoom and pan for an SVG map of the given size. Ctrl/⌘ + wheel or double-click zooms at the pointer,\ndragging pans once zoomed in, and the returned buttons zoom about the centre.",
     "props": []
@@ -6288,7 +6912,7 @@
     "props": [
       {
         "name": "strings",
-        "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 133 more ...; galleryCount: (i: number, n: number) => string; }>",
+        "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 170 more ...; country: string; }>",
         "required": false,
         "default": null,
         "description": ""
@@ -6376,6 +7000,34 @@
     "props": []
   },
   "galleryOpen": {
+    "description": "",
+    "props": []
+  },
+  "fixProblems": {
+    "description": "",
+    "props": []
+  },
+  "removeRow": {
+    "description": "",
+    "props": []
+  },
+  "moveRowUp": {
+    "description": "",
+    "props": []
+  },
+  "moveRowDown": {
+    "description": "",
+    "props": []
+  },
+  "rowAdded": {
+    "description": "",
+    "props": []
+  },
+  "rowRemoved": {
+    "description": "",
+    "props": []
+  },
+  "savedAt": {
     "description": "",
     "props": []
   },
@@ -6507,7 +7159,7 @@
       },
       {
         "name": "strings",
-        "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 133 more ...; galleryCount: (i: number, n: number) => string; }>",
+        "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 170 more ...; country: string; }>",
         "required": false,
         "default": null,
         "description": "Replaces some or all of the kit's interface text, for translation or rewording."

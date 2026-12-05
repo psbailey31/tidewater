@@ -848,5 +848,212 @@
       "Thumbnails are buttons named Open <alt> full screen. The viewer is a modal dialog: Tab stays inside, Esc closes and focus returns to the thumbnail.",
       "The counter is announced as people move between pictures."
     ]
+  },
+  "FormWizard": {
+    "group": "Forms",
+    "file": "formsflow",
+    "summary": "A form in steps, with validation before each Next, an error summary and focus that goes to the first bad field.",
+    "when": "Sign-up, checkout and setup flows that are too long for one page. Give each step a validate function that returns messages by field key. When the reader presses Next and there are problems, they stay on the step, a summary lists the problems, and focus moves to the first field with a message. Name each input with the same key (name=\"email\") so focus can find it. Earlier steps can be revisited at any time; later steps open only after the ones before pass. The last step shows the submit button and checks every step again, so a value changed on an earlier step cannot slip through.",
+    "instead": "A plain form with Field and Input when everything fits on one screen. Stepper alone when you only need a progress indicator.",
+    "a11y": [
+      "The step list is an ordered list of buttons, and the current one has aria-current=\"step\".",
+      "Each step change moves focus to the step heading and announces Step 2 of 3 and its title to screen readers.",
+      "Problems are listed in a group named Fix N problems to continue, and each field also carries its own message through Field.",
+      "Enter moves to the next step, and submits on the last. Steps that are not reached yet are disabled in the list."
+    ],
+    "props": {
+      "steps": "The steps in order. Each has id, title, render and optionally description, optional and validate.",
+      "values": "All field values, in one object (controlled).",
+      "onChange": "Called with the whole new values object.",
+      "onSubmit": "Called with the values once every step passes. Return a promise to show a busy button.",
+      "submitLabel": "Text of the button on the last step.",
+      "defaultStep": "Index of the step to start on."
+    },
+    "propsOf": [
+      "FormWizard"
+    ]
+  },
+  "RepeatableRows": {
+    "group": "Forms",
+    "file": "formsflow",
+    "summary": "A list of field groups the reader can add to, remove and reorder.",
+    "when": "Phone numbers, order lines, team members and other lists where the count is not fixed. You supply renderRow for one row and newRow for a blank one. The list is controlled. Adding a row moves focus into its first field, and removing one moves focus to a neighbouring row, so keyboard users do not lose their place. min and max set the limits, and the add and remove buttons disable at them. Use rowKey when rows hold their own state.",
+    "instead": "DataTable for editing many similar records in a grid. Combobox with MultiSelect for choosing from a fixed list.",
+    "a11y": [
+      "The list is a group with your label, and each row is a group named Row 2 of 3.",
+      "Every button names its row (Remove row 2), and adding or removing a row is announced.",
+      "Move buttons are shown only when reorder is on, and the first and last are disabled at the ends."
+    ],
+    "props": {
+      "rows": "The rows (controlled).",
+      "onChange": "Called with the new list of rows.",
+      "newRow": "Makes the blank row that the add button appends.",
+      "renderRow": "Draws one row's fields. update merges changes into that row.",
+      "rowKey": "A stable key for a row. Defaults to its position.",
+      "min": "Fewest rows. Remove buttons disable at this count.",
+      "max": "Most rows. The add button disables at this count.",
+      "label": "Accessible name of the group.",
+      "addLabel": "Text of the add button.",
+      "reorder": "Shows move up and move down buttons.",
+      "empty": "Shown when there are no rows."
+    },
+    "propsOf": [
+      "RepeatableRows"
+    ]
+  },
+  "AutosaveIndicator": {
+    "group": "Forms",
+    "file": "formsflow",
+    "summary": "A status line for a form that saves itself: unsaved, saving, saved at a time, or failed with a retry.",
+    "when": "Drafts, settings pages and editors that save without a button. Pair it with useAutosave(value, save, { delay }), which waits until the value stops changing, saves once, and saves again if the value changed during the save. A rejected save sets the error status and retry() tries again. The first value is treated as already saved. You can also drive status yourself.",
+    "instead": "Toast for one-off confirmations after an explicit Save button.",
+    "a11y": [
+      "The text sits in a polite live region, so changes are announced without taking focus.",
+      "Each state has its own icon shape (spinner, tick, dash, cross) as well as colour.",
+      "The retry button is a real button in the tab order."
+    ],
+    "props": {
+      "status": "idle, unsaved, saving, saved or error.",
+      "savedAt": "When the last save finished, shown as a time.",
+      "onRetry": "Called by the Try again button in the error state.",
+      "locale": "BCP 47 tag for the time."
+    },
+    "propsOf": [
+      "AutosaveIndicator"
+    ],
+    "hooks": "useAutosave(value, save, { delay = 800, enabled = true }) returns { status, savedAt, flush, retry }. flush() saves now without waiting."
+  },
+  "EircodeInput": {
+    "group": "Forms",
+    "file": "formsflow",
+    "summary": "An Eircode field that upper-cases, adds the space and checks the format.",
+    "when": "Irish addresses. Typing d02x285 becomes D02 X285, and the caret stays where you were typing. The check covers the routing key (a letter and two digits, or D6W) and the four-character code, using only the letters Eircodes use: A C D E F H K N P R T V W X Y. It checks the shape and cannot tell whether the address exists. The message appears when the reader leaves the field, not while they type. onChange also gives a second argument saying whether the value is valid; empty counts as valid, so add required to insist.",
+    "instead": "Input for postcodes in other countries. AddressForm when you need the whole address.",
+    "a11y": [
+      "The label, message and aria-invalid are wired through Field, and the message uses role=alert.",
+      "autocomplete=postal-code lets browsers fill it."
+    ],
+    "props": {
+      "value": "The text, already formatted (controlled).",
+      "onChange": "Called with the formatted text and whether it is valid.",
+      "label": "Visible label. Defaults to Eircode.",
+      "hint": "Help text.",
+      "error": "A message from outside, shown straight away.",
+      "required": "Shows the required mark and a message when left empty.",
+      "name": "Field name, also used by FormWizard to find it."
+    },
+    "propsOf": [
+      "EircodeInput"
+    ]
+  },
+  "IbanInput": {
+    "group": "Forms",
+    "file": "formsflow",
+    "summary": "An IBAN field that groups digits in fours and checks the length and check digits.",
+    "when": "Bank details. The check uses each country's IBAN length and the mod-97 rule, which catches nearly every typing mistake and swapped digits. It works for the European countries in IBAN_LENGTHS. A valid IBAN can still belong to a closed account: only the bank knows that. Use isIban(text) and formatIban(text) outside the component.",
+    "instead": "BicInput for the bank's BIC. Input for account numbers outside IBAN countries.",
+    "a11y": [
+      "Spaces are added as you type without moving the caret off the character you are editing.",
+      "The message is announced when the reader leaves the field."
+    ],
+    "props": {
+      "value": "The text, already grouped (controlled).",
+      "onChange": "Called with the grouped text and whether it is valid.",
+      "label": "Visible label. Defaults to IBAN."
+    },
+    "propsOf": [
+      "IbanInput"
+    ]
+  },
+  "BicInput": {
+    "group": "Forms",
+    "file": "formsflow",
+    "summary": "A BIC (SWIFT) field: 8 or 11 characters, upper-cased and checked.",
+    "when": "Bank transfers that need the bank's code next to the IBAN. A BIC is four letters of bank, two of country, two of place and an optional three of branch.",
+    "instead": "IbanInput for the account number itself.",
+    "a11y": [
+      "Same labelling and message handling as the other local inputs."
+    ],
+    "props": {
+      "value": "The text, upper-cased (controlled).",
+      "onChange": "Called with the text and whether it is valid.",
+      "label": "Visible label. Defaults to BIC."
+    },
+    "propsOf": [
+      "BicInput"
+    ]
+  },
+  "VatInput": {
+    "group": "Forms",
+    "file": "formsflow",
+    "summary": "A VAT number field that checks the Irish check letter and the shape of other EU numbers.",
+    "when": "Business sign-up and invoicing. Type the number with its country prefix (IE6388047V). Without a prefix the number is read as defaultCountry. Irish numbers have the check letter verified, including the older formats and the two-letter form. Other countries are checked for length and layout only, so a well-formed number can still be one nobody holds. To confirm a registration, ask the EU's VIES service from your server.",
+    "instead": "Input when you do not need to check the number.",
+    "a11y": [
+      "Same labelling and message handling as the other local inputs."
+    ],
+    "props": {
+      "value": "The text, upper-cased (controlled).",
+      "onChange": "Called with the text and whether it is valid.",
+      "defaultCountry": "Country assumed when the text has no prefix.",
+      "label": "Visible label. Defaults to VAT number."
+    },
+    "propsOf": [
+      "VatInput"
+    ]
+  },
+  "PhoneInput": {
+    "group": "Forms",
+    "file": "formsflow",
+    "summary": "A phone field with a country code menu that gives you the international form.",
+    "when": "Contact details. The value is E.164, such as +353871234567, which you can store and dial as it is. The leading 0 of a national number is dropped (Italy keeps it). Irish mobiles are checked against the real prefixes, 083, 085, 086, 087 and 089; other numbers must have 6 to 12 digits. A value set from outside, such as loaded data, replaces what is shown, and the country menu follows it.",
+    "instead": "Input type=tel if you only need free text.",
+    "a11y": [
+      "The country menu has its own accessible name, Country code.",
+      "Typing keeps only digits, spaces, brackets, hyphens and dots."
+    ],
+    "props": {
+      "value": "The international number (controlled).",
+      "onChange": "Called with the international number and whether it is valid.",
+      "defaultCountry": "Country shown first.",
+      "countries": "Country codes to offer. Defaults to all with a known calling code.",
+      "label": "Visible label. Defaults to Phone number."
+    },
+    "propsOf": [
+      "PhoneInput"
+    ]
+  },
+  "AddressForm": {
+    "group": "Forms",
+    "file": "formsflow",
+    "summary": "A postal address form that adapts to the country: county and Eircode for Ireland, region and postcode elsewhere.",
+    "when": "Checkout, billing and contact pages. Changing the country clears the county and the postcode, since they belong to the old country. All fields carry autocomplete tokens so browsers can fill them. Call validateAddress(address, strings) to get messages by field, then pass them as errors. Use idPrefix when two address forms share a page.",
+    "instead": "Individual Field and Input when you need only a city or a postcode.",
+    "a11y": [
+      "The fields sit in a fieldset with your legend as its name.",
+      "The country menu is a Combobox with its own label, and every message is linked to its field."
+    ],
+    "props": {
+      "value": "The address (controlled).",
+      "onChange": "Called with the whole new address.",
+      "errors": "Messages by field, from validateAddress.",
+      "countries": "Country codes to offer.",
+      "legend": "Name of the group, read by screen readers.",
+      "idPrefix": "Prefix for the field names."
+    },
+    "propsOf": [
+      "AddressForm"
+    ]
+  },
+  "IrishStrings": {
+    "group": "Forms",
+    "file": "formsflow",
+    "summary": "Irish (ga-IE) interface text, ready to pass to StringsProvider or ThemeProvider.",
+    "when": "Apps for Irish-speaking users. stringsGA covers the everyday strings: fields, dialogs, tables, calendars, the form components and the Irish inputs. Anything it leaves out falls back to English. Pair it with locale=\"ga-IE\" on date and number components so month and weekday names are Irish too. The translation has not been reviewed by a native speaker, so have one check it before you ship, and correct it with a partial object of your own.",
+    "instead": "StringsProvider with your own partial object for any other language.",
+    "a11y": [
+      "Set lang=\"ga\" on the page or on the section that uses it, so screen readers pick the right voice."
+    ],
+    "propsOf": []
   }
 }

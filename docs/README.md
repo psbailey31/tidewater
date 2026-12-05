@@ -38,6 +38,16 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [ReactHookForm](components/ReactHookForm.md): Using the kit with react-hook-form for validation.
 - [StarRating](components/StarRating.md): Show a rating, or let people give one, with whole or half stars.
 - [SignaturePad](components/SignaturePad.md): A box to sign in with a mouse, finger or pen, kept as vector strokes.
+- [FormWizard](components/FormWizard.md): A form in steps, with validation before each Next, an error summary and focus that goes to the first bad field.
+- [RepeatableRows](components/RepeatableRows.md): A list of field groups the reader can add to, remove and reorder.
+- [AutosaveIndicator](components/AutosaveIndicator.md): A status line for a form that saves itself: unsaved, saving, saved at a time, or failed with a retry.
+- [EircodeInput](components/EircodeInput.md): An Eircode field that upper-cases, adds the space and checks the format.
+- [IbanInput](components/IbanInput.md): An IBAN field that groups digits in fours and checks the length and check digits.
+- [BicInput](components/BicInput.md): A BIC (SWIFT) field: 8 or 11 characters, upper-cased and checked.
+- [VatInput](components/VatInput.md): A VAT number field that checks the Irish check letter and the shape of other EU numbers.
+- [PhoneInput](components/PhoneInput.md): A phone field with a country code menu that gives you the international form.
+- [AddressForm](components/AddressForm.md): A postal address form that adapts to the country: county and Eircode for Ireland, region and postcode elsewhere.
+- [IrishStrings](components/IrishStrings.md): Irish (ga-IE) interface text, ready to pass to StringsProvider or ThemeProvider.
 
 ## Pickers
 

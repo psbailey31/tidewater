@@ -44,7 +44,7 @@ function ThemeSwitch() {
 | `font` | `string` | – | CSS font-family for body text, such as `"Atkinson Hyperlegible", system-ui, sans-serif`. Load the font yourself. |
 | `fullHeight` | `boolean` | – | Makes the wrapper at least the viewport height. |
 | `radius` | `"none" \| "small" \| "medium" \| "large"` | `medium` | Scales every corner radius together. |
-| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 133 more ...; galleryCount: (i: number, n: number) => string; }>` | – | Replaces some or all of the kit's interface text, for translation or rewording. |
+| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 170 more ...; country: string; }>` | – | Replaces some or all of the kit's interface text, for translation or rewording. |
 | `style` | `CSSProperties` | – | Inline styles for the wrapper. |
 | `theme` | `ThemeName \| "system"` | `dusk` | dusk (dark), sand (light) or system. |
 

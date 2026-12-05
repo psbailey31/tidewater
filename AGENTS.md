@@ -90,6 +90,9 @@ useHotkey("s", save, "Save the document");
 <QRCode value={url} size={160} />                     // up to ~200 characters; throws when longer
 <StarRating value={n} onChange={setN} allowHalf />
 <SignaturePad onChange={setSignature} />              // offer a typed-name field as well
+// Forms: give every input in a FormWizard step name={key} matching the key its validate returns, or focus cannot find it.
+// EircodeInput, IbanInput and the other local inputs check format only; confirm VAT registration server-side (VIES).
+<StringsProvider strings={stringsGA}>...</StringsProvider> // Irish text; also set locale="ga-IE" on date components
 ```
 
 ## Working on Tidewater itself

@@ -126,3 +126,12 @@ export { QRCode, Countdown, Stopwatch, StarRating, ColorPicker, SignaturePad, Im
 export type { Signature, GalleryImage } from "./widgets";
 export { qrMatrix, qrCapacity } from "./qr";
 export type { QrLevel } from "./qr";
+export { FormWizard, RepeatableRows, AutosaveIndicator, useAutosave } from "./formflow";
+export type { WizardStep, WizardContext, AutosaveStatus } from "./formflow";
+export { EircodeInput, IbanInput, BicInput, VatInput, PhoneInput, AddressForm, validateAddress, emptyAddress } from "./localinputs";
+export type { Address, LocalInputProps } from "./localinputs";
+export {
+  isEircode, formatEircode, normalizeEircode, isIban, formatIban, normalizeIban, IBAN_LENGTHS, isBic, formatBic,
+  isVatNumber, formatVat, splitVat, VAT_COUNTRIES, CALLING_CODES, toE164, parsePhone, isPhoneNumber,
+} from "./irish";
+export { stringsGA } from "./strings-ga";
