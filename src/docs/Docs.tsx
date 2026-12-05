@@ -126,10 +126,10 @@ export function Docs() {
         </Ex>
       </Section>
 
-      <Section id="icons" title="Icons" desc="Icon. Drawn for this kit on a 16px grid, 1.5px stroke. Pass size and, when it is a control's only content, label.">
+      <Section id="icons" title="Icons" desc="Icon. Drawn for this kit on a 16px grid, 1.5px stroke. Colour them with color, fill them with filled, and give them a hover motion with animate. Hover one to see its motion.">
         <Ex label={`${iconNames.length} icons`} wide>
           <div className="doc-icons">
-            {iconNames.map((n) => <div key={n}><Icon name={n} size={20} /><code>{n}</code></div>)}
+            {iconNames.map((n) => <div key={n}><Icon name={n} size={20} animate /><code>{n}</code></div>)}
           </div>
         </Ex>
       </Section>

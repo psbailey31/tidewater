@@ -32,16 +32,18 @@ import { ThemeProvider } from "@psbailey/tidewater";
 3. **Primary buttons are ink, not accent.** Use `variant="primary"` for the main action. The accent is for selection, focus, links and data. Use `variant="danger"` only for destructive actions.
 4. **Status needs a shape as well as a colour.** Use `StatusChip`, `Badge` with `tone`, or `ToneIcon`, not a coloured dot alone.
 5. **Every input needs a label.** Wrap fields in `<Field label="…">{(id) => <Input id={id} … />}</Field>`. Icon-only buttons use `IconButton` with a `label`.
-6. **Popups:** use `Menu`, `Popover`, `Dropdown`, `Combobox` or `Tooltip`. They render in a portal and position themselves, so don't add `position: absolute` wrappers or `z-index` fixes.
-7. **Tables:** `DataTable` for interactive data (sort, select, paging, inline edit, expandable rows, `cards` on phones). Columns are `{ key, header, render, sort?, compare?, edit?, exportValue? }`. `toCSV(rows, columns)` exports with the same columns.
-8. **Maps are separate imports** so apps only load what they use:
+6. **Icons:** colour them with `color="ok" | "warn" | "bad" | "accent" | "muted"` (these follow the theme) rather than inline styles, and use `filled` for a selected state. `animate` gives a hover motion; keep it for controls people act on, not every icon on the page. Use `loop` only while something is actually in progress. Check names in `docs/components/Icon.md` or `iconNames`. Don't import another icon set alongside these.
+7. **Avatars:** pass `status` for presence and `shape="square"` for teams and organisations. A missing or broken `src` falls back to initials, so no placeholder image is needed.
+8. **Popups:** use `Menu`, `Popover`, `Dropdown`, `Combobox` or `Tooltip`. They render in a portal and position themselves, so don't add `position: absolute` wrappers or `z-index` fixes.
+9. **Tables:** `DataTable` for interactive data (sort, select, paging, inline edit, expandable rows, `cards` on phones). Columns are `{ key, header, render, sort?, compare?, edit?, exportValue? }`. `toCSV(rows, columns)` exports with the same columns.
+10. **Maps are separate imports** so apps only load what they use:
    - `import world from "@psbailey/tidewater/maps/world"` for `<WorldMap variant="filled" shapes={world} />` (dot maps need nothing);
    - `import ie from "@psbailey/tidewater/maps/IE"` for `CountryMap`;
    - `import ieCounties from "@psbailey/tidewater/maps/regions/IE"` for `RegionMap`;
    - `import cities from "@psbailey/tidewater/maps/cities"` for `findCity`, `cityMarkers` and `cityOptions`.
-9. **Formatting:** use `formatNumber`, `formatCurrency`, `formatPercent`, `formatRelative` and the others. Don't hand-roll `toFixed` strings. They follow the user's locale.
-10. **Text:** sentence case for labels and headings. Monospace (`className="tw-mono"`) is for IDs, times and code, never for labels.
-11. **Don't import from `dist/` paths or deep files.** Everything public comes from `@psbailey/tidewater` or the `maps/*` entry points.
+11. **Formatting:** use `formatNumber`, `formatCurrency`, `formatPercent`, `formatRelative` and the others. Don't hand-roll `toFixed` strings. They follow the user's locale.
+12. **Text:** sentence case for labels and headings. Monospace (`className="tw-mono"`) is for IDs, times and code, never for labels.
+13. **Don't import from `dist/` paths or deep files.** Everything public comes from `@psbailey/tidewater` or the `maps/*` entry points.
 
 ## Common patterns
 
