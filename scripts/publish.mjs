@@ -1,7 +1,8 @@
 // Publishes the package to the Gitea npm registry.
 //   npm run release            → publish the version in package.json
 //   npm run release -- --dry   → show what would be published
-// The token comes from $GITEA_TOKEN, or from ~/.portal/config.json (giteaToken) on Paul's Mac.
+// The token comes from $GITEA_TOKEN, or ~/.portal/config.json (giteaPackageToken, then giteaToken).
+// It needs the write:package scope.
 // It is written to a temporary npmrc that is deleted afterwards and never printed.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
@@ -14,7 +15,11 @@ if (!registry) throw new Error("No registry: set publishConfig.registry in packa
 
 let token = process.env.GITEA_TOKEN;
 const portal = join(homedir(), ".portal/config.json");
-if (!token && existsSync(portal)) token = JSON.parse(readFileSync(portal, "utf8")).giteaToken;
+if (!token && existsSync(portal)) {
+  const cfg = JSON.parse(readFileSync(portal, "utf8"));
+  // Publishing needs a token with the write:package scope; the repo token usually lacks it.
+  token = cfg.giteaPackageToken ?? cfg.giteaToken;
+}
 if (!token) throw new Error("No token: set GITEA_TOKEN to a Gitea access token with package write permission.");
 
 const host = registry.replace(/^https?:/, "");

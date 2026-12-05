@@ -31,7 +31,7 @@ npm run release            # tests, builds, publishes to Gitea
 git push && git push --tags
 ```
 
-`npm run release -- --dry` shows what would be published. The script reads the token from `$GITEA_TOKEN`, or `giteaToken` in `~/.portal/config.json`, writes it to a temporary npmrc and deletes it afterwards. Record changes in `CHANGELOG.md`.
+`npm run release -- --dry` shows what would be published. The script reads the token from `$GITEA_TOKEN`, or `giteaPackageToken` (then `giteaToken`) in `~/.portal/config.json`. The token needs the **write:package** scope. It writes it to a temporary npmrc and deletes it afterwards. Record changes in `CHANGELOG.md`.
 
 ## Use
 
