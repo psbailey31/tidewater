@@ -42,7 +42,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "docs:geo": "node scripts/gen-geo.mjs",
-    "release": "npm test && npm run build:lib && node scripts/publish.mjs"
+    "release": "npm test && npm run build:lib && node scripts/publish.mjs",
+    "check:snippets": "node scripts/check-snippets.mjs"
   },
   "peerDependencies": {
     "react": ">=18",

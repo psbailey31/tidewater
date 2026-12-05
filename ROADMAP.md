@@ -1,0 +1,95 @@
+# Tidewater roadmap and session handoff
+
+Read this first in a new session. It says what the project is, how to work on it, the traps already found,
+and the backlog split into one-session chunks. Update the **Status** column and the **Log** at the end of each session.
+This file is not published in the package.
+
+## The project
+
+- `@psbailey/tidewater`: a React + TypeScript dashboard component library at `/Users/home/dashkit` (its own git repo, branch `main`).
+- Original design, loosely inspired by dixi.agency's Mullion kit but not a copy. It must not look AI-made:
+  - no uppercase mono labels, coloured edge stripes, blur or pulsing dots;
+  - flat panels, with shadows only on floating elements;
+  - status shown by shape as well as colour.
+- Themes are `dusk` (dark) and `sand` (light). Primary buttons are "ink"; the accent is for selection, focus and data. All colours come from CSS variables in `src/lib/tokens.css`.
+- React is the only runtime dependency. No chart, map or icon libraries.
+- Published to the Gitea npm registry `http://localhost:8000/api/packages/admin/npm/` (0.11.0 is live). The remote is `http://localhost:8000/Admin/tidewater.git`.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `src/lib/` | The library, one file per area (core, forms, charts, charts2, charts3, chartgroup, live, grid, maps…). `index.ts` exports everything. CSS: `tokens.css`, `base.css`, `components.css`. |
+| `src/maps/` | Generated map data (countries, `regions/`, `world`, `cities`), each its own entry point (`@psbailey/tidewater/maps/IE`). |
+| `src/docs/` | The usage docs app. `meta-a…d.json` hold each page's prose. `examples/*.tsx` hold examples between `// #region Name` markers, with an optional `// #region setup` for shared data. |
+| `docs/` | Generated Markdown, `llms.txt`, `llms-full.txt`, `components.json`. Never edit by hand. |
+| `tests/` | Vitest + Testing Library (jsdom). `setup.ts` stubs `scrollIntoView`, `matchMedia` and `localStorage`. |
+| `AGENTS.md` | Rules for coding tools that *use* the package (it is published). Add a rule when a component has a right and wrong way to use it. |
+
+## How to add a component
+
+1. Write it in `src/lib/<area>.tsx`, with JSDoc on the component and on every prop: the props tables are generated from it.
+2. Export it, and any public types, from `src/lib/index.ts`.
+3. Add CSS to `components.css`, using tokens only. Check it in both themes.
+4. Add an example in `src/docs/examples/<file>.tsx` inside `// #region Name`, and a page entry in `src/docs/meta-d.json`. A page needs `group`, `file`, `summary` and `when`; it can also have `instead`, `a11y`, `props`, `hooks`, and `propsOf` (`[]` for pages with no props table).
+5. New public non-component names (functions, hooks, constants) go in `libNamesFrom()` in `src/docs/snippet.ts`, and new public types in `TYPE_EXPORTS` there, so the copied examples get correct imports.
+6. Add tests in `tests/*.test.tsx`: behaviour, keyboard and accessible names.
+
+## Definition of done (every session)
+
+Run each step on its own and check the exit code. Never pipe `tsc` through `head`: that once hid a failure.
+
+```bash
+npx tsc -p tsconfig.lib.json --noEmit   # library types
+npx tsc --noEmit -p tsconfig.json        # docs app and examples
+npx vitest run                           # tests
+npm run docs                             # props tables, Markdown, llms files
+npm run check:snippets                   # packs, installs in a throwaway app, type-checks all examples
+```
+
+Then:
+- Look at the new pages in Chrome at `http://localhost:5173/#usage/<Name>`, in Dusk and Sand.
+- Bump the minor version (`npm version 0.12.0 --no-git-tag-version`), and add a CHANGELOG entry and README table rows.
+- Check `git rev-parse --show-toplevel` is `/Users/home/dashkit`, then commit.
+- Push with `git push -u origin main`; Paul approves it on a card.
+- Publish with `npm run release`. The token is `giteaPackageToken` in `~/.portal/config.json`, and the script never prints it.
+
+## Known traps
+
+- **Agent shell:**
+  - Long inline `python3 - <<EOF` scripts can trip the `sandbox-escape-ssh-self` policy. Use the file editing tools, or put a script in `$KIROCREW_SCRATCH` and run it as a separate step.
+  - Never run a command in the same step as a file write it depends on: the batch guard refuses it.
+  - Commands over about 20,000 characters are refused.
+- **Dev server:** Paul runs `npm run dev` on 127.0.0.1:5173, and the agent can't start servers. The browser tool may open `localhost:5173`. The `Screen` dock at the bottom of the docs covers part of the page in screenshots.
+- **Tree-shaking:** the build keeps one file per module (`preserveModules`). Library modules must not do work at import time. `maploader.ts` uses `import.meta.glob`, so every map stays a lazy chunk.
+- **Testing the package:** npm caches `file:` tarballs by name, so a reinstall can silently use the old build. `check:snippets` deletes the cached copy each time.
+- **Charts:**
+  - Hover state is shared through `useSyncedIndex`, and markers through `useResolvedMarkers`, both in `chartgroup.tsx`.
+  - Values drawn on screen go through `useTweened`; readouts and summaries use the real values.
+  - New charts should use the same Frame or MultiFrame pattern so they get hover, markers, summaries and animation.
+- **Popups** must use `<Floating>` (in `a11y.tsx`), which portals and positions them. Never use absolute positioning, which gets clipped.
+- **jsdom:** CSS colours come back as `rgb(...)`. Animations need `requestAnimationFrame`, which `setup.ts` provides.
+- **GeoJSON:** rings must be rewound for d3 before and after simplifying. `quantile(topo, p)` takes the fraction of points to keep.
+- **`Switch`** has no visible label (its `label` prop is only for screen readers). Put a text span next to it.
+- **Natural Earth data** is public domain. Regenerate with `npm run docs:geo`, `node scripts/gen-regions.mjs <admin1.geojson>` and `node scripts/gen-cities.mjs <ne_10m_populated_places.geojson>`.
+
+## Backlog
+
+One row is roughly one session. Do them in any order; 1 to 3 give the most value.
+
+| # | Session | Contents | Status |
+|---|---|---|---|
+| 1 | Charts I | Drag across a chart to zoom into a range, which sets the `ChartGroup` range so linked charts follow. Target and threshold lines (an SLO limit), a second y-axis, stacked area, clicking a legend entry to hide that series. | To do |
+| 2 | Charts II | New types: scatter and bubble, histogram, treemap, waterfall, hour-by-weekday heat grid, radar, bullet, candlestick. Each with a summary, hover, markers where it makes sense, and tests. | To do |
+| 3 | DataTable | Column resize and reorder, row grouping with subtotals, multi-column sort, a bulk-action bar for selected rows, saved views (filters, columns, sort), built-in virtual scrolling. | To do |
+| 4 | Boards and planning | Kanban (drag between columns, keyboard moves), drag-to-reorder list, a "Get started" checklist with progress, an onboarding tour, an event calendar (month and week), a Gantt chart. | To do |
+| 5 | Dev tools and small parts | JSON viewer, text and JSON diff viewer, log viewer (search, follow, jump to error), a keyboard-shortcuts dialog filled from `useHotkey`, a QR code with no dependencies, countdown and stopwatch, star rating, colour picker, signature pad, image gallery with a full-screen viewer. | To do |
+| 6 | Forms and local | Multi-step form with validation, repeatable field rows, autosave indicator. Irish and EU inputs: Eircode, IBAN and BIC, VAT number, phone with country code, address form. Irish-language (`ga-IE`) strings. | To do |
+| 7 | Extensions | Maps: group nearby markers, numbered legend scale, place search from `cities`, drill-down breadcrumbs, animated route flow. MediaPlayer: audio waveform, seek thumbnails, synced transcript panel. DashboardGrid: "Add widget" picker, saved layouts as tabs, full-screen widget. CommandPalette: async sources, recent items. Notifications: grouping, browser notifications. Avatar: upload with crop. | To do |
+| 8 | Ops | Cron schedule builder that reads back in words, pipeline graph of run steps, uptime bar, SLO burn-down, incident timeline. | To do |
+| 9 | Accessibility and reports | Charts played as sound (pitch follows value), high-contrast theme, colour-blind-safe palette option, report mode (print or PDF with summaries written out). | To do |
+| 10 | Infrastructure | Starter app template for new projects, public docs site through the Cloudflare tunnel, moving maps and cities into their own package (4.2 MB to about 0.5 MB), per-component CSS, Gitea Actions CI, screenshot tests in both themes, choosing a typeface (Atkinson Hyperlegible suggested). | To do |
+
+## Log
+
+- **2026-12-05, 0.11.0:** ChartGroup (linked hover, shared markers, one date range), smooth live updates, useLiveData, Freshness, per-module build. 140 docs pages, 89 tests. Published to Gitea and pushed.
