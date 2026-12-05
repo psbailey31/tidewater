@@ -169,7 +169,9 @@ The tests cover keyboard and focus behaviour (Modal, Menu, Tabs, Combobox, Calen
 
 ```bash
 npm run dev        # docs + example screens at http://127.0.0.1:5173
-npm run build:lib  # dist/index.js, dist/style.css, dist/types
+npm run build:lib  # dist/index.js (entry), dist/lib/*.js (one file per module), dist/maps/*.js, dist/style.css, dist/types
 ```
 
 The library source is `src/lib/`. Everything else in `src/` is the docs page and example screens, which are not published.
+
+The build keeps one output file per source module so apps' bundlers can drop what they don't import: an app that uses only `Button` adds about 1 KB. Keep modules free of top-level side effects (no work at import time) so this keeps working.
