@@ -35,7 +35,11 @@ import { ThemeProvider } from "@psbailey/tidewater";
 6. **Icons:** colour them with `color="ok" | "warn" | "bad" | "accent" | "muted"` (these follow the theme) rather than inline styles, and use `filled` for a selected state. `animate` gives a hover motion; keep it for controls people act on, not every icon on the page. Use `loop` only while something is actually in progress. Check names in `docs/components/Icon.md` or `iconNames`. Don't import another icon set alongside these.
 7. **Avatars:** pass `status` for presence and `shape="square"` for teams and organisations. A missing or broken `src` falls back to initials, so no placeholder image is needed.
 8. **Popups:** use `Menu`, `Popover`, `Dropdown`, `Combobox` or `Tooltip`. They render in a portal and position themselves, so don't add `position: absolute` wrappers or `z-index` fixes.
-9. **Tables:** `DataTable` for interactive data (sort, select, paging, inline edit, expandable rows, `cards` on phones). Columns are `{ key, header, render, sort?, compare?, edit?, exportValue? }`. `toCSV(rows, columns)` exports with the same columns.
+9. **Tables:** `DataTable` for interactive data (sort, select, paging, inline edit, expandable rows, `cards` on phones). Columns are `{ key, header, render, sort?, compare?, edit?, exportValue?, total? }`. `toCSV(rows, columns)` exports with the same columns. More options, all optional:
+   - `multiSort` (Shift+click adds a column; use `sorts`/`onSortsChange`), `resizable` and `reorderable` (keep `columnWidths` and `columnOrder` in your own state if they should be saved), `groupBy` with `total` on columns and `showTotals`, and `bulkActions` for a bar over selected rows.
+   - `virtual` (with `height`, `rowHeight`) for thousands of rows. It ignores `pageSize` and `expandable`, so don't combine them.
+   - Group subtotals cover the whole group, including rows on other pages. Don't use `groupBy` with `pageSize` unless repeated group headers are acceptable.
+   - Saved setups: put everything that defines the view (sorts, hidden columns, order, widths, search) in one object, pass it to `<SavedViews current={…} onApply={…} {...useSavedViews("key")} />`, and apply it back to the table props.
 10. **Maps are separate imports** so apps only load what they use:
    - `import world from "@psbailey/tidewater/maps/world"` for `<WorldMap variant="filled" shapes={world} />` (dot maps need nothing);
    - `import ie from "@psbailey/tidewater/maps/IE"` for `CountryMap`;

@@ -322,7 +322,7 @@ export function Docs() {
         <Ex label="HoverCard"><HoverCardExample /></Ex>
       </Section>
 
-      <Section id="data" title="Data" desc="DataTable with sortable headers, row selection, compact density and loading. Table is the simpler version.">
+      <Section id="data" title="Data" desc="DataTable with sortable headers, row selection, compact density and loading. Further down: multi-sort, resizable and reorderable columns, groups with totals, bulk actions, saved views and virtual rows. Table is the simpler version.">
         <Ex label={`DataTable · ${sel.length} selected · click headers to sort`} wide>
           <div className="row" style={{ marginBottom: 10 }}><Button size="sm" onClick={() => { setLoading(true); setTimeout(() => setLoading(false), 1500); }}>Simulate loading</Button></div>
           <DataTable columns={cols} rows={ROWS} rowKey={(r) => r.id} selectable selected={sel} onSelectChange={setSel} loading={loading} />
