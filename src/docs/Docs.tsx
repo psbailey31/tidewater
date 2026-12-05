@@ -10,7 +10,12 @@ import {
 } from "../lib";
 import type { DataColumn, DateRange, Option } from "../lib";
 import { WorldMapExample } from "./examples/datasets";
-import { CalendarHeatmapExample, GaugeExample, MeterExample, MultiLineChartExample, StackedBarChartExample } from "./examples/charts2";
+import { CalendarHeatmapExample, GaugeExample, MeterExample, MultiLineChartExample, StackedAreaChartExample, StackedBarChartExample } from "./examples/charts2";
+import { FunnelChartExample, SankeyChartExample } from "./examples/charts3";
+import {
+  BubbleChartExample, BulletChartExample, CandlestickChartExample, HeatGridExample, HistogramExample,
+  RadarChartExample, ScatterChartExample, TreemapExample, WaterfallChartExample,
+} from "./examples/charts4";
 
 const OWNERS: Option[] = [
   { value: "dana", label: "Dana Kim", description: "Ops lead" }, { value: "priya", label: "Priya Shah", description: "Finance" },
@@ -324,6 +329,18 @@ export function Docs() {
         <Ex label="Gauge"><GaugeExample /></Ex>
         <Ex label="CalendarHeatmap" wide><CalendarHeatmapExample /></Ex>
         <Ex label="Meter"><MeterExample /></Ex>
+        <Ex label="StackedAreaChart"><StackedAreaChartExample /></Ex>
+        <Ex label="FunnelChart"><FunnelChartExample /></Ex>
+        <Ex label="SankeyChart" wide><SankeyChartExample /></Ex>
+        <Ex label="ScatterChart (hover a point, or focus and use arrow keys)"><ScatterChartExample /></Ex>
+        <Ex label="BubbleChart"><BubbleChartExample /></Ex>
+        <Ex label="Histogram"><HistogramExample /></Ex>
+        <Ex label="WaterfallChart"><WaterfallChartExample /></Ex>
+        <Ex label="HeatGrid (arrow keys move between cells)"><HeatGridExample /></Ex>
+        <Ex label="RadarChart"><RadarChartExample /></Ex>
+        <Ex label="BulletChart"><BulletChartExample /></Ex>
+        <Ex label="Treemap" wide><TreemapExample /></Ex>
+        <Ex label="CandlestickChart"><CandlestickChartExample /></Ex>
       </Section>
 
       <Modal open={modal} title="Delete workflow?" onClose={() => setModal(false)}
