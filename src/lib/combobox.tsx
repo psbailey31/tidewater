@@ -8,6 +8,21 @@ import { Floating } from "./a11y";
 export type Option<T extends string = string> = { value: T; label: string; description?: string; disabled?: boolean; icon?: ReactNode };
 
 const match = (o: Option, q: string) => !q || `${o.label} ${o.description ?? ""}`.toLowerCase().includes(q.toLowerCase());
+/* Best matches first: label starts with the query, then a word in the label does, then the label contains it, then the description. */
+function ranked<T extends Option>(options: T[], q: string): T[] {
+  if (!q) return options;
+  const needle = q.toLowerCase();
+  const score = (o: Option) => {
+    const l = o.label.toLowerCase();
+    if (l.startsWith(needle)) return 0;
+    if (l.split(/[\s,()\-/]+/).some((w) => w.startsWith(needle))) return 1;
+    if (l.includes(needle)) return 2;
+    return (o.description ?? "").toLowerCase().includes(needle) ? 3 : 4;
+  };
+  const buckets: T[][] = [[], [], [], [], []];
+  for (const o of options) buckets[score(o)].push(o);
+  return buckets.slice(0, 4).flat();
+}
 
 /* Shared listbox keyboard logic for Combobox and MultiSelect. */
 function useListNav<T extends string>(items: Option<T>[], open: boolean) {
@@ -20,8 +35,8 @@ function useListNav<T extends string>(items: Option<T>[], open: boolean) {
   return { active, setActive, move };
 }
 
-function List<T extends string>({ id, items, active, setActive, onPick, selected, empty, anchor }: {
-  anchor: React.RefObject<HTMLElement | null>; id: string; items: Option<T>[]; active: number; setActive: (i: number) => void; onPick: (o: Option<T>) => void; selected: (v: T) => boolean; empty: string;
+function List<T extends string>({ id, items, active, setActive, onPick, selected, empty, anchor, more = 0 }: {
+  anchor: React.RefObject<HTMLElement | null>; id: string; items: Option<T>[]; active: number; setActive: (i: number) => void; onPick: (o: Option<T>) => void; selected: (v: T) => boolean; empty: string; more?: number;
 }) {
   const ref = useRef<HTMLUListElement>(null);
   useEffect(() => { ref.current?.querySelector(`[data-i="${active}"]`)?.scrollIntoView({ block: "nearest" }); }, [active]);
@@ -37,14 +52,17 @@ function List<T extends string>({ id, items, active, setActive, onPick, selected
           {selected(o.value) && <Icon name="check" size={14} className="tw-menu__check" />}
         </li>
       ))}
+      {more > 0 && <li className="tw-combo__empty" role="presentation">{more.toLocaleString()} more. Keep typing to narrow the list.</li>}
     </Floating>
   );
 }
 
 /** Searchable single select. Type to filter, arrows to move, Enter to choose, Esc to close. */
-export function Combobox<T extends string>({ options, value, onChange, placeholder, label, disabled, invalid, emptyText }: {
+export function Combobox<T extends string>({ options, value, onChange, placeholder, label, disabled, invalid, emptyText, limit = 100 }: {
   options: Option<T>[]; value: T | null; onChange: (v: T | null) => void; placeholder?: string; label: string;
   disabled?: boolean; invalid?: boolean; emptyText?: string;
+  /** Most matches listed at once, so long lists (thousands of cities) stay fast. Typing narrows them. */
+  limit?: number;
 }) {
   const str = useStrings();
   placeholder = placeholder ?? str.select;
@@ -55,7 +73,8 @@ export function Combobox<T extends string>({ options, value, onChange, placehold
   const input = useRef<HTMLInputElement>(null);
   const field = useRef<HTMLDivElement>(null);
   const current = options.find((o) => o.value === value);
-  const items = useMemo(() => options.filter((o) => match(o, q)), [options, q]);
+  const matches = useMemo(() => ranked(options, q), [options, q]);
+  const items = useMemo(() => matches.slice(0, limit), [matches, limit]);
   const { active, setActive, move } = useListNav(items, open);
   const close = () => { setOpen(false); setQ(""); };
   useEscape(open, close);
@@ -78,7 +97,7 @@ export function Combobox<T extends string>({ options, value, onChange, placehold
           ? <button type="button" className="tw-combo__btn" aria-label={str.clear} onMouseDown={(e) => { e.preventDefault(); onChange(null); }}><Icon name="x" size={12} /></button>
           : <Icon name="chevrons-up-down" size={14} className="tw-combo__chev" />}
       </div>
-      {open && <List anchor={field} id={id} items={items} active={active} setActive={setActive} onPick={pick} selected={(v) => v === value} empty={emptyText} />}
+      {open && <List anchor={field} id={id} items={items} active={active} setActive={setActive} onPick={pick} selected={(v) => v === value} empty={emptyText} more={matches.length - items.length} />}
     </div>
   );
 }
@@ -94,7 +113,7 @@ export function MultiSelect<T extends string>({ options, value, onChange, placeh
   const [q, setQ] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const field = useRef<HTMLDivElement>(null);
-  const items = useMemo(() => options.filter((o) => match(o, q)), [options, q]);
+  const items = useMemo(() => ranked(options, q), [options, q]);
   const { active, setActive, move } = useListNav(items, open);
   const full = max !== undefined && value.length >= max;
   const toggle = (o: Option<T>) => {

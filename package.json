@@ -1,6 +1,6 @@
 {
   "name": "@psbailey/tidewater",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Tidewater: a React + TypeScript dashboard component library with dark and light themes and SVG charts.",
   "type": "module",
   "main": "./dist/index.js",
@@ -15,13 +15,17 @@
     "./maps/*": {
       "types": "./dist/types/maps/*.d.ts",
       "import": "./dist/maps/*.js"
-    }
+    },
+    "./AGENTS.md": "./AGENTS.md",
+    "./docs/*": "./docs/*",
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "README.md",
     "CHANGELOG.md",
-    "docs"
+    "docs",
+    "AGENTS.md"
   ],
   "sideEffects": [
     "**/*.css"

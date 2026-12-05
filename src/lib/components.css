@@ -326,7 +326,7 @@
 .tw-combo__btn { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 0; border-radius: var(--r-chip); background: none; color: var(--muted); cursor: pointer; }
 .tw-combo__btn:hover { background: var(--surface-2); color: var(--text); }
 .tw-combo__chev { color: var(--muted); }
-.tw-combo__list { width: 100%; min-width: 220px; }
+.tw-combo__list { width: auto; min-width: 220px; max-width: min(480px, calc(100vw - 16px)); }
 .tw-combo__opt { cursor: pointer; }
 .tw-combo__opt.is-active { background: var(--surface-2); }
 .tw-combo__opt[aria-disabled] { opacity: .45; cursor: not-allowed; }
@@ -864,3 +864,64 @@ img.tw-flag { object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
 .tw-themeb__stack { display: grid; gap: 12px; }
 .tw-themeb__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .tw-themeb__code { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+
+/* ---------- Chart summaries ---------- */
+.tw-chart__summary { margin: 6px 0 0; font-size: 13px; color: var(--muted); max-width: 70ch; }
+
+/* ---------- Night shading on WorldMap ---------- */
+.tw-map__night { fill: rgba(4, 6, 14, 0.55); pointer-events: none; }
+[data-theme="sand"] .tw-map__night { fill: color-mix(in srgb, #1c2440 16%, transparent); }
+
+/* ---------- WorldClock ---------- */
+.tw-clock { display: grid; gap: 2px; }
+.tw-clock__row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.tw-clock__row:last-of-type { border-bottom: 0; }
+.tw-clock--timeline .tw-clock__row { grid-template-columns: 26px minmax(110px, 1fr) auto auto; grid-template-areas: "sky place work time" "strip strip strip strip"; row-gap: 6px; }
+.tw-clock--timeline .tw-clock__sky { grid-area: sky; } .tw-clock--timeline .tw-clock__place { grid-area: place; }
+.tw-clock--timeline .tw-clock__work { grid-area: work; } .tw-clock--timeline .tw-clock__time { grid-area: time; }
+.tw-clock__sky { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; }
+.tw-clock__sky.is-day { background: var(--warn-soft); color: var(--warn); }
+.tw-clock__sky.is-night { background: var(--surface-2); color: var(--muted); }
+.tw-clock__place { display: grid; min-width: 0; }
+.tw-clock__name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tw-clock__time { font-size: 20px; font-weight: 500; letter-spacing: -0.01em; text-align: right; }
+.tw-clock__work { font-size: 12px; padding: 1px 7px; border-radius: var(--r-chip); background: var(--ok-soft); color: var(--ok); white-space: nowrap; }
+.tw-clock__strip { grid-area: strip; position: relative; display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; height: 14px; }
+.tw-clock__strip i { border-radius: 2px; background: var(--surface-3); }
+[data-theme="sand"] .tw-clock__strip i { background: var(--line); }
+.tw-clock__strip i.is-day { background: color-mix(in srgb, var(--accent) 22%, var(--surface-2)); }
+.tw-clock__strip i.is-work { background: color-mix(in srgb, var(--accent) 60%, var(--surface-2)); }
+.tw-clock__now { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text); border-radius: 1px; }
+.tw-clock__axis { display: grid; grid-template-columns: repeat(4, 1fr) auto; font-size: 11px; padding: 0 4px 0 calc(4px); margin-top: 2px; }
+.tw-clock__axis span:nth-child(5) { text-align: right; }
+.tw-clock__axis-note { grid-column: 1 / -1; font-size: 12px; }
+
+/* ---------- DashboardGrid ---------- */
+.tw-gridd { position: relative; }
+.tw-gridd.is-stacked { display: flex; flex-direction: column; height: auto !important; }
+.tw-gridw { position: absolute; display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); overflow: hidden;
+  transition: left .18s ease-out, top .18s ease-out, width .18s ease-out, height .18s ease-out; }
+.tw-gridd.is-stacked .tw-gridw { position: static; }
+.tw-gridw.is-lifted { z-index: 5; transition: none; box-shadow: var(--shadow-float); cursor: grabbing; }
+.tw-gridd.is-dragging { user-select: none; }
+.tw-gridd__ghost { position: absolute; border: 1.5px dashed var(--accent-line); border-radius: var(--r-panel); background: color-mix(in srgb, var(--accent) 6%, transparent); transition: left .12s, top .12s, width .12s, height .12s; }
+.tw-gridw__head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 6px 14px; min-height: 44px; }
+.tw-gridd.is-editing .tw-gridw__head { cursor: grab; padding-left: 8px; }
+.tw-gridw__titles { flex: 1; min-width: 0; display: grid; }
+.tw-gridw__title { margin: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-body); }
+.tw-gridw__actions { display: flex; align-items: center; gap: 2px; }
+.tw-gridw__grip { width: 24px; height: 28px; border: 0; border-radius: var(--r-sm); background: none; color: var(--muted); display: grid; place-items: center; cursor: grab; }
+.tw-gridw__grip:hover { background: var(--hover); color: var(--text); }
+.tw-gridw__grip:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.tw-gridw__body { flex: 1; min-height: 0; overflow: auto; padding: 4px 14px 14px; }
+.tw-gridw__resize { position: absolute; right: 2px; bottom: 2px; width: 16px; height: 16px; cursor: nwse-resize; touch-action: none;
+  background: linear-gradient(135deg, transparent 0 55%, var(--line-strong) 55% 62%, transparent 62% 72%, var(--line-strong) 72% 79%, transparent 79%); }
+.tw-gridd.is-editing .tw-gridw { box-shadow: inset 0 0 0 1px var(--line-strong); }
+/* Charts and maps fill the widget's height instead of scrolling it. */
+.tw-gridw__body { display: flex; flex-direction: column; }
+.tw-gridw__body > .tw-chartwrap, .tw-gridw__body > .tw-map { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tw-gridw__body > .tw-chartwrap > .tw-chart { flex: 1; min-height: 60px; width: 100%; height: 100%; }
+.tw-gridw__body > .tw-map .tw-map__frame { flex: 1; min-height: 0; }
+.tw-gridw__body > .tw-map .tw-map__svg { height: 100%; }
+.tw-gridw__body .tw-chart__summary { flex: none; }
+.tw-gridd.is-editing .tw-gridw__head { touch-action: none; }

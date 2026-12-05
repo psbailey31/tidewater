@@ -31,4 +31,4 @@ export function DescriptionListExample() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `items` (required) | `{ label: string; value: ReactNode; }[]` | – | { label, value }[] |
-| `columns` | `1 \| 2 \| 3` | `1` | 1, 2 or 3 pairs per row. |
+| `columns` | `2 \| 1 \| 3` | `1` | 1, 2 or 3 pairs per row. |

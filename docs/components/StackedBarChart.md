@@ -30,4 +30,5 @@ export function StackedBarChartExample() {
 | `labels` (required) | `string[]` | – | One label per bar. |
 | `series` (required) | `Series[]` | – | { label, data, color? }[]. Use the status colours for status parts. |
 | `format` | `((v: number) => string)` | `(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))` |  |
+| `summary` | `string \| boolean` | – | Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off. |
 | `title` | `string` | `Stacked bar chart` | Heading text. |

@@ -98,6 +98,8 @@ The library ships no web fonts. It uses the system UI face until you set `--font
 
 | Group | Components |
 |---|---|
+| Layout | `DashboardGrid` (drag, resize, keyboard, CSV/PNG per widget) with `useDashboardLayout` |
+| Places and time | `findCity`, `searchCities`, `nearestCity`, `cityOptions`, `cityMarkers` (from `@psbailey/tidewater/maps/cities`), `WorldClock`, `zoneOffset`, `isDaylight` |
 | Setup | `ThemeProvider`, `ThemeBuilder`, `useTheme`, `useToast`, `useHotkey`, `useMediaQuery`, `useLocalStorage`, `useClipboard`, `usePolling`, `useDebounced` |
 | Actions | `Button` (primary, default, accent, soft, ghost, danger; sm, md, lg; loading; icons; block), `IconButton` |
 | Forms | `Field`, `Input`, `SearchInput`, `Textarea`, `Select`, `Checkbox` (incl. indeterminate), `RadioGroup`, `Switch`, `Slider`, `Segmented`, `ChoiceCard`, `Filter` |
@@ -107,10 +109,14 @@ The library ships no web fonts. It uses the system UI face until you set `--font
 | Overlays | `Menu`, `Popover`, `Modal`, `Drawer`, `CommandPalette` |
 | Data | `DataTable` (sort, select, compact, loading, empty, expandable rows, inline edit, sticky first column, cards on phones), `toCSV`, `downloadCSV`, `TableHeader`, `Table`, `Feed` |
 | Formatting | `formatNumber`, `formatCompact`, `formatCurrency`, `formatPercent`, `formatDelta`, `formatBytes`, `formatDuration`, `formatRelative`, `formatDate`, `formatDateRange`, `formatList` |
-| Maps | `WorldMap`, `CountryMap`, `RegionMap` with markers, bubbles, `lines` (great-circle routes with distances) and `zoomable`; `distanceKm`, `formatDistance`, `bearing`, `greatCircle`, `routeKm` |
-| Charts | `FunnelChart`, `SankeyChart`, `TideChart`, `HalftoneChart`, `RidgelineChart`, `BarChart`, `AreaChart`, `LineChart`, `Donut`, `Sparkline`, `Legend` |
+| Maps | `WorldMap` (with `night` shading), `CountryMap`, `RegionMap` with markers, bubbles, `lines` (great-circle routes with distances) and `zoomable`; `distanceKm`, `formatDistance`, `bearing`, `greatCircle`, `routeKm` |
+| Charts | Every chart has a generated summary (`summary` shows it; `describeSeries` for your own), `FunnelChart`, `SankeyChart`, `TideChart`, `HalftoneChart`, `RidgelineChart`, `BarChart`, `AreaChart`, `LineChart`, `Donut`, `Sparkline`, `Legend` |
 
 Overlays close with Esc or an outside click. `Menu` and `CommandPalette` work with the arrow keys and Enter. Motion is turned off when the OS asks for reduced motion.
+
+## For AI coding tools
+
+The package ships `AGENTS.md` (setup, rules and common patterns) and, in `docs/`, `llms.txt` (an index), `llms-full.txt` (everything in one file) and `components.json` (each component's summary, imports, props and example). In a project that uses Tidewater, point your coding tool at `node_modules/@psbailey/tidewater/AGENTS.md`. `npm run docs` regenerates them.
 
 ## Usage docs
 

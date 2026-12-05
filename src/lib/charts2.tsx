@@ -1,5 +1,7 @@
 import { useId, useMemo, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
+import { describeParts, describeSeries, describeSeriesGroup } from "./summary";
+import { ChartSummary } from "./charts";
 
 /* Shared geometry with charts.tsx. */
 const W = 480, H = 200, P = { l: 34, r: 8, t: 10, b: 22 };
@@ -40,11 +42,12 @@ function XLabels({ labels, n, band }: { labels?: string[]; n: number; band?: boo
 }
 
 /* Hover/keyboard readout listing every series at one point. */
-function MultiFrame({ n, title, rows, pointLabels, band, children }: {
+function MultiFrame({ n, title, rows, pointLabels, band, summaryText, summaryVisible, children }: {
   n: number; title: string; rows: (i: number) => { label: string; value: string; color: string }[];
-  pointLabels?: string[]; band?: boolean; children: ReactNode;
+  pointLabels?: string[]; band?: boolean; summaryText: string | null; summaryVisible: boolean; children: ReactNode;
 }) {
   const [i, setI] = useState<number | null>(null);
+  const sid = useId();
   const step = (W - P.l - P.r) / (band ? n : Math.max(n - 1, 1));
   const cx = (k: number) => (band ? P.l + step * (k + 0.5) : xAt(k, n));
   const onKey = (e: KeyboardEvent) => {
@@ -55,7 +58,7 @@ function MultiFrame({ n, title, rows, pointLabels, band, children }: {
   const name = i !== null ? pointLabels?.[i] ?? `#${i + 1}` : "";
   const list = i !== null ? rows(i) : [];
   return (
-    <div className="tw-chartwrap" tabIndex={0} role="group" aria-label={`${title}. Use left and right arrows to read values.`}
+    <div className="tw-chartwrap" tabIndex={0} role="group" aria-label={`${title}. Use left and right arrows to read values.`} aria-describedby={summaryText ? sid : undefined}
       onKeyDown={onKey} onBlur={() => setI(null)} onMouseLeave={() => setI(null)}>
       <svg className="tw-chart" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
         {children}
@@ -71,19 +74,23 @@ function MultiFrame({ n, title, rows, pointLabels, band, children }: {
         </div>
       )}
       <span className="tw-sr" aria-live="polite">{i !== null ? `${name}: ${list.map((r) => `${r.label} ${r.value}`).join(", ")}` : ""}</span>
+      <ChartSummary id={sid} text={summaryText} visible={summaryVisible} />
     </div>
   );
 }
 
 /** Several lines on one scale. Up to 5 series get distinct colours from --chart-1 … --chart-5. */
-export function MultiLineChart({ series, labels, pointLabels, format = fmt, title = "Line chart" }: {
+export function MultiLineChart({ series, labels, pointLabels, format = fmt, title = "Line chart", summary }: {
   series: Series[]; labels?: string[]; pointLabels?: string[]; format?: (v: number) => string; title?: string;
+  /** Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off. */
+  summary?: boolean | string;
 }) {
+  const summaryText = summary === false ? null : typeof summary === "string" ? summary : describeSeriesGroup(series, { name: title, format });
   const n = Math.max(...series.map((s) => s.data.length), 1);
   const max = Math.max(...series.flatMap((s) => s.data), 1);
   const y = (v: number) => H - P.b - (v / max) * ih;
   return (
-    <MultiFrame n={n} title={title} pointLabels={pointLabels}
+    <MultiFrame n={n} title={title} pointLabels={pointLabels} summaryText={summaryText} summaryVisible={summary === true || typeof summary === "string"}
       rows={(i) => series.map((s, k) => ({ label: s.label, value: format(s.data[i] ?? 0), color: s.color ?? SERIES_COLORS[k % 5] }))}>
       <YGrid max={max} />
       <XLabels labels={labels} n={n} />
@@ -96,15 +103,19 @@ export function MultiLineChart({ series, labels, pointLabels, format = fmt, titl
 }
 
 /** Bars split into parts, one colour per series. Good for done / retried / failed per day. */
-export function StackedBarChart({ series, labels, format = fmt, title = "Stacked bar chart" }: {
+export function StackedBarChart({ series, labels, format = fmt, title = "Stacked bar chart", summary }: {
   series: Series[]; labels: string[]; format?: (v: number) => string; title?: string;
+  /** Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off. */
+  summary?: boolean | string;
 }) {
   const n = labels.length;
   const totals = labels.map((_, i) => series.reduce((s, x) => s + (x.data[i] ?? 0), 0));
+  const summaryText = summary === false ? null : typeof summary === "string" ? summary
+    : `${describeSeries(totals, { name: title === "Stacked bar chart" ? "The total" : `${title} in total`, pointLabels: labels, format })} ${describeParts(series.map((s) => ({ label: s.label, value: s.data.reduce((a, b) => a + b, 0) })), { name: "Across the period", format })}`;
   const max = Math.max(...totals, 1);
   const step = (W - P.l - P.r) / n, bw = step * 0.6;
   return (
-    <MultiFrame n={n} title={title} pointLabels={labels} band
+    <MultiFrame n={n} title={title} pointLabels={labels} band summaryText={summaryText} summaryVisible={summary === true || typeof summary === "string"}
       rows={(i) => [...series.map((s, k) => ({ label: s.label, value: format(s.data[i] ?? 0), color: s.color ?? SERIES_COLORS[k % 5] })),
         { label: "Total", value: format(totals[i]), color: "transparent" }]}>
       <YGrid max={max} />

@@ -76,6 +76,32 @@
       }
     ]
   },
+  "ChartSummary": {
+    "description": "",
+    "props": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "text",
+        "type": "string | null",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "visible",
+        "type": "boolean",
+        "required": true,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
   "LineChart": {
     "description": "",
     "props": [
@@ -106,6 +132,13 @@
         "required": false,
         "default": null,
         "description": "Name of each point, e.g. hours or dates. Falls back to the point number."
+      },
+      {
+        "name": "summary",
+        "type": "string | boolean",
+        "required": false,
+        "default": null,
+        "description": "Plain-English description worked out from the data (\"rose 18% from 212 to 250, peaking on Tue\").\nAlways given to screen readers. true also shows it under the chart, a string replaces it, false turns it off."
       },
       {
         "name": "title",
@@ -153,6 +186,13 @@
         "required": false,
         "default": null,
         "description": "Name of each point, e.g. hours or dates. Falls back to the point number."
+      },
+      {
+        "name": "summary",
+        "type": "string | boolean",
+        "required": false,
+        "default": null,
+        "description": "Plain-English description worked out from the data (\"rose 18% from 212 to 250, peaking on Tue\").\nAlways given to screen readers. true also shows it under the chart, a string replaces it, false turns it off."
       },
       {
         "name": "title",
@@ -209,6 +249,13 @@
         "description": "Name of each point, e.g. hours or dates. Falls back to the point number."
       },
       {
+        "name": "summary",
+        "type": "string | boolean",
+        "required": false,
+        "default": null,
+        "description": "Plain-English description worked out from the data (\"rose 18% from 212 to 250, peaking on Tue\").\nAlways given to screen readers. true also shows it under the chart, a string replaces it, false turns it off."
+      },
+      {
         "name": "title",
         "type": "string",
         "required": false,
@@ -256,6 +303,13 @@
         "description": "Name of each point, e.g. hours or dates. Falls back to the point number."
       },
       {
+        "name": "summary",
+        "type": "string | boolean",
+        "required": false,
+        "default": null,
+        "description": "Plain-English description worked out from the data (\"rose 18% from 212 to 250, peaking on Tue\").\nAlways given to screen readers. true also shows it under the chart, a string replaces it, false turns it off."
+      },
+      {
         "name": "title",
         "type": "string",
         "required": false,
@@ -287,6 +341,13 @@
         "required": false,
         "default": "140",
         "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
       }
     ]
   },
@@ -305,6 +366,13 @@
         "type": "number",
         "required": false,
         "default": "28",
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": null,
         "description": ""
       },
       {
@@ -405,6 +473,13 @@
         "description": ""
       },
       {
+        "name": "summary",
+        "type": "string | boolean",
+        "required": false,
+        "default": null,
+        "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+      },
+      {
         "name": "title",
         "type": "string",
         "required": false,
@@ -436,6 +511,13 @@
         "required": false,
         "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
         "description": ""
+      },
+      {
+        "name": "summary",
+        "type": "string | boolean",
+        "required": false,
+        "default": null,
+        "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
       },
       {
         "name": "title",
@@ -660,6 +742,90 @@
       }
     ]
   },
+  "subsolarPoint": {
+    "description": "Where the sun is overhead at a moment: declination (latitude) and longitude, in degrees. Accurate to about 0.1°.",
+    "props": []
+  },
+  "sunAltitude": {
+    "description": "Sun height above the horizon in degrees at a place and moment. Below 0 is night.",
+    "props": []
+  },
+  "nightPolygon": {
+    "description": "The night side of the earth as a polygon in latitude and longitude, from -180° to 180°.\nFeed it through a map's projection to shade it.",
+    "props": []
+  },
+  "zoneOffset": {
+    "description": "Minutes a time zone is ahead of UTC at a moment (handles daylight saving).",
+    "props": []
+  },
+  "WorldClock": {
+    "description": "Local time in several places, with the UTC offset, the day compared to yours, day or night, and working hours.\n`timeline` adds a 24-hour strip per place, lined up to the first place's hours, for finding a meeting time.",
+    "props": [
+      {
+        "name": "zones",
+        "type": "ClockZone[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "hour12",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "now",
+        "type": "number | Date",
+        "required": false,
+        "default": null,
+        "description": "Freeze the clock at a moment (for reports and tests). Live when left out."
+      },
+      {
+        "name": "reference",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Time zone that \"Today\" and \"Tomorrow\" are relative to, and the timeline lines up with. Defaults to the first zone."
+      },
+      {
+        "name": "seconds",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": ""
+      },
+      {
+        "name": "timeline",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": "World clock",
+        "description": ""
+      },
+      {
+        "name": "workHours",
+        "type": "[number, number] | null",
+        "required": false,
+        "default": "[9, 17]",
+        "description": "Local working hours [start, end), on weekdays. Pass null to hide."
+      }
+    ]
+  },
   "Combobox": {
     "description": "Searchable single select. Type to filter, arrows to move, Enter to choose, Esc to close.",
     "props": [
@@ -711,6 +877,13 @@
         "required": false,
         "default": null,
         "description": ""
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "required": false,
+        "default": "100",
+        "description": "Most matches listed at once, so long lists (thousands of cities) stay fast. Typing narrows them."
       },
       {
         "name": "placeholder",
@@ -1697,7 +1870,7 @@
       },
       {
         "name": "columns",
-        "type": "1 | 2 | 3",
+        "type": "2 | 1 | 3",
         "required": false,
         "default": "1",
         "description": ""
@@ -2283,6 +2456,93 @@
         "type": "string",
         "required": false,
         "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "compactLayout": {
+    "description": "Moves every widget up as far as it can go, keeping order.",
+    "props": []
+  },
+  "moveInLayout": {
+    "description": "Puts one widget at a new position or size, pushes anything it now covers downwards, then compacts.",
+    "props": []
+  },
+  "useDashboardLayout": {
+    "description": "Layout state saved in localStorage under `key`, with a reset to the default.\nconst [layout, setLayout, reset] = useDashboardLayout(\"ops-home\", DEFAULT_LAYOUT);",
+    "props": []
+  },
+  "DashboardGrid": {
+    "description": "Widgets on a grid that people can rearrange: drag a widget by its header, resize from the corner,\nor use the keyboard. Each widget gets a menu to copy or download its data as CSV and save its chart as a PNG.\nBelow `stackBelow` pixels wide the widgets stack in one column.",
+    "props": [
+      {
+        "name": "widgets",
+        "type": "DashboardWidget[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "columns",
+        "type": "number",
+        "required": false,
+        "default": "12",
+        "description": ""
+      },
+      {
+        "name": "editable",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Turns on dragging, resizing and the keyboard controls."
+      },
+      {
+        "name": "gap",
+        "type": "number",
+        "required": false,
+        "default": "12",
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Dashboard",
+        "description": ""
+      },
+      {
+        "name": "layout",
+        "type": "GridItem[]",
+        "required": false,
+        "default": null,
+        "description": "Positions by widget id. Widgets without one are placed below the rest. Use useDashboardLayout to save it."
+      },
+      {
+        "name": "onLayoutChange",
+        "type": "((layout: GridItem[]) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onRemove",
+        "type": "((id: string) => void)",
+        "required": false,
+        "default": null,
+        "description": "Adds \"Remove\" to each widget menu."
+      },
+      {
+        "name": "rowHeight",
+        "type": "number",
+        "required": false,
+        "default": "72",
+        "description": "Height of one row in pixels."
+      },
+      {
+        "name": "stackBelow",
+        "type": "number",
+        "required": false,
+        "default": "640",
         "description": ""
       }
     ]
@@ -4453,6 +4713,13 @@
         "required": false,
         "default": "[]",
         "description": "Points to pin. Give them a `value` to draw sized bubbles instead of pins."
+      },
+      {
+        "name": "night",
+        "type": "number | boolean | Date",
+        "required": false,
+        "default": null,
+        "description": "Shades the half of the world where it is night: true for now (kept up to date), or a date."
       },
       {
         "name": "onMarkerSelect",

@@ -41,6 +41,7 @@ export function ComboboxExample() {
 | `disabled` | `boolean` | – | Greys the control out and blocks interaction. |
 | `emptyText` | `string` | – | Shown when nothing matches the search. |
 | `invalid` | `boolean` | – | Red border and aria-invalid. |
+| `limit` | `number` | `100` | Most matches listed at once, so long lists (thousands of cities) stay fast. Typing narrows them. |
 | `placeholder` | `string` | – | Text shown while empty. |
 
 ## Keyboard and accessibility

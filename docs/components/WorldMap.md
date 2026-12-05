@@ -51,6 +51,7 @@ export function WorldMapExample() {
 | `lines` | `MapLine[]` | `[]` | Routes between two points, drawn along the shortest path over the globe, with optional distance labels. |
 | `locale` | `string` | – | BCP 47 tag, for example en-IE. Defaults to the browser's. |
 | `markers` | `MapMarker[]` | `[]` | { lat, lon, label, tone?, value?, detail? }[]. With value they become sized bubbles. |
+| `night` | `number \| boolean \| Date` | – | Shades the half of the world where it is night: true for now (kept up to date), or a date. |
 | `onMarkerSelect` | `((m: MapMarker) => void)` | – |  |
 | `onSelect` | `((code: string) => void)` | – | Called with the country code when a country is clicked or Enter is pressed. |
 | `selected` | `string \| null` | – | Id of the selected entry. |

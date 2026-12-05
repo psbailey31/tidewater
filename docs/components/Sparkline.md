@@ -21,4 +21,5 @@ export function SparklineExample() {
 |---|---|---|---|
 | `data` (required) | `number[]` | – | Values to plot, in order. |
 | `height` | `number` | `28` | Pixels. |
+| `title` | `string` | – | Heading text. |
 | `width` | `number` | `96` | Pixels or any CSS length. |

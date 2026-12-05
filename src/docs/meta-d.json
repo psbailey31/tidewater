@@ -211,5 +211,74 @@
     "summary": "Distance, heading and route length between latitudes and longitudes. Pure maths, no map needed.",
     "when": "Nearest office, travel estimates, sorting by distance.",
     "hooks": "distanceKm(a, b)      great-circle distance\nformatDistance(km, { unit?, locale? })  \"464 km\" or \"288 mi\"\nbearing(a, b)         0–360°, 0 = north\ngreatCircle(a, b, n)  points along the path\nmidpoint(a, b)\nrouteKm([a, b, c])    total length"
+  },
+  "ChartSummaries": {
+    "group": "Charts",
+    "file": "dashboard",
+    "propsOf": [],
+    "summary": "Every chart describes itself in a sentence worked out from its numbers: the overall change, peak and low, unusual points and a recent run.",
+    "when": "Always on for screen readers. Add summary to show it under the chart, which helps anyone skimming a dashboard. Pass a string to write your own.",
+    "a11y": [
+      "The sentence is linked to the chart with aria-describedby, so it is read when the chart gets focus.",
+      "No AI and no network: the same numbers always give the same sentence."
+    ],
+    "hooks": "summary?: boolean | string   on LineChart, AreaChart, BarChart, TideChart, MultiLineChart, StackedBarChart\n\ndescribeSeries(data, { name?, pointLabels?, format? }) → string\ndescribeSeriesGroup(series, { name?, format? }) → string\ndescribeParts(parts, { name?, format? }) → string\nseriesStats(data) → { first, last, min, max, trend, change, outliers, streak, … }"
+  },
+  "DashboardGrid": {
+    "group": "Layout",
+    "file": "dashboard",
+    "summary": "Widgets on a grid that people can rearrange: drag by the header, resize from the corner, or use the keyboard. Each widget can copy its data as CSV and save its chart as a PNG.",
+    "when": "Home pages and overviews that different people use differently. Save the layout with useDashboardLayout(key, default), which keeps it in localStorage and gives you a reset.",
+    "instead": "For a fixed page layout, use Grid or Stack. Rearranging is only worth it when people come back to the page every day.",
+    "a11y": [
+      "In edit mode each widget has a grip button: arrow keys move it one cell, Shift with the arrow keys resizes it, and the new position is announced.",
+      "Below 640px wide the widgets stack in one column and editing is off."
+    ],
+    "props": {
+      "widgets": "{ id, title, subtitle?, content, actions?, csv?, png?, defaultSize?, minW?, minH?, maxW?, maxH? }[]",
+      "layout": "{ id, x, y, w, h }[] in grid cells. Widgets missing from it are placed below the rest.",
+      "editable": "Turns on dragging, resizing and the keyboard controls.",
+      "columns": "Grid columns, default 12.",
+      "rowHeight": "Pixels per row, default 72.",
+      "stackBelow": "Width in pixels under which widgets stack, default 640."
+    },
+    "hooks": "const [layout, setLayout, reset] = useDashboardLayout(\"home\", DEFAULT_LAYOUT);\nmoveInLayout(layout, id, { x, y }) and compactLayout(layout) are exported for your own controls.\nsvgToPng(svg) and downloadElementPng(element, name) save any chart or map as an image."
+  },
+  "CityLookup": {
+    "group": "Maps",
+    "file": "places",
+    "propsOf": [],
+    "summary": "Place names instead of latitude and longitude: about 7,300 cities and towns with region, population and time zone.",
+    "when": "Markers from a list of office or customer cities, city pickers, the nearest large city to a point. Import the data from @psbailey/tidewater/maps/cities (about 390 KB, 190 KB compressed), only where you need it.",
+    "hooks": "findCity(cities, \"Cork\") or findCity(cities, \"Paris, FR\") → City | null (accents ignored, largest first)\nsearchCities(cities, \"gal\", { country?, limit?, minPopulation? }) → City[]\ncityMarkers(cities, [\"Dublin\", { city: \"Cork\", value: 40 }]) → { markers, missing }\ncityOptions(cities, { country?, minPopulation? }) → Option[] for Combobox\nnearestCity(cities, { lat, lon }, { minPopulation? }) → { city, km }\n\nCity: { name, altNames, country, region, lat, lon, population, timeZone, capital }",
+    "a11y": [
+      "cityOptions gives each option the region and country as its description, so places with the same name can be told apart."
+    ]
+  },
+  "WorldClock": {
+    "group": "Display",
+    "file": "places",
+    "summary": "Local time in several places, with the UTC offset, the day compared to yours, day or night, and working hours. timeline adds a 24-hour strip per place for finding a meeting time.",
+    "when": "Distributed teams, support rotas, scheduling across offices. Give a zone a lat and lon to work out day and night from the sun.",
+    "a11y": [
+      "Day and night are shown with a sun or moon icon and text, not colour alone.",
+      "Times are <time> elements with a machine-readable value."
+    ],
+    "props": {
+      "zones": "{ timeZone, label?, name?, lat?, lon? }[]. City objects from findCity work as-is.",
+      "reference": "Time zone that Today and Tomorrow, and the timeline, are relative to. Default: the first zone.",
+      "workHours": "[start, end) in local hours on weekdays, default [9, 17]. null hides them.",
+      "timeline": "Adds the 24-hour strip.",
+      "now": "Freezes the clock, for reports and tests."
+    },
+    "hooks": "zoneOffset(\"Asia/Kolkata\") → 330 (minutes ahead of UTC, daylight saving included)\nisDaylight(lat, lon, date?) and sunAltitude(lat, lon, date?)\nsubsolarPoint(date?) → { lat, lon } where the sun is overhead"
+  },
+  "DayNightMap": {
+    "group": "Maps",
+    "file": "places",
+    "propsOf": [],
+    "summary": "WorldMap with the night side of the earth shaded, live or for any date.",
+    "when": "Follow-the-sun support, global teams, showing which regions are awake. night={true} follows the clock; pass a date to show another moment.",
+    "hooks": "<WorldMap night />            live, updated each minute\n<WorldMap night={date} />     a fixed moment\nnightPolygon(date) → the night area as { lat, lon }[] for your own maps"
   }
 }

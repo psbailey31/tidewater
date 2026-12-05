@@ -11,7 +11,7 @@ export type Meta = {
   template?: boolean;
 };
 
-const TYPE_EXPORTS = ["Option", "DateRange", "MenuGroup", "DataColumn", "Column", "TreeNode", "Command", "MenuItem", "IconName", "Status", "AccordionItem", "TimelineItem", "RangePreset", "Series", "ConfirmOptions", "Strings", "TabItem", "MapMarker", "IllustrationName", "SortState", "MapGroup", "WorldShapes", "CountryShape", "RegionShape", "MapLine", "LatLon", "NotificationItem", "NavbarItem", "SankeyLink", "MediaTrack", "MediaChapter", "ThemeChoice", "MapTone", "ZoomState"];
+const TYPE_EXPORTS = ["Option", "DateRange", "MenuGroup", "DataColumn", "Column", "TreeNode", "Command", "MenuItem", "IconName", "Status", "AccordionItem", "TimelineItem", "RangePreset", "Series", "ConfirmOptions", "Strings", "TabItem", "MapMarker", "IllustrationName", "SortState", "MapGroup", "WorldShapes", "CountryShape", "RegionShape", "MapLine", "LatLon", "NotificationItem", "NavbarItem", "SankeyLink", "MediaTrack", "MediaChapter", "ThemeChoice", "MapTone", "ZoomState", "City", "CityData", "ClockZone", "GridItem", "DashboardWidget", "SummaryOptions"];
 const REACT_TYPES = ["ReactNode", "CSSProperties", "FormEvent"];
 const OTHER: Record<string, string> = { useForm: "react-hook-form" };
 export const PACKAGE = "@psbailey/tidewater";
@@ -146,5 +146,7 @@ export function libNamesFrom(props: PropsJson): string[] {
   return [...new Set([...Object.keys(props).filter((k) => /^[A-Z]/.test(k) || /^use[A-Z]/.test(k)), "useToast", "useTheme", "useHotkey", "cx", "iconNames", "ToneIcon", "useConfirm", "useStrings", "useAppShell", "defaultStrings", "defaultRangePresets", "parseTime", "SERIES_COLORS", "countryOptions", "regionOptions", "timeZoneOptions", "currencyOptions", "languageOptions", "monthOptions", "weekdayOptions", "monthNames", "weekdayNames", "flagEmoji", "countryName", "localTimeZone", "timeZoneOffset", "COUNTRY_CODES", "REGIONS", "mapPoint", "projectPoint", "illustrationNames", "hasRegions", "loadRegionShape", "loadCountryShape", "loadWorldShapes", "regionShapeCodes", "countryShapeCodes",
     "formatNumber", "formatCompact", "formatCurrency", "formatPercent", "formatDelta", "formatBytes", "formatDuration", "formatRelative", "formatDate", "formatDateRange", "formatList",
     "useMediaQuery", "useLocalStorage", "useClipboard", "usePolling", "useDebounced", "toCSV", "downloadCSV", "useUndoToast", "useZoomPan",
-    "distanceKm", "formatDistance", "bearing", "greatCircle", "midpoint", "routeKm", "themeCode", "contrastRatio", "THEME_FONTS"])];
+    "distanceKm", "formatDistance", "bearing", "greatCircle", "midpoint", "routeKm", "themeCode", "contrastRatio", "THEME_FONTS",
+    "decodeCities", "findCity", "searchCities", "nearestCity", "cityOptions", "cityMarkers", "cityId", "cityById", "subsolarPoint", "sunAltitude", "isDaylight", "nightPolygon", "zoneOffset",
+    "describeSeries", "describeSeriesGroup", "describeParts", "seriesStats", "useDashboardLayout", "compactLayout", "moveInLayout", "svgToPng", "downloadBlob", "downloadElementPng"])];
 }

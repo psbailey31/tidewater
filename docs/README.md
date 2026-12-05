@@ -62,6 +62,7 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [Illustration](components/Illustration.md): Spot illustrations for empty, error and success states, in the icon style and the accent colour.
 - [MediaPlayer](components/MediaPlayer.md): Video or audio with the kit's own controls: seek bar with chapters and buffering, volume, speed, captions, picture in picture and full screen.
 - [MediaPlaylist](components/MediaPlaylist.md): A player with a numbered list under it. Moves to the next item when one ends.
+- [WorldClock](components/WorldClock.md): Local time in several places, with the UTC offset, the day compared to yours, day or night, and working hours. timeline adds a 24-hour strip per place for finding a meeting time.
 
 ## Feedback
 
@@ -97,6 +98,7 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [SplitPane](components/SplitPane.md): Two panels with a draggable divider, such as a list and its detail.
 - [Stack](components/Stack.md): A flex row or column with a gap. Spacing steps are 4px: gap={3} is 12px.
 - [Grid](components/Grid.md): A CSS grid with a fixed column count or as many columns as fit.
+- [DashboardGrid](components/DashboardGrid.md): Widgets on a grid that people can rearrange: drag by the header, resize from the corner, or use the keyboard. Each widget can copy its data as CSV and save its chart as a PNG.
 
 ## Overlays
 
@@ -135,6 +137,19 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [Formatting](components/Formatting.md): Number, money, percentage, size, duration, date and list formatting that follows the user's language.
 - [CSV](components/CSV.md): Turn rows into CSV text or a downloaded file, using the same column definitions as DataTable.
 
+## Maps
+
+- [WorldMap](components/WorldMap.md): A world map, dotted or filled with country outlines. Colour countries by value, by named group or by exact colour, mark places, let people pick a country.
+- [CountryMap](components/CountryMap.md): One country on its own, filled or dotted, with markers by latitude and longitude.
+- [RegionMap](components/RegionMap.md): A country split into its states, provinces or counties, filled or dotted, coloured like WorldMap.
+- [MapDrillDown](components/MapDrillDown.md): World → country → regions: click a country to open its regions, loaded only when needed.
+- [MapRoutes](components/MapRoutes.md): Lines between places on any map, drawn along the shortest path over the globe, with distance labels and zoom.
+- [MapBubbles](components/MapBubbles.md): Markers sized by a value, for amounts at places rather than across whole countries.
+- [CountryRoute](components/CountryRoute.md): Stops and straight legs on one country, with the total distance.
+- [Distances](components/Distances.md): Distance, heading and route length between latitudes and longitudes. Pure maths, no map needed.
+- [CityLookup](components/CityLookup.md): Place names instead of latitude and longitude: about 7,300 cities and towns with region, population and time zone.
+- [DayNightMap](components/DayNightMap.md): WorldMap with the night side of the earth shaded, live or for any date.
+
 ## Charts
 
 - [TideChart](components/TideChart.md): Dense columns with a faded reflection. Good for runs per hour.
@@ -153,6 +168,7 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [Meter](components/Meter.md): A value against a range with marked thresholds, such as seats or storage.
 - [FunnelChart](components/FunnelChart.md): Stages in order, with how many made it through each and the share kept from the stage before.
 - [SankeyChart](components/SankeyChart.md): Flows between steps, where each band's width is its volume. Columns come from each node's distance from the start.
+- [ChartSummaries](components/ChartSummaries.md): Every chart describes itself in a sentence worked out from its numbers: the overall change, peak and low, unusual points and a recent run.
 
 ## Templates
 

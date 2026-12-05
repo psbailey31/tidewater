@@ -10,20 +10,28 @@ const read = (p: string) => readFileSync(join(root, p), "utf8");
 const META = { ...JSON.parse(read("src/docs/meta-a.json")), ...JSON.parse(read("src/docs/meta-b.json")), ...JSON.parse(read("src/docs/meta-c.json")), ...JSON.parse(read("src/docs/meta-d.json")) } as Record<string, Meta>;
 const PROPS = JSON.parse(read("src/docs/props.json")) as PropsJson;
 const LIB = libNamesFrom(PROPS);
-const GROUPS = ["Setup", "Actions", "Forms", "Pickers", "Display", "Feedback", "Navigation", "Layout", "Overlays", "Data", "Data sets", "Charts", "Templates"];
+const GROUPS = ["Setup", "Actions", "Forms", "Pickers", "Display", "Feedback", "Navigation", "Layout", "Overlays", "Data", "Data sets", "Maps", "Charts", "Templates"];
 
 const cell = (s: string) => s.replace(/\|/g, "\\|").replace(/\n/g, " ");
 const outDir = join(root, "docs/components");
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 
+type Entry = { name: string; group: string; summary: string; when?: string; instead?: string; doc: string; imports: string[]; example: string; props: Record<string, unknown>[]; hooks?: string; a11y?: string[] };
+const manifest: Entry[] = [];
+const pages: string[] = [];
+
 for (const [name, m] of Object.entries(META)) {
+  const example = fullSnippet(read(`src/docs/examples/${m.file}.tsx`), name, LIB);
+  const imports = [...example.matchAll(/^import (?:type )?\{ ([^}]+) \} from "@psbailey\/tidewater"/gm)].flatMap((x) => x[1].split(",").map((t) => t.trim()));
+  const entry: Entry = { name, group: m.group, summary: m.summary, when: m.when, instead: m.instead, doc: `components/${name}.md`, imports: [...new Set(imports)], example, props: [], hooks: m.hooks, a11y: m.a11y };
   const out: string[] = [`# ${name}`, "", m.summary, ""];
   if (m.when) out.push(`**Use it for:** ${m.when}`, "");
   if (m.instead) out.push(`**Use something else:** ${m.instead}`, "");
-  out.push("## Example", "", "```tsx", fullSnippet(read(`src/docs/examples/${m.file}.tsx`), name, LIB), "```", "");
+  out.push("## Example", "", "```tsx", example, "```", "");
   for (const c of m.template ? [] : m.propsOf ?? [name]) {
     const rows = rowsFor(c, m, PROPS, META);
+    entry.props.push(...rows.map((r) => ({ component: c, ...r })));
     out.push(`## ${(m.propsOf?.length ?? 1) > 1 ? `${c} props` : "Props"}`, "");
     if (!rows.length) { out.push("No props of its own. Accepts the native element's attributes.", ""); continue; }
     out.push("| Prop | Type | Default | Description |", "|---|---|---|---|");
@@ -35,6 +43,8 @@ for (const [name, m] of Object.entries(META)) {
   if (m.hooks) out.push("## Hook", "", "```ts", m.hooks, "```", "");
   if (m.a11y?.length) out.push("## Keyboard and accessibility", "", ...m.a11y.map((t) => `- ${t}`), "");
   writeFileSync(join(outDir, `${name}.md`), out.join("\n"));
+  manifest.push(entry);
+  pages.push(out.join("\n"));
 }
 
 const index: string[] = [
@@ -48,4 +58,19 @@ for (const g of GROUPS) {
   index.push(`## ${g}`, "", ...names.map((n) => `- [${n}](components/${n}.md): ${META[n].summary}`), "");
 }
 writeFileSync(join(root, "docs/README.md"), index.join("\n"));
+
+// For AI coding tools: llms.txt (https://llmstxt.org), everything in one file, and a JSON manifest.
+const pkg = JSON.parse(read("package.json"));
+const llms: string[] = [
+  "# Tidewater", "",
+  `> ${String(pkg.description ?? "React dashboard components").replace(/\.$/, "")}. Package: \`${pkg.name}\` ${pkg.version}. React is the only dependency.`, "",
+  "Wrap the app in `ThemeProvider` and import `@psbailey/tidewater/style.css` once. Colours come from CSS variables, so both themes work. Read `../AGENTS.md` for the rules, and a component's page before using it.", "",
+];
+for (const g of GROUPS) {
+  const names = Object.keys(META).filter((n) => META[n].group === g);
+  if (names.length) llms.push(`## ${g}`, "", ...names.map((n) => `- [${n}](components/${n}.md): ${META[n].summary}`), "");
+}
+writeFileSync(join(root, "docs/llms.txt"), llms.join("\n"));
+writeFileSync(join(root, "docs/llms-full.txt"), [read("AGENTS.md"), ...pages].join("\n\n---\n\n"));
+writeFileSync(join(root, "docs/components.json"), JSON.stringify({ package: pkg.name, version: pkg.version, components: manifest }, null, 1) + "\n");
 console.log(`docs: ${Object.keys(META).length} component pages`);

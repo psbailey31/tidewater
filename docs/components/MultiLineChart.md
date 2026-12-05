@@ -28,6 +28,7 @@ export function MultiLineChartExample() {
 | `format` | `((v: number) => string)` | `(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))` |  |
 | `labels` | `string[]` | – | Axis labels, spread evenly. |
 | `pointLabels` | `string[]` | – |  |
+| `summary` | `string \| boolean` | – | Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off. |
 | `title` | `string` | `Line chart` | Heading text. |
 
 ## Keyboard and accessibility

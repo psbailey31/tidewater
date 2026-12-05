@@ -105,19 +105,28 @@ export const Floating = forwardRef<HTMLElement, FloatingProps>(function Floating
     const a = anchor.current, el = inner.current;
     if (!a || !el) return;
     const r = a.getBoundingClientRect();
-    const w = Math.max(el.offsetWidth, matchWidth ? r.width : 0), h = el.offsetHeight;
+    const w = Math.max(el.offsetWidth, matchWidth ? r.width : 0);
     const vw = window.innerWidth, vh = window.innerHeight, m = 8;
-    const below = r.bottom + offset, above = r.top - h - offset;
+    // Natural height, ignoring a cap set on an earlier pass.
+    const prevMax = el.style.maxHeight;
+    el.style.maxHeight = "";
+    const full = el.scrollHeight || el.offsetHeight;
+    el.style.maxHeight = prevMax;
+    const roomBelow = vh - r.bottom - offset - m, roomAbove = r.top - offset - m;
     let side = placement;
-    if (side === "bottom" && below + h > vh - m && above >= m) side = "top";
-    else if (side === "top" && above < m && below + h <= vh - m) side = "bottom";
-    let top = side === "bottom" ? below : above;
+    if (side === "bottom" && full > roomBelow && roomAbove > roomBelow) side = "top";
+    else if (side === "top" && full > roomAbove && roomBelow > roomAbove) side = "bottom";
+    // When it fits neither way, cap the height to the side it is on rather than covering the trigger.
+    const room = side === "bottom" ? roomBelow : roomAbove;
+    const h = Math.min(full, room);
+    const maxHeight = full > room ? Math.max(120, room) : undefined;
+    let top = side === "bottom" ? r.bottom + offset : r.top - offset - h;
     top = Math.max(m, Math.min(top, vh - h - m));
     let left = align === "end" ? r.right - w : align === "center" ? r.left + r.width / 2 - w / 2 : r.left;
     left = Math.max(m, Math.min(left, vw - w - m));
     setPos({
       side,
-      style: { position: "fixed", top, left, right: "auto", bottom: "auto", margin: 0, transform: "none", minWidth: matchWidth ? r.width : undefined },
+      style: { position: "fixed", top, left, right: "auto", bottom: "auto", margin: 0, transform: "none", minWidth: matchWidth ? r.width : undefined, maxHeight, overflowY: maxHeight ? "auto" : undefined },
     });
   }, [anchor, placement, align, matchWidth, offset]);
   useLayoutEffect(() => { place(); }, [place]);

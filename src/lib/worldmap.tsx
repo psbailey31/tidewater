@@ -1,9 +1,22 @@
-import { useCallback, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import type { CSSProperties, KeyboardEvent, MouseEvent } from "react";
 import { GRID_COLS, GRID_COUNTRIES, GRID_LAT_BOTTOM, GRID_LAT_TOP, GRID_ROWS, GRID_ROWS_RLE } from "./geo.gen";
 import { countryName } from "./presets";
 import { MapControls, MapOverlay, useZoomPan } from "./mapkit";
 import { distanceKm, formatDistance } from "./geo";
+import { nightPolygon } from "./clock";
+
+/* The moment to shade night for: live (updated each minute) for true, fixed for a date, none otherwise. */
+function useNightAt(night: boolean | Date | number | undefined) {
+  const fixed = night === true || night === false || night === undefined ? null : new Date(night).getTime();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (night !== true) return;
+    const t = window.setInterval(() => setNow(Date.now()), 60000);
+    return () => window.clearInterval(t);
+  }, [night]);
+  return night === true ? now : fixed;
+}
 import type { MapLine, MapMarker } from "./mapkit";
 
 export type { MapLine, MapMarker } from "./mapkit";
@@ -45,7 +58,7 @@ const GROUP_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var
  * A map of the world, dotted (default) or filled with real outlines. Colour countries three ways, which combine:
  * `colors` per country wins, then `groups` (named sets, each its own colour, with a legend), then `values` (shaded by amount).
  */
-export function WorldMap({ variant = "dots", shapes, values, groups, colors, markers = [], lines = [], zoomable = false, onMarkerSelect, distanceUnit, selected, onSelect, format = (v: number) => v.toLocaleString(), locale, title = "World map", legend = true }: {
+export function WorldMap({ variant = "dots", shapes, values, groups, colors, markers = [], lines = [], zoomable = false, onMarkerSelect, distanceUnit, night, selected, onSelect, format = (v: number) => v.toLocaleString(), locale, title = "World map", legend = true }: {
   variant?: "dots" | "filled";
   /** Required for variant="filled": `import world from "@psbailey/tidewater/maps/world"`. Kept separate so dot maps stay small. */
   shapes?: WorldShapes;
@@ -64,6 +77,8 @@ export function WorldMap({ variant = "dots", shapes, values, groups, colors, mar
   onMarkerSelect?: (m: MapMarker) => void;
   /** Distance labels in kilometres (default) or miles. */
   distanceUnit?: "km" | "mi";
+  /** Shades the half of the world where it is night: true for now (kept up to date), or a date. */
+  night?: boolean | Date | number;
   selected?: string | null;
   onSelect?: (code: string) => void;
   format?: (v: number) => string;
@@ -121,6 +136,8 @@ export function WorldMap({ variant = "dots", shapes, values, groups, colors, mar
   // Filled variant: 1 unit per degree, so markers use lon/lat directly.
   const latTop = shapes?.latTop ?? 0;
   const toXY = useCallback((lat: number, lon: number) => (filled ? { x: lon + 180, y: latTop - lat } : mapPoint(lat, lon)), [filled, latTop]);
+  const nightAt = useNightAt(night);
+  const nightD = useMemo(() => (nightAt === null ? null : `${nightPolygon(nightAt).map((p, i) => { const q = toXY(p.lat, p.lon); return `${i ? "L" : "M"}${q.x.toFixed(2)},${q.y.toFixed(2)}`; }).join("")}Z`), [nightAt, toXY]);
   const unit = filled ? 1.6 : 0.8;
 
   return (
@@ -141,6 +158,7 @@ export function WorldMap({ variant = "dots", shapes, values, groups, colors, mar
               const p = paint(d.code);
               return <circle key={`${d.r}-${d.c}`} cx={d.c + 0.5} cy={d.r + 0.5} r={0.36} className={`tw-map__dot ${p.className}${d.code === shown ? " is-on" : ""}`} style={p.style} />;
             })}
+          {nightD && <path d={nightD} className="tw-map__night" />}
           <MapOverlay markers={markers} lines={lines} project={toXY} unit={unit} k={zoom.k} wrapWidth={W} onMarkerSelect={onMarkerSelect} onHover={setOverText} locale={locale} format={format} distanceUnit={distanceUnit} />
         </svg>
         <MapControls zoom={zoom} />

@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import type { KeyboardEvent, ReactElement, ReactNode } from "react";
+import { describeParts, describeSeries } from "./summary";
 /* Dependency-free SVG charts. All colours come from CSS variables. */
 const W = 480, H = 200, P = { l: 34, r: 8, t: 10, b: 22 };
 
@@ -11,7 +12,8 @@ const x = (i: number, n: number) => P.l + (i / Math.max(n - 1, 1)) * (W - P.l - 
 
 const tick = (v: number) => (v >= 10000 ? `${Math.round(v / 1000)}k` : v >= 1000 ? `${(v / 1000).toFixed(1)}k` : `${Math.round(v)}`);
 
-function Axes({ n, labels, max }: { n: number; labels?: string[]; max?: number }) {
+function Axes({ n, labels, max, band }: { n: number; labels?: string[]; max?: number; band?: boolean }) {
+  const bx = (i: number) => P.l + ((W - P.l - P.r) / n) * (i * (n / Math.max(labels?.length ?? 1, 1)) + 0.5);
   return (
     <g>
       {[0, 0.5, 1].map((f) => {
@@ -24,7 +26,9 @@ function Axes({ n, labels, max }: { n: number; labels?: string[]; max?: number }
         );
       })}
       {labels?.map((l, i) => (
-        <text key={i} x={P.l + (i / Math.max(labels.length - 1, 1)) * (W - P.l - P.r)} y={H - 6} textAnchor={i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"}>{l}</text>
+        band
+          ? <text key={i} x={bx(i)} y={H - 6} textAnchor="middle">{l}</text>
+          : <text key={i} x={P.l + (i / Math.max(labels.length - 1, 1)) * (W - P.l - P.r)} y={H - 6} textAnchor={i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"}>{l}</text>
       ))}
     </g>
   );
@@ -46,14 +50,29 @@ export type ChartHoverProps = {
   title?: string;
   /** Value labels on the left edge. On by default. */
   yAxis?: boolean;
+  /**
+   * Plain-English description worked out from the data ("rose 18% from 212 to 250, peaking on Tue").
+   * Always given to screen readers. true also shows it under the chart, a string replaces it, false turns it off.
+   */
+  summary?: boolean | string;
 };
+
+/* The summary line: visible caption or screen-reader-only text, linked with aria-describedby. */
+export function ChartSummary({ id, text, visible }: { id: string; text: string | null; visible: boolean }) {
+  if (!text) return null;
+  return visible ? <p id={id} className="tw-chart__summary">{text}</p> : <span id={id} className="tw-sr">{text}</span>;
+}
 const fmt = (v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1));
 
-function Frame({ n, data, yAt, title, pointLabels, format = fmt, children }: ChartHoverProps & {
-  n: number; data: number[]; yAt: (i: number) => number; children: ReactNode;
+function Frame({ n, data, yAt, title, pointLabels: pl, labels, format = fmt, summary, band, children }: ChartHoverProps & {
+  n: number; data: number[]; yAt: (i: number) => number; labels?: string[]; band?: boolean; children: ReactNode;
 }) {
+  const cx = (k: number) => (band ? P.l + ((W - P.l - P.r) / n) * (k + 0.5) : x(k, n));
   const [i, setI] = useState<number | null>(null);
-  const step = (W - P.l - P.r) / Math.max(n - 1, 1);
+  const sid = useId();
+  const pointLabels = pl ?? (labels?.length === data.length ? labels : undefined);
+  const text = summary === false ? null : typeof summary === "string" ? summary : describeSeries(data, { name: title, pointLabels, format });
+  const step = (W - P.l - P.r) / (band ? n : Math.max(n - 1, 1));
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "ArrowRight") { e.preventDefault(); setI((c) => Math.min(n - 1, (c ?? -1) + 1)); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); setI((c) => Math.max(0, (c ?? n) - 1)); }
@@ -61,22 +80,23 @@ function Frame({ n, data, yAt, title, pointLabels, format = fmt, children }: Cha
   };
   const name = i !== null ? (pointLabels?.[i] ?? `#${i + 1}`) : "";
   return (
-    <div className="tw-chartwrap" tabIndex={0} role="group" aria-label={`${title ?? "Chart"}. Use left and right arrows to read values.`}
+    <div className="tw-chartwrap" tabIndex={0} role="group" aria-label={`${title ?? "Chart"}. Use left and right arrows to read values.`} aria-describedby={text ? sid : undefined}
       onKeyDown={onKey} onBlur={() => setI(null)} onMouseLeave={() => setI(null)}>
       <svg className="tw-chart" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
         {children}
-        {i !== null && <line className="tw-chart__guide" x1={x(i, n)} x2={x(i, n)} y1={P.t} y2={H - P.b} />}
-        {i !== null && <circle className="tw-chart__dot" cx={x(i, n)} cy={yAt(i)} r={3.5} />}
+        {i !== null && !band && <line className="tw-chart__guide" x1={cx(i)} x2={cx(i)} y1={P.t} y2={H - P.b} />}
+        {i !== null && <circle className="tw-chart__dot" cx={cx(i)} cy={yAt(i)} r={3.5} />}
         {Array.from({ length: n }, (_, k) => (
-          <rect key={k} x={x(k, n) - step / 2} y={0} width={step} height={H} fill="transparent" onMouseEnter={() => setI(k)} />
+          <rect key={k} x={cx(k) - step / 2} y={0} width={step} height={H} fill="transparent" onMouseEnter={() => setI(k)} />
         ))}
       </svg>
       {i !== null && (
-        <div className="tw-chart-tip" style={{ left: `${(x(i, n) / W) * 100}%`, top: `${(yAt(i) / H) * 100}%` }}>
+        <div className="tw-chart-tip" style={{ left: `${(cx(i) / W) * 100}%`, top: `${(yAt(i) / H) * 100}%` }}>
           <span>{name}</span><strong className="tw-num">{format(data[i])}</strong>
         </div>
       )}
       <span className="tw-sr" aria-live="polite">{i !== null ? `${name}: ${format(data[i])}` : ""}</span>
+      <ChartSummary id={sid} text={text} visible={summary === true || typeof summary === "string"} />
     </div>
   );
 }
@@ -85,7 +105,7 @@ const yLine = (data: number[]) => { const hs = scale(data); return (i: number) =
 
 export function LineChart({ data, labels, ...hover }: { data: number[]; labels?: string[] } & ChartHoverProps) {
   return (
-    <Frame n={data.length} data={data} yAt={yLine(data)} title="Line chart" {...hover}>
+    <Frame n={data.length} data={data} yAt={yLine(data)} title="Line chart" labels={labels} {...hover}>
       <Axes n={data.length} labels={labels} max={hover.yAxis === false ? undefined : Math.max(...data, 1)} />
       <path d={linePath(data)} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
     </Frame>
@@ -97,7 +117,7 @@ export function AreaChart({ data, labels, ...hover }: { data: number[]; labels?:
   const d = linePath(data);
   const last = x(data.length - 1, data.length), first = x(0, data.length);
   return (
-    <Frame n={data.length} data={data} yAt={yLine(data)} title="Area chart" {...hover}>
+    <Frame n={data.length} data={data} yAt={yLine(data)} title="Area chart" labels={labels} {...hover}>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="var(--accent)" stopOpacity=".32" />
@@ -113,12 +133,12 @@ export function AreaChart({ data, labels, ...hover }: { data: number[]; labels?:
 
 export function BarChart({ data, labels, highlight, ...hover }: { data: number[]; labels?: string[]; highlight?: number } & ChartHoverProps) {
   const hs = scale(data);
-  const bw = ((W - P.l - P.r) / data.length) * 0.62;
+  const step = (W - P.l - P.r) / data.length, bw = step * 0.62;
   return (
-    <Frame n={data.length} data={data} yAt={(i) => H - P.b - hs[i]} title="Bar chart" {...hover}>
-      <Axes n={data.length} labels={labels} max={hover.yAxis === false ? undefined : Math.max(...data, 1)} />
+    <Frame n={data.length} data={data} yAt={(i) => H - P.b - hs[i]} title="Bar chart" labels={labels} band {...hover}>
+      <Axes n={data.length} labels={labels} band max={hover.yAxis === false ? undefined : Math.max(...data, 1)} />
       {hs.map((h, i) => (
-        <rect key={i} x={x(i, data.length) - bw / 2} y={H - P.b - h} width={bw} height={h} rx={2}
+        <rect key={i} x={P.l + step * (i + 0.5) - bw / 2} y={H - P.b - h} width={bw} height={h} rx={2}
           fill="var(--accent)" opacity={highlight === undefined || highlight === i ? 1 : 0.35} />
       ))}
     </Frame>
@@ -132,7 +152,7 @@ export function TideChart({ data, labels, ...hover }: { data: number[]; labels?:
   const hs = scale(data, (H - P.t - P.b) * 0.68);
   const bw = ((W - P.l - P.r) / data.length) * 0.7;
   return (
-    <Frame n={data.length} data={data} yAt={(i) => base - hs[i]} title="Tide chart" {...hover}>
+    <Frame n={data.length} data={data} yAt={(i) => base - hs[i]} title="Tide chart" labels={labels} {...hover}>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="var(--accent)" stopOpacity=".3" />
@@ -153,12 +173,12 @@ export function TideChart({ data, labels, ...hover }: { data: number[]; labels?:
   );
 }
 
-export function Donut({ parts, size = 140 }: { parts: { label: string; value: number; color: string }[]; size?: number }) {
+export function Donut({ parts, size = 140, title }: { parts: { label: string; value: number; color: string }[]; size?: number; /** Accessible name; the largest share is added to it. */ title?: string }) {
   const total = parts.reduce((s, p) => s + p.value, 0) || 1;
   const r = 52, c = 2 * Math.PI * r;
   let off = 0;
   return (
-    <svg width={size} height={size} viewBox="0 0 140 140" role="img" aria-label="Donut chart">
+    <svg width={size} height={size} viewBox="0 0 140 140" role="img" aria-label={describeParts(parts, { name: title ?? "Donut chart" })}>
       <g transform="rotate(-90 70 70)">
         {parts.map((p) => {
           const len = (p.value / total) * c;
@@ -175,11 +195,11 @@ export function Donut({ parts, size = 140 }: { parts: { label: string; value: nu
   );
 }
 
-export function Sparkline({ data, width = 96, height = 28 }: { data: number[]; width?: number; height?: number }) {
+export function Sparkline({ data, width = 96, height = 28, title }: { data: number[]; width?: number; height?: number; /** When given, the sparkline is announced with a summary of the trend; otherwise it is decorative. */ title?: string }) {
   const max = Math.max(...data, 1), min = Math.min(...data);
   const pts = data.map((v, i) => `${(i / (data.length - 1)) * width},${height - ((v - min) / (max - min || 1)) * (height - 4) - 2}`);
   return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} {...(title ? { role: "img", "aria-label": describeSeries(data, { name: title }) } : { "aria-hidden": true })}>
       <polyline points={pts.join(" ")} fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeLinejoin="round" />
     </svg>
   );

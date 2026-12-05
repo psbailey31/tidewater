@@ -22,5 +22,6 @@ export function BarChartExample() {
 | `highlight` | `number` | – | Index of a bar to emphasise. The others fade. |
 | `labels` | `string[]` | – | Axis labels, spread evenly. |
 | `pointLabels` | `string[]` | – | Name of each point, e.g. hours or dates. Falls back to the point number. |
+| `summary` | `string \| boolean` | – | Plain-English description worked out from the data ("rose 18% from 212 to 250, peaking on Tue"). Always given to screen readers. true also shows it under the chart, a string replaces it, false turns it off. |
 | `title` | `string` | – | Accessible name of the chart. |
 | `yAxis` | `boolean` | – | Value labels on the left edge. On by default. |

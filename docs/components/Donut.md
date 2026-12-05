@@ -25,3 +25,4 @@ export function DonutExample() {
 |---|---|---|---|
 | `parts` (required) | `{ label: string; value: number; color: string; }[]` | – | { label, value, color }[] |
 | `size` | `number` | `140` | Size of the component. |
+| `title` | `string` | – | Heading text. |
