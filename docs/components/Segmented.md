@@ -10,7 +10,7 @@ One of 2 to 5 options, shown side by side, with a sliding selection.
 
 ```tsx
 import { useState } from "react";
-import { Segmented } from "tidewater";
+import { Segmented } from "@psbailey/tidewater";
 
 export function SegmentedExample() {
   const [range, setRange] = useState<"day" | "week" | "month">("week");

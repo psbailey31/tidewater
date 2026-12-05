@@ -8,7 +8,7 @@ On/off choice with a label and optional description. Forwards its ref to the inp
 
 ```tsx
 import { useState } from "react";
-import { Checkbox } from "tidewater";
+import { Checkbox } from "@psbailey/tidewater";
 
 export function CheckboxExample() {
   const [on, setOn] = useState(true);

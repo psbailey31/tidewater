@@ -5,7 +5,7 @@ An activity list: what happened, details and when.
 ## Example
 
 ```tsx
-import { Feed } from "tidewater";
+import { Feed } from "@psbailey/tidewater";
 
 export function FeedExample() {
   return (

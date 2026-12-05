@@ -10,7 +10,7 @@ Single-line text field. Accepts every native input attribute and forwards its re
 
 ```tsx
 import { useState } from "react";
-import { Field, Input } from "tidewater";
+import { Field, Input } from "@psbailey/tidewater";
 
 export function InputExample() {
   const [name, setName] = useState("");

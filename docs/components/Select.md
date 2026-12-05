@@ -9,7 +9,7 @@ Native select, restyled. Forwards its ref.
 ## Example
 
 ```tsx
-import { Field, Select } from "tidewater";
+import { Field, Select } from "@psbailey/tidewater";
 
 export function SelectExample() {
   return (

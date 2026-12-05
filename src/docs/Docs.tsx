@@ -316,6 +316,12 @@ export function Docs() {
         <Ex label="LineChart and Legend"><Legend items={[{ label: "Runs", color: "var(--accent)" }]} /><LineChart data={RUNS} labels={HOURS} pointLabels={HOUR_LABELS} /></Ex>
         <Ex label="Donut"><div className="row"><Donut parts={[{ label: "Done", value: 310, color: "var(--accent)" }, { label: "Queued", value: 22, color: "var(--warn)" }, { label: "Failed", value: 8, color: "var(--bad)" }]} /><Legend items={[{ label: "Done", color: "var(--accent)" }, { label: "Queued", color: "var(--warn)" }, { label: "Failed", color: "var(--bad)" }]} /></div></Ex>
         <Ex label="Sparkline"><div className="row"><Sparkline data={RUNS} /><Sparkline data={[...RUNS].reverse()} width={160} height={36} /></div></Ex>
+        <Ex label="WorldMap (hover or click a country; focus it and use the arrow keys)" wide><WorldMapExample /></Ex>
+        <Ex label="MultiLineChart"><MultiLineChartExample /></Ex>
+        <Ex label="StackedBarChart"><StackedBarChartExample /></Ex>
+        <Ex label="Gauge"><GaugeExample /></Ex>
+        <Ex label="CalendarHeatmap" wide><CalendarHeatmapExample /></Ex>
+        <Ex label="Meter"><MeterExample /></Ex>
       </Section>
 
       <Modal open={modal} title="Delete workflow?" onClose={() => setModal(false)}

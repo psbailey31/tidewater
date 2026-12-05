@@ -9,7 +9,7 @@ A square button holding one icon.
 ## Example
 
 ```tsx
-import { Icon, IconButton } from "tidewater";
+import { Icon, IconButton } from "@psbailey/tidewater";
 
 export function IconButtonExample() {
   return (

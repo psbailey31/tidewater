@@ -1,7 +1,8 @@
 import { createContext, forwardRef, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, KeyboardEvent, ReactNode, SelectHTMLAttributes } from "react";
-import { Portal, useEscape, useFocusTrap, usePresence, useScrollLock } from "./a11y";
+import { Floating, Portal, useEscape, useFocusTrap, usePresence, useScrollLock } from "./a11y";
 import { Icon } from "./icons";
+import { useStrings } from "./strings";
 
 export const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(" ");
 export type Tone = "neutral" | "ok" | "warn" | "bad" | "accent";
@@ -146,7 +147,8 @@ export function Segmented<T extends string>({ items, value, onChange, label = "O
 /* ---------- Table ---------- */
 export type Column<R> = { key: string; header: string; render: (row: R) => ReactNode; align?: "left" | "right" };
 export function Table<R>({ columns, rows, rowKey, empty, onRowClick }: { columns: Column<R>[]; rows: R[]; rowKey: (r: R) => string; empty?: ReactNode; onRowClick?: (r: R) => void }) {
-  if (!rows.length) return <>{empty ?? <EmptyState title="Nothing here" hint="No rows match." />}</>;
+  const str = useStrings();
+  if (!rows.length) return <>{empty ?? <EmptyState title={str.nothingHere} hint={str.noRows} />}</>;
   return (
     <div className="tw-table-wrap">
       <table className="tw-table">
@@ -209,6 +211,7 @@ const ToastCtx = createContext<ToastFn>(() => {});
 export const useToast = () => useContext(ToastCtx);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const str = useStrings();
   const [items, setItems] = useState<ToastItem[]>([]);
   const dismiss = useCallback((id: number) => {
     setItems((x) => x.map((t) => (t.id === id ? { ...t, leaving: true } : t)));
@@ -223,14 +226,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastCtx.Provider value={push}>
       {children}
       <Portal>
-        <div className="tw-toasts" role="region" aria-label="Notifications">
+        <div className="tw-toasts" role="region" aria-label={str.notifications}>
           {items.map((t) => (
             <div key={t.id} className={cx("tw-toast", t.tone && t.tone !== "neutral" && `tw-toast--${t.tone}`)} data-state={t.leaving ? "closed" : "open"}
               role={t.tone === "bad" ? "alert" : "status"}>
               <ToneIcon tone={t.tone} className="tw-toast__icon" />
               <div className="tw-toast__text"><strong>{t.text}</strong>{t.description && <span>{t.description}</span>}</div>
               {t.action && <button type="button" className="tw-toast__action" onClick={() => { t.action!.onClick(); dismiss(t.id); }}>{t.action.label}</button>}
-              <button type="button" className="tw-toast__x" aria-label="Dismiss" onClick={() => dismiss(t.id)}><Icon name="x" size={14} /></button>
+              <button type="button" className="tw-toast__x" aria-label={str.dismiss} onClick={() => dismiss(t.id)}><Icon name="x" size={14} /></button>
             </div>
           ))}
         </div>
@@ -267,8 +270,7 @@ export function Dropdown<T extends string>({ label, value, groups, onChange, pla
       </button>
       {open && (
         <>
-          <div className="tw-scrim" onMouseDown={() => setOpen(false)} />
-          <ul ref={list} className={cx("tw-dd__menu", `tw-dd__menu--${placement}`)} role="listbox" aria-label={label} onKeyDown={onKey}>
+          <Floating as="ul" anchor={btn} placement={placement} onDismiss={() => setOpen(false)} ref={list} className="tw-dd__menu" role="listbox" aria-label={label} onKeyDown={onKey}>
             {groups.map((g) => (
               <li key={g.group} role="presentation">
                 <div className="tw-menu__label">{g.group}</div>
@@ -280,7 +282,7 @@ export function Dropdown<T extends string>({ label, value, groups, onChange, pla
                 ))}
               </li>
             ))}
-          </ul>
+          </Floating>
         </>
       )}
     </div>

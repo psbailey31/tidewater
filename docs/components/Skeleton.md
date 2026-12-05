@@ -5,7 +5,7 @@ A placeholder block in the shape of content that is loading.
 ## Example
 
 ```tsx
-import { Skeleton } from "tidewater";
+import { Skeleton } from "@psbailey/tidewater";
 
 export function SkeletonExample() {
   return (

@@ -5,7 +5,7 @@ Run and workflow state. Each state has its own mark shape as well as colour.
 ## Example
 
 ```tsx
-import { StatusChip } from "tidewater";
+import { StatusChip } from "@psbailey/tidewater";
 
 export function StatusChipExample() {
   return (
@@ -23,7 +23,7 @@ export function StatusChipExample() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `status` (required) | `Status` | – | running, queued, done, failed, paused, waiting or scheduled. |
-| `label` | `string` | `Loading` | Overrides the default text. |
+| `label` | `string` | – | Overrides the default text. |
 
 ## Keyboard and accessibility
 

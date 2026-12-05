@@ -5,7 +5,7 @@ A list of actions opened from any trigger.
 ## Example
 
 ```tsx
-import { Button, Icon, Menu, useToast } from "tidewater";
+import { Button, Icon, Menu, useToast } from "@psbailey/tidewater";
 
 export function MenuExample() {
   const toast = useToast();
@@ -26,7 +26,7 @@ export function MenuExample() {
 |---|---|---|---|
 | `items` (required) | `MenuItem[]` | – | Actions, { type: "divider" } and { type: "label", label }. |
 | `trigger` (required) | `(p: TriggerProps) => ReactNode` | – | (props) => element. Spread props onto your button. |
-| `align` | `"end" \| "start"` | `start` | Which edge the panel lines up with. |
+| `align` | `"start" \| "end"` | `start` | Which edge the panel lines up with. |
 
 ## Keyboard and accessibility
 

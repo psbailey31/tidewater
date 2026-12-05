@@ -5,7 +5,7 @@ The heading block of a page: breadcrumb, title, subtitle and actions.
 ## Example
 
 ```tsx
-import { Button, PageTitle } from "tidewater";
+import { Button, PageTitle } from "@psbailey/tidewater";
 
 export function PageTitleExample() {
   return (

@@ -5,7 +5,7 @@ Dense columns with a faded reflection. Good for runs per hour.
 ## Example
 
 ```tsx
-import { TideChart } from "tidewater";
+import { TideChart } from "@psbailey/tidewater";
 
 const RUNS = [2, 3, 2, 4, 6, 9, 14, 22, 30, 38, 44, 40, 36, 33, 38, 42, 35, 28, 22, 18, 14, 10, 6, 4];
 const HOURS = RUNS.map((_, h) => `${String(h).padStart(2, "0")}:00`);
@@ -24,6 +24,7 @@ export function TideChartExample() {
 | `labels` | `string[]` | – | Axis labels, spread evenly. |
 | `pointLabels` | `string[]` | – | Name of each point in the readout, for example 10:00. |
 | `title` | `string` | – | Accessible name. |
+| `yAxis` | `boolean` | – | Value labels on the left edge. On by default. |
 
 ## Keyboard and accessibility
 

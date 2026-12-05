@@ -10,7 +10,7 @@ Several independent on/off buttons.
 
 ```tsx
 import { useState } from "react";
-import { ToggleGroup } from "tidewater";
+import { ToggleGroup } from "@psbailey/tidewater";
 
 export function ToggleGroupExample() {
   const [show, setShow] = useState<string[]>(["failed"]);
@@ -26,7 +26,7 @@ export function ToggleGroupExample() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` (required) | `{ id: T; label: ReactNode; icon?: "check" \| "x" \| "plus" \| "minus" \| "search" \| "refresh" \| "edit" \| "trash" \| "copy" \| "link" \| "external" \| "upload" \| "download" \| "filter" \| ... 39 more ... \| undefined; disabled?: boolean \| undefined; }[]` | – | The entries to show. |
+| `items` (required) | `{ id: T; label: ReactNode; icon?: "search" \| "link" \| "copy" \| "filter" \| "check" \| "x" \| "plus" \| "minus" \| "refresh" \| "edit" \| "trash" \| "external" \| "upload" \| "download" \| ... 39 more ... \| undefined; disabled?: boolean \| undefined; }[]` | – | The entries to show. |
 | `label` (required) | `string` | – | Accessible name. |
 | `onChange` (required) | `(v: T[]) => void` | – | Called with the new value. |
 | `value` (required) | `T[]` | – | Current value (controlled). |

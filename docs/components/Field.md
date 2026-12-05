@@ -7,7 +7,7 @@ Label, control, hint and error for one form control.
 ## Example
 
 ```tsx
-import { Field, Input } from "tidewater";
+import { Field, Input } from "@psbailey/tidewater";
 
 export function FieldExample() {
   return (

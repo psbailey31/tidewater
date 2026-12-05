@@ -10,7 +10,7 @@ The standard action control.
 
 ```tsx
 import { useState } from "react";
-import { Button, Icon } from "tidewater";
+import { Button, Icon } from "@psbailey/tidewater";
 
 export function ButtonExample() {
   const [saving, setSaving] = useState(false);

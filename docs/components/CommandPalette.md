@@ -6,7 +6,7 @@ Search-and-run for commands. Pair it with useHotkey("k", open).
 
 ```tsx
 import { useState, useCallback } from "react";
-import { Button, CommandPalette, Icon, Switch, useHotkey, useToast } from "tidewater";
+import { Button, CommandPalette, Icon, Switch, useHotkey, useToast } from "@psbailey/tidewater";
 
 export function CommandPaletteExample() {
   const toast = useToast();
@@ -33,7 +33,7 @@ export function CommandPaletteExample() {
 | `commands` (required) | `Command[]` | – | { id, label, run, group?, hint?, keywords?, icon? }[] |
 | `onClose` (required) | `() => void` | – | Called on Esc, outside click or the close button. |
 | `open` (required) | `boolean` | – | Whether it is shown. |
-| `placeholder` | `string` | `Type a command or search…` | Text shown while empty. |
+| `placeholder` | `string` | – | Text shown while empty. |
 
 ## Keyboard and accessibility
 

@@ -7,9 +7,14 @@ export type Meta = {
   group: string; file: string; summary: string;
   when?: string; instead?: string; a11y?: string[]; hooks?: string;
   propsOf?: string[]; props?: Record<string, string>;
+  /** A whole page built from the kit: no props table, wide preview. */
+  template?: boolean;
 };
 
-const TYPE_EXPORTS = ["Option", "DateRange", "MenuGroup", "DataColumn", "Column", "TreeNode", "Command", "MenuItem", "IconName", "Status", "AccordionItem"];
+const TYPE_EXPORTS = ["Option", "DateRange", "MenuGroup", "DataColumn", "Column", "TreeNode", "Command", "MenuItem", "IconName", "Status", "AccordionItem", "TimelineItem", "RangePreset", "Series", "ConfirmOptions", "Strings", "TabItem", "MapMarker", "IllustrationName", "SortState"];
+const REACT_TYPES = ["ReactNode", "CSSProperties", "FormEvent"];
+const OTHER: Record<string, string> = { useForm: "react-hook-form" };
+export const PACKAGE = "@psbailey/tidewater";
 const REACT_HOOKS = ["useState", "useCallback", "useEffect", "useMemo", "useRef"];
 
 /** The code between `// #region Name` and `// #endregion` in an example file. */
@@ -25,9 +30,12 @@ export function importsFor(code: string, libNames: string[]): string {
   const lib = libNames.filter((n) => words.has(n) && !TYPE_EXPORTS.includes(n)).sort();
   const types = TYPE_EXPORTS.filter((n) => words.has(n) && new RegExp(`[:<]\\s*${n}\\b|${n}\\[\\]|${n}<`).test(code));
   const lines: string[] = [];
+  const reactTypes = REACT_TYPES.filter((n) => words.has(n));
   if (react.length) lines.push(`import { ${react.join(", ")} } from "react";`);
-  if (lib.length) lines.push(`import { ${lib.join(", ")} } from "tidewater";`);
-  if (types.length) lines.push(`import type { ${types.join(", ")} } from "tidewater";`);
+  if (reactTypes.length) lines.push(`import type { ${reactTypes.join(", ")} } from "react";`);
+  for (const [name, pkg] of Object.entries(OTHER)) if (words.has(name)) lines.push(`import { ${name} } from "${pkg}";`);
+  if (lib.length) lines.push(`import { ${lib.join(", ")} } from "${PACKAGE}";`);
+  if (types.length) lines.push(`import type { ${types.join(", ")} } from "${PACKAGE}";`);
   return lines.join("\n");
 }
 
@@ -36,7 +44,7 @@ export function fullSnippet(source: string, name: string, libNames: string[]): s
   let code = region(source, name);
   // Prepend the file's shared example data when the snippet uses any of it.
   const setup = region(source, "setup");
-  const declared = [...setup.matchAll(/^(?:const|type|let)\s+(\w+)/gm)].map((m) => m[1]);
+  const declared = [...setup.matchAll(/^(?:export\s+)?(?:const|type|let|function)\s+(\w+)/gm)].map((m) => m[1]);
   if (setup && declared.some((d) => new RegExp(`\\b${d}\\b`).test(code))) code = `${setup}\n\n${code}`;
   const head = importsFor(code, libNames);
   return head ? `${head}\n\n${code}` : code;
@@ -133,5 +141,5 @@ export function rowsFor(component: string, meta: Meta, props: PropsJson, all: Re
 
 /** Library export names known from the generated props file plus non-component exports. */
 export function libNamesFrom(props: PropsJson): string[] {
-  return [...new Set([...Object.keys(props), "useToast", "useTheme", "useHotkey", "cx", "iconNames", "ToneIcon"])];
+  return [...new Set([...Object.keys(props).filter((k) => /^[A-Z]/.test(k) || /^use[A-Z]/.test(k)), "useToast", "useTheme", "useHotkey", "cx", "iconNames", "ToneIcon", "useConfirm", "useStrings", "useAppShell", "defaultStrings", "defaultRangePresets", "parseTime", "SERIES_COLORS", "countryOptions", "regionOptions", "timeZoneOptions", "currencyOptions", "languageOptions", "monthOptions", "weekdayOptions", "monthNames", "weekdayNames", "flagEmoji", "countryName", "localTimeZone", "timeZoneOffset", "COUNTRY_CODES", "REGIONS", "mapPoint", "illustrationNames"])];
 }

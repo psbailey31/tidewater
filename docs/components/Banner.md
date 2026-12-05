@@ -8,7 +8,7 @@ A message across the top of a page or panel.
 
 ```tsx
 import { useState } from "react";
-import { Banner, Button } from "tidewater";
+import { Banner, Button } from "@psbailey/tidewater";
 
 export function BannerExample() {
   const [open, setOpen] = useState(true);

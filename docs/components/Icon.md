@@ -7,7 +7,7 @@
 ## Example
 
 ```tsx
-import { Button, Icon } from "tidewater";
+import { Button, Icon } from "@psbailey/tidewater";
 
 export function IconExample() {
   return (

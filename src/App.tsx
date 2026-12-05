@@ -3,6 +3,19 @@ import { Badge, Button, Dropdown, Icon, Modal, NavGroup, NavItem, Segmented, Sid
 import type { MenuGroup } from "./lib";
 import { Docs } from "./docs/Docs";
 import { Usage } from "./docs/Usage";
+import { SettingsLayoutExample } from "./docs/examples/templates-settings";
+import { ErrorPageExample, NewPasswordExample, NotFoundExample, ResetPasswordExample, SignInExample, TwoStepCheckExample } from "./docs/examples/templates-auth";
+
+const TEMPLATES = {
+  "t-settings": { label: "Settings", el: <SettingsLayoutExample /> },
+  "t-sign-in": { label: "Sign in", el: <SignInExample /> },
+  "t-two-step": { label: "Two-step check", el: <TwoStepCheckExample /> },
+  "t-reset": { label: "Reset password", el: <ResetPasswordExample /> },
+  "t-new-password": { label: "New password", el: <NewPasswordExample /> },
+  "t-404": { label: "404", el: <NotFoundExample /> },
+  "t-error": { label: "Error", el: <ErrorPageExample /> },
+} as const;
+type TemplateId = keyof typeof TEMPLATES;
 import { APPROVALS, Approvals, Gallery, Overview, RunDetail } from "./screens";
 import type { Chart } from "./screens";
 import { Folder, LiveQueue, WorkflowDetail, Workflows } from "./screens3";
@@ -12,7 +25,7 @@ import { Assistant, Integrations, NewWorkflow } from "./screens4";
 const ACCENTS = ["", "#2f9e7e", "#d0763a", "#cc4f6f"];
 
 type Screen =
-  | "library" | "usage" | "overview" | "live-queue" | "folder" | "assistant" | "integrations"
+  | TemplateId | "library" | "usage" | "overview" | "live-queue" | "folder" | "assistant" | "integrations"
   | "workflows" | "workflow-detail" | "new-trigger" | "new-steps" | "new-review" | "workflows-compact"
   | "approvals" | "run" | "components";
 
@@ -26,6 +39,7 @@ const MENU: MenuGroup<Screen>[] = [
     { id: "new-review", label: "New workflow · Review" }, { id: "workflows-compact", label: "Workflows · Compact" },
     { id: "approvals", label: "Approvals" }, { id: "run", label: "Run detail" },
   ] },
+  { group: "Templates", items: (Object.keys(TEMPLATES) as TemplateId[]).map((id) => ({ id, label: TEMPLATES[id].label })) },
 ];
 
 export function App() {
@@ -79,6 +93,7 @@ export function App() {
       <main className="main" key={screen}>
         {screen === "library" && <Docs />}
         {screen === "usage" && <Usage />}
+        {screen in TEMPLATES && TEMPLATES[screen as TemplateId].el}
         {screen === "overview" && <Overview chart={chart} setChart={setChart} pending={pending} decide={decide} openModal={() => setModal(true)} />}
         {screen === "live-queue" && <LiveQueue />}
         {screen === "folder" && <Folder />}

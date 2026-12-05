@@ -7,7 +7,7 @@ Wrap your app once. Sets the theme, accent, radius and density, hosts overlays a
 ## Example
 
 ```tsx
-import { Button, Segmented, ThemeProvider, useTheme } from "tidewater";
+import { Button, Segmented, ThemeProvider, useTheme } from "@psbailey/tidewater";
 
 // Wrap your app once, usually in main.tsx:
 //   <ThemeProvider theme="system" accent="#2f9e7e" radius="medium" density="comfortable">
@@ -42,6 +42,7 @@ function ThemeSwitch() {
 | `density` | `"comfortable" \| "compact"` | `comfortable` | compact lowers control heights and table row padding. |
 | `fullHeight` | `boolean` | – | Makes the wrapper at least the viewport height. |
 | `radius` | `"none" \| "small" \| "medium" \| "large"` | `medium` | Scales every corner radius together. |
+| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 39 more ...; resize: string; }>` | – | Replaces some or all of the kit's interface text, for translation or rewording. |
 | `style` | `CSSProperties` | – | Inline styles for the wrapper. |
 | `theme` | `ThemeName \| "system"` | `dusk` | dusk (dark), sand (light) or system. |
 

@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { Icon } from "./icons";
+import { Pagination } from "./kit";
+import { useStrings } from "./strings";
 
 /* ---------- Sidebar ---------- */
 export function Sidebar({ brand, children, footer }: { brand?: ReactNode; children: ReactNode; footer?: ReactNode }) {
@@ -55,8 +57,29 @@ export function Tree({ nodes, selected, onSelect, defaultOpen = [] }: { nodes: T
 }
 
 /* ---------- DataTable: sortable headers + row selection ---------- */
-export type DataColumn<R> = { key: string; header: string; render: (r: R) => ReactNode; sort?: (r: R) => string | number; align?: "left" | "right"; width?: number | string };
-type SortState = { key: string; dir: "asc" | "desc" } | null;
+export type DataColumn<R> = {
+  key: string;
+  /** Column title shown in the header. */
+  header: string;
+  render: (r: R) => ReactNode;
+  /** Makes the column sortable by the value this returns. Strings sort naturally ("R-99" before "R-100"), dates by time, empty values last. */
+  sort?: (r: R) => string | number | Date | null | undefined;
+  /** Full control over the order instead of `sort`, for example a status order. Return < 0 when a comes first. */
+  compare?: (a: R, b: R) => number;
+  /** Direction used on the first click. Default "asc"; "desc" suits dates and counts. */
+  firstDir?: "asc" | "desc";
+  align?: "left" | "right"; width?: number | string;
+};
+export type SortState = { key: string; dir: "asc" | "desc" } | null;
+
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+function compareValues(x: unknown, y: unknown) {
+  const empty = (v: unknown) => v === null || v === undefined || v === "";
+  if (empty(x) || empty(y)) return empty(x) === empty(y) ? 0 : empty(x) ? 1 : -1;
+  if (x instanceof Date && y instanceof Date) return x.getTime() - y.getTime();
+  if (typeof x === "number" && typeof y === "number") return x - y;
+  return collator.compare(String(x), String(y));
+}
 
 /** Table header cell that toggles sort direction. Usable on its own in any table. */
 export function TableHeader({ label, sortable, dir, onSort, align }: { label: string; sortable?: boolean; dir?: "asc" | "desc" | null; onSort?: () => void; align?: "left" | "right" }) {
@@ -68,56 +91,109 @@ export function TableHeader({ label, sortable, dir, onSort, align }: { label: st
   );
 }
 
-export function DataTable<R>({ columns, rows, rowKey, selectable, selected, onSelectChange, density = "comfortable", empty, loading }: {
+export function DataTable<R>({ columns, rows, rowKey, selectable, selected, onSelectChange, density = "comfortable", empty, loading,
+  pageSize, page: pageProp, onPageChange, hiddenColumns, onRowClick, defaultSort = null, sort: sortProp, onSortChange, manualSort }: {
   columns: DataColumn<R>[]; rows: R[]; rowKey: (r: R) => string;
   selectable?: boolean; selected?: string[]; onSelectChange?: (ids: string[]) => void;
   density?: "comfortable" | "compact"; empty?: ReactNode; loading?: boolean;
+  /** Rows per page. Adds pagination under the table. Leave out to show every row. */
+  pageSize?: number;
+  /** Current page, starting at 1. Pass with onPageChange to control it; otherwise the table keeps its own. */
+  page?: number;
+  onPageChange?: (page: number) => void;
+  /** Column keys to hide. Pair with <ColumnToggle> to let people choose. */
+  hiddenColumns?: string[];
+  /** Sort applied when the table first shows, e.g. { key: "started", dir: "desc" }. */
+  defaultSort?: SortState;
+  /** Current sort. Pass with onSortChange to control it, for example to sort on a server. */
+  sort?: SortState;
+  onSortChange?: (sort: SortState) => void;
+  /** Rows arrive already sorted (server-side); the headers only report clicks through onSortChange. */
+  manualSort?: boolean;
+  onRowClick?: (r: R) => void;
 }) {
-  const [sort, setSort] = useState<SortState>(null);
+  const str = useStrings();
+  const [ownSort, setOwnSort] = useState<SortState>(defaultSort);
+  const sort = sortProp !== undefined ? sortProp : ownSort;
+  const setSort = (next: SortState) => { if (sortProp === undefined) setOwnSort(next); onSortChange?.(next); };
+  const [ownPage, setOwnPage] = useState(1);
   const sorted = useMemo(() => {
     const col = columns.find((c) => c.key === sort?.key);
-    if (!col?.sort || !sort) return rows;
-    const f = col.sort;
-    return [...rows].sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * (sort.dir === "asc" ? 1 : -1); });
-  }, [rows, columns, sort]);
+    if (manualSort || !sort || !col || (!col.sort && !col.compare)) return rows;
+    const cmp = col.compare ?? ((a: R, b: R) => compareValues(col.sort!(a), col.sort!(b)));
+    const sign = sort.dir === "asc" ? 1 : -1;
+    // Stable: equal rows keep their original order. Empty sort values stay last in both directions.
+    return rows.map((r, i) => [r, i] as const).sort(([a, i], [b, j]) => {
+      if (!col.compare) {
+        const ea = col.sort!(a), eb = col.sort!(b);
+        const ae = ea === null || ea === undefined || ea === "", be = eb === null || eb === undefined || eb === "";
+        if (ae !== be) return ae ? 1 : -1;
+      }
+      return cmp(a, b) * sign || i - j;
+    }).map(([r]) => r);
+  }, [rows, columns, sort, manualSort]);
+  const pages = pageSize ? Math.max(1, Math.ceil(sorted.length / pageSize)) : 1;
+  const page = Math.min(pageProp ?? ownPage, pages);
+  const setPage = (p: number) => { onPageChange ? onPageChange(p) : setOwnPage(p); };
+  const view = pageSize ? sorted.slice((page - 1) * pageSize, page * pageSize) : sorted;
+  const cols = hiddenColumns?.length ? columns.filter((c) => !hiddenColumns.includes(c.key)) : columns;
+
   const sel = new Set(selected ?? []);
-  const allOn = rows.length > 0 && rows.every((r) => sel.has(rowKey(r)));
-  const some = !allOn && rows.some((r) => sel.has(rowKey(r)));
+  const allOn = view.length > 0 && view.every((r) => sel.has(rowKey(r)));
+  const some = !allOn && view.some((r) => sel.has(rowKey(r)));
   const toggle = (id: string) => { const n = new Set(sel); n.has(id) ? n.delete(id) : n.add(id); onSelectChange?.([...n]); };
-  const span = columns.length + (selectable ? 1 : 0);
+  const toggleAll = () => {
+    const n = new Set(sel);
+    view.forEach((r) => (allOn ? n.delete(rowKey(r)) : n.add(rowKey(r))));
+    onSelectChange?.([...n]);
+  };
+  const span = cols.length + (selectable ? 1 : 0);
 
   return (
-    <table className={`tw-table${density === "compact" ? " tw-table--dense" : ""}`}>
-      <thead>
-        <tr>
-          {selectable && (
-            <th style={{ width: 32 }}>
-              <input type="checkbox" className="tw-cb" aria-label="Select all" checked={allOn} ref={(el) => { if (el) el.indeterminate = some; }}
-                onChange={() => onSelectChange?.(allOn ? [] : rows.map(rowKey))} />
-            </th>
-          )}
-          {columns.map((c) => (
-            <TableHeader key={c.key} label={c.header} sortable={!!c.sort} align={c.align}
-              dir={sort?.key === c.key ? sort.dir : null}
-              onSort={() => setSort((s) => (s?.key !== c.key ? { key: c.key, dir: "asc" } : s.dir === "asc" ? { key: c.key, dir: "desc" } : null))} />
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {loading && Array.from({ length: 4 }, (_, i) => (
-          <tr key={`sk${i}`}>{Array.from({ length: span }, (_, j) => <td key={j}><span className="tw-skeleton" style={{ width: j === 0 ? "70%" : "50%", height: 10 }} /></td>)}</tr>
-        ))}
-        {!loading && sorted.length === 0 && <tr className="is-empty"><td colSpan={span}>{empty ?? <div className="tw-empty">No rows</div>}</td></tr>}
-        {!loading && sorted.map((r) => {
-          const id = rowKey(r);
-          return (
-            <tr key={id} aria-selected={selectable ? sel.has(id) : undefined}>
-              {selectable && <td><input type="checkbox" className="tw-cb" aria-label={`Select ${id}`} checked={sel.has(id)} onChange={() => toggle(id)} /></td>}
-              {columns.map((c) => <td key={c.key} style={{ textAlign: c.align, width: c.width }}>{c.render(r)}</td>)}
+    <div className="tw-datatable">
+      <div className="tw-table-wrap">
+        <table className={`tw-table${density === "compact" ? " tw-table--dense" : ""}`}>
+          <thead>
+            <tr>
+              {selectable && (
+                <th style={{ width: 32 }}>
+                  <input type="checkbox" className="tw-cb" aria-label={str.selectAll} checked={allOn} ref={(el) => { if (el) el.indeterminate = some; }}
+                    onChange={toggleAll} />
+                </th>
+              )}
+              {cols.map((c) => (
+                <TableHeader key={c.key} label={c.header} sortable={!!(c.sort || c.compare)} align={c.align}
+                  dir={sort?.key === c.key ? sort.dir : null}
+                  onSort={() => {
+                    // Click cycles: first direction → the other → unsorted.
+                    const first = c.firstDir ?? "asc", other = first === "asc" ? "desc" : "asc";
+                    setSort(sort?.key !== c.key ? { key: c.key, dir: first } : sort.dir === first ? { key: c.key, dir: other } : null);
+                  }} />
+              ))}
             </tr>
-          );
-        })}
-      </tbody>
-    </table>
+          </thead>
+          <tbody>
+            {loading && Array.from({ length: Math.min(pageSize ?? 4, 6) }, (_, i) => (
+              <tr key={`sk${i}`}>{Array.from({ length: span }, (_, j) => <td key={j}><span className="tw-skeleton" style={{ width: j === 0 ? "70%" : "50%", height: 10 }} /></td>)}</tr>
+            ))}
+            {!loading && view.length === 0 && <tr className="is-empty"><td colSpan={span}>{empty ?? <div className="tw-empty">{str.noRows}</div>}</td></tr>}
+            {!loading && view.map((r) => {
+              const id = rowKey(r);
+              return (
+                <tr key={id} aria-selected={selectable ? sel.has(id) : undefined} className={onRowClick ? "is-clickable" : undefined}
+                  onClick={onRowClick && ((e) => { if (!(e.target as HTMLElement).closest("input,button,a")) onRowClick(r); })}>
+                  {selectable && <td><input type="checkbox" className="tw-cb" aria-label={str.selectRow(id)} checked={sel.has(id)} onChange={() => toggle(id)} /></td>}
+                  {cols.map((c) => <td key={c.key} style={{ textAlign: c.align, width: c.width }}>{c.render(r)}</td>)}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {pageSize && !loading && sorted.length > pageSize && (
+        <Pagination page={page} pages={pages} onChange={setPage}
+          note={str.showing((page - 1) * pageSize + 1, Math.min(page * pageSize, sorted.length), sorted.length)} />
+      )}
+    </div>
   );
 }

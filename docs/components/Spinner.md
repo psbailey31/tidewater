@@ -7,7 +7,7 @@ Indeterminate loading.
 ## Example
 
 ```tsx
-import { Spinner } from "tidewater";
+import { Spinner } from "@psbailey/tidewater";
 
 export function SpinnerExample() {
   return <div className="row"><Spinner size="sm" /><Spinner /><Spinner size="lg" label="Loading runs" /></div>;
@@ -18,5 +18,5 @@ export function SpinnerExample() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` | `string` | `Loading` | Spoken text, default Loading. |
+| `label` | `string` | – | Spoken text, default Loading. |
 | `size` | `"sm" \| "md" \| "lg"` | `md` | Size of the component. |

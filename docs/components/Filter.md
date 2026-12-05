@@ -6,7 +6,7 @@ A compact select for filter bars above tables.
 
 ```tsx
 import { useState } from "react";
-import { Filter } from "tidewater";
+import { Filter } from "@psbailey/tidewater";
 
 export function FilterExample() {
   const [folder, setFolder] = useState("All folders");

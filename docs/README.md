@@ -7,6 +7,7 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 ## Setup
 
 - [ThemeProvider](components/ThemeProvider.md): Wrap your app once. Sets the theme, accent, radius and density, hosts overlays and toasts.
+- [Strings](components/Strings.md): Every piece of fixed interface text, replaceable for translation or rewording.
 
 ## Actions
 
@@ -29,6 +30,10 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [ToggleGroup](components/ToggleGroup.md): Several independent on/off buttons.
 - [ChoiceCard](components/ChoiceCard.md): A large selectable option with a title and description.
 - [NumberInput](components/NumberInput.md): Number field with minus and plus buttons.
+- [InputGroup](components/InputGroup.md): Text or a control fixed before or after an input, inside one border.
+- [PasswordInput](components/PasswordInput.md): Password field with show/hide, a Caps Lock warning and an optional strength meter.
+- [OtpInput](components/OtpInput.md): One box per digit for verification codes.
+- [ReactHookForm](components/ReactHookForm.md): Using the kit with react-hook-form for validation.
 
 ## Pickers
 
@@ -37,6 +42,8 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [DatePicker](components/DatePicker.md): A field that opens a Calendar. Shows the date in the user's locale.
 - [Calendar](components/Calendar.md): Month grid for a single date or a date range.
 - [FileDrop](components/FileDrop.md): Drop zone with a browse button and a removable file list.
+- [TimeInput](components/TimeInput.md): Time field with a list every few minutes. Type a time freely or pick one.
+- [DateRangePicker](components/DateRangePicker.md): A field that opens a range calendar with quick presets.
 
 ## Display
 
@@ -50,6 +57,7 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [StatTile](components/StatTile.md): One number with a label and context line.
 - [RunBars](components/RunBars.md): A compact history of recent runs. Failed and slow runs are shorter as well as coloured.
 - [PageTitle](components/PageTitle.md): The heading block of a page: breadcrumb, title, subtitle and actions.
+- [Illustration](components/Illustration.md): Spot illustrations for empty, error and success states, in the icon style and the accent colour.
 
 ## Feedback
 
@@ -74,6 +82,15 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [Filter](components/Filter.md): A compact select for filter bars above tables.
 - [Accordion](components/Accordion.md): Sections that expand and collapse.
 
+## Layout
+
+- [AppShell](components/AppShell.md): The page frame: sidebar, top bar and content. On phones the sidebar slides in and bottom tabs appear.
+- [TopBar](components/TopBar.md): The bar across the top of the content, with a title and actions.
+- [BottomTabs](components/BottomTabs.md): Phone navigation along the bottom edge.
+- [SplitPane](components/SplitPane.md): Two panels with a draggable divider, such as a list and its detail.
+- [Stack](components/Stack.md): A flex row or column with a gap. Spacing steps are 4px: gap={3} is 12px.
+- [Grid](components/Grid.md): A CSS grid with a fixed column count or as many columns as fit.
+
 ## Overlays
 
 - [Menu](components/Menu.md): A list of actions opened from any trigger.
@@ -81,12 +98,30 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [Modal](components/Modal.md): A dialog that blocks the page until the user responds.
 - [Drawer](components/Drawer.md): A side panel for editing details without leaving the page.
 - [CommandPalette](components/CommandPalette.md): Search-and-run for commands. Pair it with useHotkey("k", open).
+- [Confirm](components/Confirm.md): An "Are you sure?" dialog you can await.
+- [ContextMenu](components/ContextMenu.md): A menu on right-click inside an area.
+- [HoverCard](components/HoverCard.md): A preview card after hovering or focusing a link.
 
 ## Data
 
-- [DataTable](components/DataTable.md): Table with sortable columns, row selection, compact density, loading and empty states.
+- [DataTable](components/DataTable.md): Table with sortable columns, row selection, pagination, hidden columns, compact density, loading and empty states.
 - [Table](components/Table.md): A simple read-only table.
 - [Feed](components/Feed.md): An activity list: what happened, details and when.
+- [TableToolbar](components/TableToolbar.md): The bar above a table: search, filters and actions.
+- [ColumnToggle](components/ColumnToggle.md): A Columns button that lists every column with a checkbox.
+- [VirtualTable](components/VirtualTable.md): Renders only the rows in view, so thousands of rows stay fast.
+- [DescriptionList](components/DescriptionList.md): Label and value pairs for detail panels.
+- [Timeline](components/Timeline.md): Events in order, joined by a line. For run logs and history.
+- [CodeBlock](components/CodeBlock.md): Monospace code or data with a copy button. JSON is pretty-printed and coloured.
+
+## Data sets
+
+- [Countries](components/Countries.md): Every ISO country as select options, with names in the user's language and flags.
+- [Regions](components/Regions.md): States, provinces and counties for common countries.
+- [TimeZones](components/TimeZones.md): Every IANA time zone the browser knows, each with its UTC offset and current time.
+- [Currencies](components/Currencies.md): Currencies with local names, codes and symbols.
+- [Languages](components/Languages.md): Languages with their name in the reader's language and in the language itself.
+- [MonthsAndWeekdays](components/MonthsAndWeekdays.md): Month and weekday names in any language.
 
 ## Charts
 
@@ -99,3 +134,22 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [Donut](components/Donut.md): Parts of a whole, with the total in the middle.
 - [Sparkline](components/Sparkline.md): A tiny inline trend with no axes.
 - [Legend](components/Legend.md): Colour key for any chart.
+- [MultiLineChart](components/MultiLineChart.md): Several lines on one scale, such as today against last week.
+- [StackedBarChart](components/StackedBarChart.md): Bars split into parts, such as done, retried and failed per day.
+- [CalendarHeatmap](components/CalendarHeatmap.md): One square per day, darker for higher values. Shows patterns across weeks.
+- [Gauge](components/Gauge.md): A half-circle dial for one value against a limit.
+- [Meter](components/Meter.md): A value against a range with marked thresholds, such as seats or storage.
+- [WorldMap](components/WorldMap.md): A dot map of the world. Colour countries by value, mark places, let people pick a country.
+
+## Templates
+
+- [SettingsGeneral](components/SettingsGeneral.md): Workspace name, address and time zone, plus a danger zone that asks before deleting.
+- [SettingsNotifications](components/SettingsNotifications.md): Which events reach you by email and Slack, with quiet hours.
+- [SettingsMembers](components/SettingsMembers.md): Invite people, change roles and remove members with a confirmation.
+- [SettingsBilling](components/SettingsBilling.md): Plan, usage meters, payment method and invoices.
+- [SignIn](components/SignIn.md): Email and password with SSO, a remembered session and a clear error.
+- [TwoStepCheck](components/TwoStepCheck.md): Six-digit code from an authenticator app. The demo accepts 123456.
+- [ResetPassword](components/ResetPassword.md): Ask for an email and confirm the link was sent, without saying whether the account exists.
+- [NewPassword](components/NewPassword.md): Choose and repeat a new password, with a strength meter.
+- [NotFound](components/NotFound.md): 404 page with the two ways back.
+- [ErrorPage](components/ErrorPage.md): 500 page that reassures, offers a reload and shows a reference to send.

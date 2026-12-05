@@ -9,7 +9,7 @@ A short label with an optional tone.
 ## Example
 
 ```tsx
-import { Badge } from "tidewater";
+import { Badge } from "@psbailey/tidewater";
 
 export function BadgeExample() {
   return (

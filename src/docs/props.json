@@ -15,6 +15,67 @@
     "description": "Keeps a closing overlay mounted long enough to play its exit animation.",
     "props": []
   },
+  "Floating": {
+    "description": "A panel rendered in the theme's portal layer and positioned against its anchor,\nso a parent with overflow: hidden or a transform can never clip it. It flips to the other\nside when there is no room, stays inside the viewport, and follows scrolling and resizing.",
+    "props": [
+      {
+        "name": "anchor",
+        "type": "RefObject<HTMLElement | null>",
+        "required": true,
+        "default": null,
+        "description": "The element the panel lines up with."
+      },
+      {
+        "name": "align",
+        "type": "\"start\" | \"end\" | \"center\"",
+        "required": false,
+        "default": "start",
+        "description": ""
+      },
+      {
+        "name": "as",
+        "type": "\"div\" | \"ul\" | \"span\"",
+        "required": false,
+        "default": "div",
+        "description": ""
+      },
+      {
+        "name": "matchWidth",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Make the panel at least as wide as the anchor (for select lists)."
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "required": false,
+        "default": "4",
+        "description": ""
+      },
+      {
+        "name": "onDismiss",
+        "type": "(() => void)",
+        "required": false,
+        "default": null,
+        "description": "Renders a click-outside layer that calls this."
+      },
+      {
+        "name": "placement",
+        "type": "\"top\" | \"bottom\"",
+        "required": false,
+        "default": "bottom",
+        "description": ""
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
   "LineChart": {
     "description": "",
     "props": [
@@ -52,6 +113,13 @@
         "required": false,
         "default": null,
         "description": "Accessible name of the chart."
+      },
+      {
+        "name": "yAxis",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Value labels on the left edge. On by default."
       }
     ]
   },
@@ -92,6 +160,13 @@
         "required": false,
         "default": null,
         "description": "Accessible name of the chart."
+      },
+      {
+        "name": "yAxis",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Value labels on the left edge. On by default."
       }
     ]
   },
@@ -139,6 +214,13 @@
         "required": false,
         "default": null,
         "description": "Accessible name of the chart."
+      },
+      {
+        "name": "yAxis",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Value labels on the left edge. On by default."
       }
     ]
   },
@@ -179,6 +261,13 @@
         "required": false,
         "default": null,
         "description": "Accessible name of the chart."
+      },
+      {
+        "name": "yAxis",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Value labels on the left edge. On by default."
       }
     ]
   },
@@ -284,6 +373,227 @@
       }
     ]
   },
+  "MultiLineChart": {
+    "description": "Several lines on one scale. Up to 5 series get distinct colours from --chart-1 … --chart-5.",
+    "props": [
+      {
+        "name": "series",
+        "type": "Series[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+        "description": ""
+      },
+      {
+        "name": "labels",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "pointLabels",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": "Line chart",
+        "description": ""
+      }
+    ]
+  },
+  "StackedBarChart": {
+    "description": "Bars split into parts, one colour per series. Good for done / retried / failed per day.",
+    "props": [
+      {
+        "name": "labels",
+        "type": "string[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "series",
+        "type": "Series[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": "Stacked bar chart",
+        "description": ""
+      }
+    ]
+  },
+  "CalendarHeatmap": {
+    "description": "One square per day for the last `weeks` weeks, darker for higher values. Weeks start on Monday.",
+    "props": [
+      {
+        "name": "values",
+        "type": "Record<string, number>",
+        "required": true,
+        "default": null,
+        "description": "Keyed by \"YYYY-MM-DD\"."
+      },
+      {
+        "name": "end",
+        "type": "Date",
+        "required": false,
+        "default": "new Date()",
+        "description": ""
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => `${v}`",
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Activity",
+        "description": ""
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "weeks",
+        "type": "number",
+        "required": false,
+        "default": "26",
+        "description": ""
+      }
+    ]
+  },
+  "Gauge": {
+    "description": "Half-circle dial for one value against a limit. Turns warn and bad at the thresholds you give.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "badAt",
+        "type": "number",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => `${Math.round(v)}%`",
+        "description": ""
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "default": "100",
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "required": false,
+        "default": "180",
+        "description": ""
+      },
+      {
+        "name": "warnAt",
+        "type": "number",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Meter": {
+    "description": "A value against a range with marked thresholds, such as storage or quota. Use Progress for task completion.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "badAt",
+        "type": "number",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => `${v} / ${max}`",
+        "description": ""
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "default": "100",
+        "description": ""
+      },
+      {
+        "name": "warnAt",
+        "type": "number",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
   "Combobox": {
     "description": "Searchable single select. Type to filter, arrows to move, Enter to choose, Esc to close.",
     "props": [
@@ -326,7 +636,7 @@
         "name": "emptyText",
         "type": "string",
         "required": false,
-        "default": "No matches",
+        "default": null,
         "description": ""
       },
       {
@@ -340,7 +650,7 @@
         "name": "placeholder",
         "type": "string",
         "required": false,
-        "default": "Select…",
+        "default": null,
         "description": ""
       }
     ]
@@ -394,7 +704,7 @@
         "name": "placeholder",
         "type": "string",
         "required": false,
-        "default": "Add…",
+        "default": null,
         "description": ""
       }
     ]
@@ -404,7 +714,7 @@
     "props": [
       {
         "name": "items",
-        "type": "{ id: T; label: ReactNode; icon?: \"check\" | \"x\" | \"plus\" | \"minus\" | \"search\" | \"refresh\" | \"edit\" | \"trash\" | \"copy\" | \"link\" | \"external\" | \"upload\" | \"download\" | \"filter\" | ... 39 more ... | undefined; disabled?: boolean | undefined; }[]",
+        "type": "{ id: T; label: ReactNode; icon?: \"search\" | \"link\" | \"copy\" | \"filter\" | \"check\" | \"x\" | \"plus\" | \"minus\" | \"refresh\" | \"edit\" | \"trash\" | \"external\" | \"upload\" | \"download\" | ... 39 more ... | undefined; disabled?: boolean | undefined; }[]",
         "required": true,
         "default": null,
         "description": ""
@@ -1103,6 +1413,197 @@
     "description": "`toast(\"Saved\")` or `toast(\"Run failed\", { tone: \"bad\", action: { label: \"Retry\", onClick } })`.",
     "props": []
   },
+  "TableToolbar": {
+    "description": "The bar above a table: search on the left, filters beside it, actions on the right.",
+    "props": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "filters",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "search",
+        "type": "{ value: string; onChange: (v: string) => void; placeholder?: string; }",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "ColumnToggle": {
+    "description": "A Columns button listing every column with a checkbox. Feed `hidden` to DataTable's hiddenColumns.",
+    "props": [
+      {
+        "name": "columns",
+        "type": "{ key: string; header: string; }[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "hidden",
+        "type": "string[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(hidden: string[]) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "locked",
+        "type": "string[]",
+        "required": false,
+        "default": "[]",
+        "description": "Keys that cannot be hidden, such as the name column."
+      }
+    ]
+  },
+  "VirtualTable": {
+    "description": "Renders only the rows in view, for thousands of rows. Rows must share one fixed height.",
+    "props": [
+      {
+        "name": "columns",
+        "type": "{ key: string; header: string; render: (r: R) => ReactNode; width?: string | number | undefined; align?: \"left\" | \"right\" | undefined; }[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "rowKey",
+        "type": "(r: R) => string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "rows",
+        "type": "R[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "default": "360",
+        "description": ""
+      },
+      {
+        "name": "onRowClick",
+        "type": "((r: R) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "overscan",
+        "type": "number",
+        "required": false,
+        "default": "6",
+        "description": ""
+      },
+      {
+        "name": "rowHeight",
+        "type": "number",
+        "required": false,
+        "default": "36",
+        "description": ""
+      }
+    ]
+  },
+  "DescriptionList": {
+    "description": "Label and value pairs for detail panels. `columns` lays pairs out side by side.",
+    "props": [
+      {
+        "name": "items",
+        "type": "{ label: string; value: ReactNode; }[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "columns",
+        "type": "1 | 2 | 3",
+        "required": false,
+        "default": "1",
+        "description": ""
+      }
+    ]
+  },
+  "Timeline": {
+    "description": "Events in order, joined by a line. Use for run logs and history.",
+    "props": [
+      {
+        "name": "items",
+        "type": "TimelineItem[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "CodeBlock": {
+    "description": "Monospace code or data with a copy button. Pass `json` to pretty-print and colour an object.",
+    "props": [
+      {
+        "name": "code",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "json",
+        "type": "unknown",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "language",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "lineNumbers",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "maxHeight",
+        "type": "number",
+        "required": false,
+        "default": "360",
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
   "Calendar": {
     "description": "Month calendar. Single date (`value`) or range (`range`) mode.\nArrow keys move by day and week, PageUp/PageDown by month, Enter picks.\n`weekStartsOn` 1 = Monday (default), 0 = Sunday. Names come from the locale.",
     "props": [
@@ -1227,7 +1728,7 @@
         "name": "placeholder",
         "type": "string",
         "required": false,
-        "default": "Pick a date",
+        "default": null,
         "description": ""
       }
     ]
@@ -1246,7 +1747,7 @@
         "name": "label",
         "type": "string",
         "required": false,
-        "default": "Loading",
+        "default": null,
         "description": ""
       }
     ]
@@ -1282,6 +1783,25 @@
       }
     ]
   },
+  "Spinner": {
+    "description": "",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "required": false,
+        "default": "md",
+        "description": ""
+      }
+    ]
+  },
   "Progress": {
     "description": "",
     "props": [
@@ -1296,7 +1816,7 @@
         "name": "label",
         "type": "string",
         "required": false,
-        "default": "Loading",
+        "default": null,
         "description": ""
       },
       {
@@ -1374,7 +1894,7 @@
         "name": "title",
         "type": "string",
         "required": false,
-        "default": "Something went wrong",
+        "default": null,
         "description": ""
       }
     ]
@@ -1405,26 +1925,7 @@
         "name": "label",
         "type": "string",
         "required": false,
-        "default": "Loading",
-        "description": ""
-      }
-    ]
-  },
-  "Spinner": {
-    "description": "",
-    "props": [
-      {
-        "name": "label",
-        "type": "string",
-        "required": false,
-        "default": "Loading",
-        "description": ""
-      },
-      {
-        "name": "size",
-        "type": "\"sm\" | \"md\" | \"lg\"",
-        "required": false,
-        "default": "md",
+        "default": null,
         "description": ""
       }
     ]
@@ -1650,6 +2151,278 @@
         "required": false,
         "default": "16",
         "description": ""
+      }
+    ]
+  },
+  "Illustration": {
+    "description": "A spot illustration. Decorative by default; pass `label` if it carries meaning on its own.",
+    "props": [
+      {
+        "name": "name",
+        "type": "enum",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "required": false,
+        "default": "96",
+        "description": ""
+      }
+    ]
+  },
+  "InputGroup": {
+    "description": "Text or a control before and after an input, sharing one border: \"€\", \"https://\", \".00\".",
+    "props": [
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "prefix",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "suffix",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "OtpInput": {
+    "description": "One box per digit for verification codes. Typing moves forward, Backspace moves back, pasting fills every box.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(v: string) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "autoFocus",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "length",
+        "type": "number",
+        "required": false,
+        "default": "6",
+        "description": ""
+      },
+      {
+        "name": "onComplete",
+        "type": "((v: string) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "parseTime": {
+    "description": "Reads loose input: \"930\" → 09:30, \"9:5\" → 09:05, \"14\" → 14:00, \"2pm\" → 14:00.",
+    "props": []
+  },
+  "TimeInput": {
+    "description": "Time field with a list of times every `step` minutes. Type a time freely or pick one. Value is \"HH:MM\" (24-hour) or null.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(v: string | null) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string | null",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "max",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "min",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "required": false,
+        "default": "15",
+        "description": ""
+      }
+    ]
+  },
+  "DateRangePicker": {
+    "description": "A field that opens a range calendar with quick presets.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(r: DateRange) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "DateRange",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "max",
+        "type": "Date",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "min",
+        "type": "Date",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "presets",
+        "type": "RangePreset[]",
+        "required": false,
+        "default": "[\n  { label: \"Today\", range: () => ({ start: day(0), end: day(0) }) },\n  { label: \"Last 7 days\", range: () => ({ start: day(-6), end: day(0) }) },\n  { label: \"Last 30 days\", range: () => ({ start: day(-29), end: day(0) }) },\n  { label: \"This month\", range: () => { const s = day(0); s.setDate(1); return { start: s, end: day(0) }; } },\n  { label: \"Last month\", range: () => { const s = day(0); s.setDate(1); s.setMonth(s.getMonth() - 1); const e = day(0); e.setDate(0); return { start: s, end: e }; } },\n]",
+        "description": ""
+      }
+    ]
+  },
+  "PasswordInput": {
+    "description": "Password field with a show/hide button, a Caps Lock warning and an optional strength meter. Forwards its ref.",
+    "props": [
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "strength",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Shows a four-step strength meter, for new passwords only."
       }
     ]
   },
@@ -1901,6 +2674,246 @@
       }
     ]
   },
+  "Stack": {
+    "description": "Flex row or column with a gap. Spacing steps are multiples of 4px: gap={3} is 12px.",
+    "props": [
+      {
+        "name": "align",
+        "type": "AlignItems",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "as",
+        "type": "ElementType",
+        "required": false,
+        "default": "div",
+        "description": ""
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "direction",
+        "type": "\"row\" | \"column\"",
+        "required": false,
+        "default": "column",
+        "description": ""
+      },
+      {
+        "name": "gap",
+        "type": "Space",
+        "required": false,
+        "default": "3",
+        "description": ""
+      },
+      {
+        "name": "justify",
+        "type": "JustifyContent",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "wrap",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Grid": {
+    "description": "CSS grid. Give `columns` for a fixed count, or `minChildWidth` to fit as many as the width allows.",
+    "props": [
+      {
+        "name": "as",
+        "type": "ElementType",
+        "required": false,
+        "default": "div",
+        "description": ""
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "columns",
+        "type": "string | number",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "gap",
+        "type": "Space",
+        "required": false,
+        "default": "4",
+        "description": ""
+      },
+      {
+        "name": "minChildWidth",
+        "type": "number",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "AppShell": {
+    "description": "Page frame: sidebar, top bar and content. Below 760px the sidebar becomes a slide-in panel\nopened from the top bar's menu button, and `tabs` (BottomTabs) shows along the bottom.",
+    "props": [
+      {
+        "name": "sidebar",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "tabs",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "topbar",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "TopBar": {
+    "description": "Bar across the top of the content. Shows a menu button on small screens when inside an AppShell with a sidebar.",
+    "props": [
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "left",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "sticky",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "BottomTabs": {
+    "description": "Phone navigation along the bottom edge. 3 to 5 items. Hidden above 760px when used inside AppShell.",
+    "props": [
+      {
+        "name": "items",
+        "type": "{ id: T; label: string; icon: \"search\" | \"link\" | \"copy\" | \"filter\" | \"check\" | \"x\" | \"plus\" | \"minus\" | \"refresh\" | \"edit\" | \"trash\" | \"external\" | \"upload\" | \"download\" | \"more\" | ... 37 more ... | \"error\"; badge?: number | undefined; }[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(v: T) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "SplitPane": {
+    "description": "Two panels with a draggable divider. Arrow keys move it by 2%, Home and End jump to the limits.",
+    "props": [
+      {
+        "name": "defaultSize",
+        "type": "number",
+        "required": false,
+        "default": "50",
+        "description": "First panel's size in percent."
+      },
+      {
+        "name": "direction",
+        "type": "\"horizontal\" | \"vertical\"",
+        "required": false,
+        "default": "horizontal",
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "default": "85",
+        "description": ""
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "required": false,
+        "default": "15",
+        "description": ""
+      },
+      {
+        "name": "onResize",
+        "type": "((size: number) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
   "Sidebar": {
     "description": "",
     "props": [
@@ -2019,7 +3032,7 @@
       },
       {
         "name": "dir",
-        "type": "\"asc\" | \"desc\" | null",
+        "type": "\"desc\" | \"asc\" | null",
         "required": false,
         "default": null,
         "description": ""
@@ -2065,6 +3078,13 @@
         "description": ""
       },
       {
+        "name": "defaultSort",
+        "type": "SortState",
+        "required": false,
+        "default": "null",
+        "description": "Sort applied when the table first shows, e.g. { key: \"started\", dir: \"desc\" }."
+      },
+      {
         "name": "density",
         "type": "\"comfortable\" | \"compact\"",
         "required": false,
@@ -2079,8 +3099,36 @@
         "description": ""
       },
       {
+        "name": "hiddenColumns",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": "Column keys to hide. Pair with <ColumnToggle> to let people choose."
+      },
+      {
         "name": "loading",
         "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "manualSort",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Rows arrive already sorted (server-side); the headers only report clicks through onSortChange."
+      },
+      {
+        "name": "onPageChange",
+        "type": "((page: number) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onRowClick",
+        "type": "((r: R) => void)",
         "required": false,
         "default": null,
         "description": ""
@@ -2091,6 +3139,27 @@
         "required": false,
         "default": null,
         "description": ""
+      },
+      {
+        "name": "onSortChange",
+        "type": "((sort: SortState) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "page",
+        "type": "number",
+        "required": false,
+        "default": null,
+        "description": "Current page, starting at 1. Pass with onPageChange to control it; otherwise the table keeps its own."
+      },
+      {
+        "name": "pageSize",
+        "type": "number",
+        "required": false,
+        "default": null,
+        "description": "Rows per page. Adds pagination under the table. Leave out to show every row."
       },
       {
         "name": "selectable",
@@ -2105,6 +3174,13 @@
         "required": false,
         "default": null,
         "description": ""
+      },
+      {
+        "name": "sort",
+        "type": "SortState",
+        "required": false,
+        "default": null,
+        "description": "Current sort. Pass with onSortChange to control it, for example to sort on a server."
       }
     ]
   },
@@ -2139,7 +3215,7 @@
       },
       {
         "name": "align",
-        "type": "\"end\" | \"start\"",
+        "type": "\"start\" | \"end\"",
         "required": false,
         "default": "start",
         "description": ""
@@ -2158,7 +3234,7 @@
       },
       {
         "name": "align",
-        "type": "\"end\" | \"start\"",
+        "type": "\"start\" | \"end\"",
         "required": false,
         "default": "start",
         "description": ""
@@ -2254,13 +3330,265 @@
         "name": "placeholder",
         "type": "string",
         "required": false,
-        "default": "Type a command or search…",
+        "default": null,
         "description": ""
       }
     ]
   },
   "useHotkey": {
     "description": "Calls `fn` on Cmd/Ctrl + key.",
+    "props": []
+  },
+  "useConfirm": {
+    "description": "`if (await confirm({ title: \"Delete?\", danger: true })) …`. Needs <ConfirmProvider> (ThemeProvider includes it).",
+    "props": []
+  },
+  "ConfirmProvider": {
+    "description": "",
+    "props": []
+  },
+  "ContextMenu": {
+    "description": "Right-click (or Shift+F10 / the Menu key) on the wrapped area opens a menu at the pointer.",
+    "props": [
+      {
+        "name": "items",
+        "type": "MenuItem[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "HoverCard": {
+    "description": "A preview card shown after hovering or focusing the trigger for `delay` ms. Put only extra detail in it, never the only copy.",
+    "props": [
+      {
+        "name": "trigger",
+        "type": "ReactNode",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "delay",
+        "type": "number",
+        "required": false,
+        "default": "350",
+        "description": ""
+      },
+      {
+        "name": "side",
+        "type": "\"top\" | \"bottom\"",
+        "required": false,
+        "default": "bottom",
+        "description": ""
+      }
+    ]
+  },
+  "flagEmoji": {
+    "description": "Flag emoji for an ISO 3166-1 alpha-2 code, such as \"IE\" → 🇮🇪. Windows shows the two letters instead of a flag.",
+    "props": []
+  },
+  "countryName": {
+    "description": "A country's name in the given (or the user's) language.",
+    "props": []
+  },
+  "countryOptions": {
+    "description": "Every country, sorted by its local name. `flags` puts the flag emoji in each option's icon.",
+    "props": [
+      {
+        "name": "codes",
+        "type": "readonly string[]",
+        "required": false,
+        "default": "[\"AD\",\"AE\",\"AF\",\"AG\",\"AI\",\"AL\",\"AM\",\"AO\",\"AQ\",\"AR\",\"AS\",\"AT\",\"AU\",\"AW\",\"AX\",\"AZ\",\"BA\",\"BB\",\"BD\",\"BE\",\"BF\",\"BG\",\"BH\",\"BI\",\"BJ\",\"BL\",\"BM\",\"BN\",\"BO\",\"BQ\",\"BR\",\"BS\",\"BT\",\"BV\",\"BW\",\"BY\",\"BZ\",\"CA\",\"CC\",\"CD\",\"CF\",\"CG\",\"CH\",\"CI\",\"CK\",\"CL\",\"CM\",\"CN\",\"CO\",\"CR\",\"CU\",\"CV\",\"CW\",\"CX\",\"CY\",\"CZ\",\"DE\",\"DJ\",\"DK\",\"DM\",\"DO\",\"DZ\",\"EC\",\"EE\",\"EG\",\"EH\",\"ER\",\"ES\",\"ET\",\"FI\",\"FJ\",\"FK\",\"FM\",\"FO\",\"FR\",\"GA\",\"GB\",\"GD\",\"GE\",\"GF\",\"GG\",\"GH\",\"GI\",\"GL\",\"GM\",\"GN\",\"GP\",\"GQ\",\"GR\",\"GS\",\"GT\",\"GU\",\"GW\",\"GY\",\"HK\",\"HM\",\"HN\",\"HR\",\"HT\",\"HU\",\"ID\",\"IE\",\"IL\",\"IM\",\"IN\",\"IO\",\"IQ\",\"IR\",\"IS\",\"IT\",\"JE\",\"JM\",\"JO\",\"JP\",\"KE\",\"KG\",\"KH\",\"KI\",\"KM\",\"KN\",\"KP\",\"KR\",\"KW\",\"KY\",\"KZ\",\"LA\",\"LB\",\"LC\",\"LI\",\"LK\",\"LR\",\"LS\",\"LT\",\"LU\",\"LV\",\"LY\",\"MA\",\"MC\",\"MD\",\"ME\",\"MF\",\"MG\",\"MH\",\"MK\",\"ML\",\"MM\",\"MN\",\"MO\",\"MP\",\"MQ\",\"MR\",\"MS\",\"MT\",\"MU\",\"MV\",\"MW\",\"MX\",\"MY\",\"MZ\",\"NA\",\"NC\",\"NE\",\"NF\",\"NG\",\"NI\",\"NL\",\"NO\",\"NP\",\"NR\",\"NU\",\"NZ\",\"OM\",\"PA\",\"PE\",\"PF\",\"PG\",\"PH\",\"PK\",\"PL\",\"PM\",\"PN\",\"PR\",\"PS\",\"PT\",\"PW\",\"PY\",\"QA\",\"RE\",\"RO\",\"RS\",\"RU\",\"RW\",\"SA\",\"SB\",\"SC\",\"SD\",\"SE\",\"SG\",\"SH\",\"SI\",\"SJ\",\"SK\",\"SL\",\"SM\",\"SN\",\"SO\",\"SR\",\"SS\",\"ST\",\"SV\",\"SX\",\"SY\",\"SZ\",\"TC\",\"TD\",\"TF\",\"TG\",\"TH\",\"TJ\",\"TK\",\"TL\",\"TM\",\"TN\",\"TO\",\"TR\",\"TT\",\"TV\",\"TW\",\"TZ\",\"UA\",\"UG\",\"UM\",\"US\",\"UY\",\"UZ\",\"VA\",\"VC\",\"VE\",\"VG\",\"VI\",\"VN\",\"VU\",\"WF\",\"WS\",\"XK\",\"YE\",\"YT\",\"ZA\",\"ZM\",\"ZW\"]",
+        "description": ""
+      },
+      {
+        "name": "flags",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": ""
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "Flag": {
+    "description": "A flag. By default the emoji. Pass `src` as a URL template with {code} or {CODE} to use images instead,\nfor example \"https://flagcdn.com/{code}.svg\" or files you host from the MIT-licensed flag-icons package.",
+    "props": [
+      {
+        "name": "code",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "required": false,
+        "default": "16",
+        "description": ""
+      },
+      {
+        "name": "src",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "regionOptions": {
+    "description": "Options for a country's states, provinces or counties. Returns [] when the country is not in REGIONS.",
+    "props": []
+  },
+  "timeZoneOffset": {
+    "description": "Offset of a time zone from UTC in minutes, right now.",
+    "props": []
+  },
+  "timeZoneOptions": {
+    "description": "Every IANA time zone the browser knows, labelled \"Europe/Dublin\" with \"UTC+00:00 · 14:05\" as the description.\n`sort: \"offset\"` orders west to east, which is easier to scan than alphabetical.",
+    "props": [
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "sort",
+        "type": "\"offset\" | \"name\"",
+        "required": false,
+        "default": "name",
+        "description": ""
+      }
+    ]
+  },
+  "currencyOptions": {
+    "description": "Currencies labelled \"Euro\" with \"EUR · €\" as the description. `all` lists every ISO 4217 code the browser knows.",
+    "props": [
+      {
+        "name": "all",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": ""
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "languageOptions": {
+    "description": "Languages by BCP 47 code. `native` adds each language's name in itself, such as \"Irish\" with \"Gaeilge\".",
+    "props": [
+      {
+        "name": "codes",
+        "type": "string[]",
+        "required": false,
+        "default": "[\"en\", \"ga\", \"fr\", \"de\", \"es\", \"it\", \"pt\", \"nl\", \"sv\", \"da\", \"nb\", \"fi\", \"pl\", \"cs\", \"hu\", \"ro\", \"el\", \"tr\", \"ru\", \"uk\", \"ar\", \"he\", \"hi\", \"bn\", \"zh\", \"ja\", \"ko\", \"vi\", \"th\", \"id\", \"ms\", \"sw\", \"cy\", \"gd\"]",
+        "description": ""
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "native",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": ""
+      }
+    ]
+  },
+  "monthNames": {
+    "description": "Month names in order: January…December.",
+    "props": []
+  },
+  "weekdayNames": {
+    "description": "Weekday names starting from Monday (1, default) or Sunday (0).",
+    "props": []
+  },
+  "REGIONS": {
+    "description": "First-level divisions for common countries, keyed by country code. Codes follow ISO 3166-2 where one exists.",
+    "props": []
+  },
+  "canonicalTimeZone": {
+    "description": "The current IANA name for a zone, such as \"Asia/Calcutta\" → \"Asia/Kolkata\".",
+    "props": []
+  },
+  "localTimeZone": {
+    "description": "The user's own time zone, such as \"Europe/Dublin\".",
+    "props": []
+  },
+  "monthOptions": {
+    "description": "",
+    "props": []
+  },
+  "StringsProvider": {
+    "description": "Overrides some or all strings for everything inside. Nested providers merge with their parent.",
+    "props": [
+      {
+        "name": "strings",
+        "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 39 more ...; resize: string; }>",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "noMatchesFor": {
+    "description": "",
+    "props": []
+  },
+  "remove": {
+    "description": "",
+    "props": []
+  },
+  "upTo": {
+    "description": "",
+    "props": []
+  },
+  "notAdded": {
+    "description": "",
+    "props": []
+  },
+  "selectRow": {
+    "description": "",
+    "props": []
+  },
+  "useStrings": {
+    "description": "The current interface text. Components call this; you only need it for your own components.",
     "props": []
   },
   "useTheme": {
@@ -2306,6 +3634,13 @@
         "description": "Scales every corner radius."
       },
       {
+        "name": "strings",
+        "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 39 more ...; resize: string; }>",
+        "required": false,
+        "default": null,
+        "description": "Replaces some or all of the kit's interface text, for translation or rewording."
+      },
+      {
         "name": "style",
         "type": "CSSProperties",
         "required": false,
@@ -2320,5 +3655,70 @@
         "description": ""
       }
     ]
+  },
+  "WorldMap": {
+    "description": "A dot map of the world. Colour countries by value, mark places by latitude and longitude, and let people pick a country.\nCountry names follow the locale. Antarctica is left out; very small countries show as one dot.",
+    "props": [
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => v.toLocaleString()",
+        "description": ""
+      },
+      {
+        "name": "legend",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": ""
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "markers",
+        "type": "MapMarker[]",
+        "required": false,
+        "default": "[]",
+        "description": ""
+      },
+      {
+        "name": "onSelect",
+        "type": "((code: string) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "selected",
+        "type": "string | null",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": "World map",
+        "description": ""
+      },
+      {
+        "name": "values",
+        "type": "Record<string, number>",
+        "required": false,
+        "default": null,
+        "description": "Number per ISO 3166-1 alpha-2 code, such as { IE: 120, US: 940 }."
+      }
+    ]
+  },
+  "mapPoint": {
+    "description": "Grid position of a latitude and longitude, for placing your own SVG on the map.",
+    "props": []
   }
 }

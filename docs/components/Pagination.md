@@ -6,7 +6,7 @@ Previous and next page with a position note.
 
 ```tsx
 import { useState } from "react";
-import { Pagination } from "tidewater";
+import { Pagination } from "@psbailey/tidewater";
 
 export function PaginationExample() {
   const [page, setPage] = useState(1);

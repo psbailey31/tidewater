@@ -6,7 +6,7 @@ App navigation: Sidebar holds NavGroups, which hold NavItems.
 
 ```tsx
 import { useState } from "react";
-import { Icon, NavGroup, NavItem, Sidebar } from "tidewater";
+import { Icon, NavGroup, NavItem, Sidebar } from "@psbailey/tidewater";
 
 export function SidebarExample() {
   const [at, setAt] = useState("overview");

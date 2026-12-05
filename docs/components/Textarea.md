@@ -7,7 +7,7 @@ Multi-line text field. Forwards its ref.
 ## Example
 
 ```tsx
-import { Field, Textarea } from "tidewater";
+import { Field, Textarea } from "@psbailey/tidewater";
 
 export function TextareaExample() {
   return <Field label="Notes">{(id) => <Textarea id={id} rows={3} placeholder="Why this workflow exists" />}</Field>;

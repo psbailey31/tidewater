@@ -5,7 +5,7 @@ A person's initials or photo. AvatarGroup stacks several with a +N count.
 ## Example
 
 ```tsx
-import { Avatar, AvatarGroup } from "tidewater";
+import { Avatar, AvatarGroup } from "@psbailey/tidewater";
 
 export function AvatarExample() {
   return (

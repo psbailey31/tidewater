@@ -7,7 +7,7 @@ A short hint on hover or keyboard focus.
 ## Example
 
 ```tsx
-import { Button, Tooltip } from "tidewater";
+import { Button, Tooltip } from "@psbailey/tidewater";
 
 export function TooltipExample() {
   return (

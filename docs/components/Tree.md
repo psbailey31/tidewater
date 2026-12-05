@@ -6,7 +6,7 @@ Nested folders or categories that expand and collapse.
 
 ```tsx
 import { useState } from "react";
-import { Tree } from "tidewater";
+import { Tree } from "@psbailey/tidewater";
 
 export function TreeExample() {
   const [folder, setFolder] = useState("recon");

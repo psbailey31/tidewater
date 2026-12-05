@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import type { KeyboardEvent, ReactElement, ReactNode } from "react";
 /* Dependency-free SVG charts. All colours come from CSS variables. */
-const W = 480, H = 200, P = { l: 28, r: 8, t: 10, b: 22 };
+const W = 480, H = 200, P = { l: 34, r: 8, t: 10, b: 22 };
 
 const scale = (data: number[], h = H - P.t - P.b) => {
   const max = Math.max(...data, 1);
@@ -9,15 +9,22 @@ const scale = (data: number[], h = H - P.t - P.b) => {
 };
 const x = (i: number, n: number) => P.l + (i / Math.max(n - 1, 1)) * (W - P.l - P.r);
 
-function Axes({ n, labels }: { n: number; labels?: string[] }) {
+const tick = (v: number) => (v >= 10000 ? `${Math.round(v / 1000)}k` : v >= 1000 ? `${(v / 1000).toFixed(1)}k` : `${Math.round(v)}`);
+
+function Axes({ n, labels, max }: { n: number; labels?: string[]; max?: number }) {
   return (
     <g>
       {[0, 0.5, 1].map((f) => {
         const y = P.t + (1 - f) * (H - P.t - P.b);
-        return <line key={f} className="tw-grid" x1={P.l} x2={W - P.r} y1={y} y2={y} />;
+        return (
+          <g key={f}>
+            <line className="tw-grid" x1={P.l} x2={W - P.r} y1={y} y2={y} />
+            {max !== undefined && <text x={P.l - 6} y={y + 3} textAnchor="end">{tick(max * f)}</text>}
+          </g>
+        );
       })}
       {labels?.map((l, i) => (
-        <text key={i} x={x(i * Math.floor(n / (labels.length - 1 || 1)), n)} y={H - 6} textAnchor="middle">{l}</text>
+        <text key={i} x={P.l + (i / Math.max(labels.length - 1, 1)) * (W - P.l - P.r)} y={H - 6} textAnchor={i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"}>{l}</text>
       ))}
     </g>
   );
@@ -37,6 +44,8 @@ export type ChartHoverProps = {
   format?: (v: number) => string;
   /** Accessible name of the chart. */
   title?: string;
+  /** Value labels on the left edge. On by default. */
+  yAxis?: boolean;
 };
 const fmt = (v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1));
 
@@ -77,7 +86,7 @@ const yLine = (data: number[]) => { const hs = scale(data); return (i: number) =
 export function LineChart({ data, labels, ...hover }: { data: number[]; labels?: string[] } & ChartHoverProps) {
   return (
     <Frame n={data.length} data={data} yAt={yLine(data)} title="Line chart" {...hover}>
-      <Axes n={data.length} labels={labels} />
+      <Axes n={data.length} labels={labels} max={hover.yAxis === false ? undefined : Math.max(...data, 1)} />
       <path d={linePath(data)} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
     </Frame>
   );
@@ -95,7 +104,7 @@ export function AreaChart({ data, labels, ...hover }: { data: number[]; labels?:
           <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <Axes n={data.length} labels={labels} />
+      <Axes n={data.length} labels={labels} max={hover.yAxis === false ? undefined : Math.max(...data, 1)} />
       <path d={`${d} L${last},${H - P.b} L${first},${H - P.b} Z`} fill={`url(#${id})`} />
       <path d={d} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" />
     </Frame>
@@ -107,7 +116,7 @@ export function BarChart({ data, labels, highlight, ...hover }: { data: number[]
   const bw = ((W - P.l - P.r) / data.length) * 0.62;
   return (
     <Frame n={data.length} data={data} yAt={(i) => H - P.b - hs[i]} title="Bar chart" {...hover}>
-      <Axes n={data.length} labels={labels} />
+      <Axes n={data.length} labels={labels} max={hover.yAxis === false ? undefined : Math.max(...data, 1)} />
       {hs.map((h, i) => (
         <rect key={i} x={x(i, data.length) - bw / 2} y={H - P.b - h} width={bw} height={h} rx={2}
           fill="var(--accent)" opacity={highlight === undefined || highlight === i ? 1 : 0.35} />
@@ -138,7 +147,7 @@ export function TideChart({ data, labels, ...hover }: { data: number[]; labels?:
         </g>
       ))}
       {labels?.map((l, i) => (
-        <text key={i} x={x(i * Math.floor(data.length / (labels.length - 1 || 1)), data.length)} y={H - 6} textAnchor="middle">{l}</text>
+        <text key={i} x={P.l + (i / Math.max(labels.length - 1, 1)) * (W - P.l - P.r)} y={H - 6} textAnchor={i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"}>{l}</text>
       ))}
     </Frame>
   );
@@ -195,7 +204,7 @@ export function HalftoneChart({ data, rows = 12, labels }: { data: number[]; row
     <svg className="tw-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Halftone chart">
       {dots}
       {labels?.map((l, i) => (
-        <text key={i} x={P.l + (i / (labels.length - 1 || 1)) * (W - P.l - P.r)} y={H - 6} textAnchor="middle">{l}</text>
+        <text key={i} x={P.l + (i / (labels.length - 1 || 1)) * (W - P.l - P.r)} y={H - 6} textAnchor={i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"}>{l}</text>
       ))}
     </svg>
   );

@@ -9,7 +9,7 @@ A panel grouping related content.
 ## Example
 
 ```tsx
-import { Button, Card } from "tidewater";
+import { Button, Card } from "@psbailey/tidewater";
 
 export function CardExample() {
   return (

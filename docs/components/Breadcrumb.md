@@ -5,7 +5,7 @@ Where this page sits. The last item is the current page.
 ## Example
 
 ```tsx
-import { Breadcrumb } from "tidewater";
+import { Breadcrumb } from "@psbailey/tidewater";
 
 export function BreadcrumbExample() {
   return <Breadcrumb items={[{ label: "Workflows", href: "#" }, { label: "Finance", href: "#" }, { label: "Invoice recon" }]} />;

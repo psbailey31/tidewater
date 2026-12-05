@@ -112,6 +112,12 @@
   --accent-text: color-mix(in srgb, var(--accent) 85%, var(--text));
 }
 
+/* Series colours for multi-series charts. --chart-1 follows the accent; the rest are fixed hues
+   picked to stay apart from each other and from the status colours. */
+:root, [data-theme="dusk"] { --chart-2: #5fbfb0; --chart-3: #c39be8; --chart-4: #e8a36a; --chart-5: #9aa8b8; }
+[data-theme="sand"] { --chart-2: #1f8f80; --chart-3: #8a55c4; --chart-4: #c26a1c; --chart-5: #5f6b7a; }
+:root, [data-theme], [style*="--accent"] { --chart-1: var(--accent); }
+
 [data-radius="none"] { --rf: 0; }
 [data-radius="small"] { --rf: 0.6; }
 [data-radius="large"] { --rf: 1.5; }

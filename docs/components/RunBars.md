@@ -5,7 +5,7 @@ A compact history of recent runs. Failed and slow runs are shorter as well as co
 ## Example
 
 ```tsx
-import { RunBars } from "tidewater";
+import { RunBars } from "@psbailey/tidewater";
 
 export function RunBarsExample() {
   // One character per run: o = ok, s = slow, f = failed, - = did not run.

@@ -1,6 +1,6 @@
 {
-  "name": "tidewater",
-  "version": "0.6.0",
+  "name": "@psbailey/tidewater",
+  "version": "0.7.0",
   "description": "Tidewater: a React + TypeScript dashboard component library with dark and light themes and SVG charts.",
   "type": "module",
   "main": "./dist/index.js",
@@ -15,7 +15,9 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md",
+    "docs"
   ],
   "sideEffects": [
     "**/*.css"
@@ -28,20 +30,42 @@
     "prepare": "npm run build:lib",
     "docs:props": "node scripts/gen-props.mjs",
     "docs:md": "node scripts/gen-md.ts",
-    "docs": "npm run docs:props && npm run docs:md"
+    "docs": "npm run docs:props && npm run docs:md",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "docs:geo": "node scripts/gen-geo.mjs",
+    "release": "npm test && npm run build:lib && node scripts/publish.mjs"
   },
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18"
   },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.3",
+    "d3-geo": "^3.1.2",
+    "i18n-iso-countries": "^7.14.0",
+    "jsdom": "^26.1.0",
     "react": "^18.3.1",
     "react-docgen-typescript": "^2.4.0",
     "react-dom": "^18.3.1",
+    "react-hook-form": "^7.92.0",
+    "topojson-client": "^3.1.0",
     "typescript": "^5.6.3",
-    "vite": "^5.4.10"
-  }
+    "vite": "^5.4.10",
+    "vitest": "^3.2.7",
+    "world-atlas": "^2.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://git.psbailey.uk/admin/tidewater.git"
+  },
+  "publishConfig": {
+    "registry": "http://localhost:8000/api/packages/admin/npm/"
+  },
+  "license": "UNLICENSED"
 }

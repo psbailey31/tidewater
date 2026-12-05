@@ -3,14 +3,15 @@ import type { ComponentType } from "react";
 import { Badge, Button, Icon, PageTitle, SearchInput, useToast } from "../lib";
 import metaA from "./meta-a.json";
 import metaB from "./meta-b.json";
+import metaC from "./meta-c.json";
 import propsJson from "./props.json";
 import { fullSnippet, libNamesFrom, rowsFor } from "./snippet";
 import type { Meta, PropsJson } from "./snippet";
 
-const META = { ...metaA, ...metaB } as Record<string, Meta>;
+const META = { ...metaA, ...metaB, ...metaC } as Record<string, Meta>;
 const PROPS = propsJson as PropsJson;
 const LIB_NAMES = libNamesFrom(PROPS);
-const GROUP_ORDER = ["Setup", "Actions", "Forms", "Pickers", "Display", "Feedback", "Navigation", "Overlays", "Data", "Charts"];
+const GROUP_ORDER = ["Setup", "Actions", "Forms", "Pickers", "Display", "Feedback", "Navigation", "Layout", "Overlays", "Data", "Data sets", "Charts", "Templates"];
 
 // Example components and their raw source, loaded at build time by Vite.
 const MODULES = import.meta.glob<Record<string, ComponentType>>("./examples/*.tsx", { eager: true });
@@ -30,7 +31,7 @@ export function Usage() {
   const [q, setQ] = useState("");
   useEffect(() => { history.replaceState(null, "", `#usage/${name}`); }, [name]);
   useEffect(() => {
-    const h = () => setName(readHash());
+    const h = () => { if (location.hash.startsWith("#usage/")) setName(readHash()); };
     window.addEventListener("hashchange", h);
     return () => window.removeEventListener("hashchange", h);
   }, []);
@@ -66,9 +67,9 @@ function ComponentPage({ name }: { name: string }) {
   const meta = META[name];
   const Example = mod(meta.file)[`${name}Example`];
   const code = fullSnippet(src(meta.file), name, LIB_NAMES);
-  const tables = meta.propsOf ?? [name];
+  const tables = meta.template ? [] : meta.propsOf ?? [name];
   return (
-    <article className="usage__page">
+    <article className={`usage__page${meta.template ? " usage__page--wide" : ""}`}>
       <PageTitle crumbs={["Usage", meta.group]} title={name} subtitle={meta.summary} />
 
       {(meta.when || meta.instead) && (

@@ -10,7 +10,7 @@ A dialog that blocks the page until the user responds.
 
 ```tsx
 import { useState } from "react";
-import { Button, Modal } from "tidewater";
+import { Button, Modal } from "@psbailey/tidewater";
 
 export function ModalExample() {
   const [open, setOpen] = useState(false);

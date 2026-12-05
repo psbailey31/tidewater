@@ -10,7 +10,7 @@ Range input with the current value shown.
 
 ```tsx
 import { useState } from "react";
-import { Slider } from "tidewater";
+import { Slider } from "@psbailey/tidewater";
 
 export function SliderExample() {
   const [delay, setDelay] = useState(5);

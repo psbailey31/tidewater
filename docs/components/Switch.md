@@ -6,7 +6,7 @@ Toggle for a setting that takes effect at once.
 
 ```tsx
 import { useState } from "react";
-import { Switch } from "tidewater";
+import { Switch } from "@psbailey/tidewater";
 
 export function SwitchExample() {
   const [alerts, setAlerts] = useState(true);

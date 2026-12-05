@@ -4,27 +4,40 @@ A React + TypeScript component library for dashboards. Dark (`dusk`) and light (
 
 ## Install in another project
 
-Pick one:
+The package is `@psbailey/tidewater` on the Gitea npm registry. Tell npm where the `@psbailey` scope lives, once per project, in its `.npmrc`:
 
-```bash
-# A. Link the folder (picks up rebuilds straight away)
-npm install /Users/home/dashkit
-
-# B. Install a fixed snapshot
-cd /Users/home/dashkit && npm pack          # makes tidewater-0.2.0.tgz
-cd /path/to/your-app && npm install /Users/home/dashkit/tidewater-0.2.0.tgz
-
-# C. From your Gitea (once pushed). `prepare` builds dist on install.
-npm install git+https://git.psbailey.uk/Admin/tidewater.git
+```ini
+# On this Mac
+@psbailey:registry=http://localhost:8000/api/packages/admin/npm/
+# From anywhere else
+# @psbailey:registry=https://git.psbailey.uk/api/packages/admin/npm/
 ```
 
-With option A, keep `"skipLibCheck": true` in the app's tsconfig (the Vite default). Without it, TypeScript sees two copies of React's types through the symlink.
+```bash
+npm install @psbailey/tidewater
+npm update @psbailey/tidewater      # pick up a new release
+```
+
+The package is private to your Gitea, so add a read token on machines that are not signed in:
+`//git.psbailey.uk/api/packages/admin/npm/:_authToken=<token>` in the user's `~/.npmrc` (not the project's).
+
+While working on the library itself you can also link the folder: `npm install /Users/home/dashkit`. Keep `"skipLibCheck": true` in that app's tsconfig (the Vite default), or TypeScript sees two copies of React's types through the symlink.
+
+## Release a new version
+
+```bash
+npm version minor          # or patch / major: bumps package.json and tags the commit
+npm run release            # tests, builds, publishes to Gitea
+git push && git push --tags
+```
+
+`npm run release -- --dry` shows what would be published. The script reads the token from `$GITEA_TOKEN`, or `giteaToken` in `~/.portal/config.json`, writes it to a temporary npmrc and deletes it afterwards. Record changes in `CHANGELOG.md`.
 
 ## Use
 
 ```tsx
-import "tidewater/style.css";
-import { ThemeProvider, Button, StatusChip, useToast } from "tidewater";
+import "@psbailey/tidewater/style.css";
+import { ThemeProvider, Button, StatusChip, useToast } from "@psbailey/tidewater";
 
 export function App() {
   return (
@@ -104,6 +117,21 @@ Every component has a usage page: when to use it, a working example with copyabl
 The props tables come from the TypeScript types (`react-docgen-typescript`), so types and defaults stay correct. The prose and prop descriptions live in `src/docs/meta-a.json` and `meta-b.json`. Examples live in `src/docs/examples/`, between `// #region Name` markers; the page renders them and shows the same text as code.
 
 After changing a component or its notes, run `npm run docs` to regenerate `src/docs/props.json` and the Markdown.
+
+## Data sets, map and illustrations
+
+Ready-made options for `Select`, `Combobox` and `MultiSelect`, with names in the user's language from the browser's `Intl` data:
+`countryOptions()`, `regionOptions("IE")`, `timeZoneOptions({ sort: "offset" })`, `currencyOptions()`, `languageOptions()`, `monthOptions()`, `weekdayOptions()`.
+`Flag` shows flag emoji, or images when given a URL template. `WorldMap` is a dot map generated from Natural Earth data (public domain); regenerate it with `npm run docs:geo`. `Illustration` has nine spot pictures for empty, error and success states.
+
+## Tests
+
+```bash
+npm test            # Vitest + Testing Library in jsdom
+npm run test:watch
+```
+
+The tests cover keyboard and focus behaviour (Modal, Menu, Tabs, Combobox, Calendar, NumberInput, OtpInput), DataTable sorting, paging and selection, confirm(), strings, data sets, the world map, that popups escape clipping containers, and that every docs page has an example.
 
 ## Work on the library
 

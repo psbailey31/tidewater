@@ -6,8 +6,8 @@ Month grid for a single date or a date range.
 
 ```tsx
 import { useState } from "react";
-import { Calendar } from "tidewater";
-import type { DateRange } from "tidewater";
+import { Calendar } from "@psbailey/tidewater";
+import type { DateRange } from "@psbailey/tidewater";
 
 export function CalendarExample() {
   const [range, setRange] = useState<DateRange>({ start: null, end: null });

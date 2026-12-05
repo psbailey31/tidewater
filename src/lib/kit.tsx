@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Button, ToneIcon } from "./core";
 import { Icon } from "./icons";
+import { useStrings } from "./strings";
 
 /* Page header used by every screen */
 export const Head = ({ crumb, title, sub, children }: { crumb: string; title: string; sub?: string; children?: ReactNode }) => (
@@ -16,12 +17,13 @@ export const Head = ({ crumb, title, sub, children }: { crumb: string; title: st
 
 /* Banner: inline alert with an action */
 export function Banner({ tone = "bad", title, text, action, onAction, onDismiss }: { tone?: "bad" | "warn" | "ok" | "neutral"; title: string; text?: string; action?: string; onAction?: () => void; onDismiss?: () => void }) {
+  const str = useStrings();
   return (
     <div className={`tw-banner tw-banner--${tone}`} role={tone === "bad" ? "alert" : "status"}>
       <ToneIcon tone={tone} className="tw-banner__icon" />
       <div className="tw-banner__text"><strong>{title}</strong>{text && <span>{text}</span>}</div>
       {action && <Button size="sm" onClick={onAction}>{action}</Button>}
-      {onDismiss && <button type="button" className="tw-toast__x" aria-label="Dismiss" onClick={onDismiss}><Icon name="x" size={14} /></button>}
+      {onDismiss && <button type="button" className="tw-toast__x" aria-label={str.dismiss} onClick={onDismiss}><Icon name="x" size={14} /></button>}
     </div>
   );
 }
@@ -70,13 +72,14 @@ export function ChoiceCard({ title, text, selected, onSelect }: { title: string;
 
 /* Pagination */
 export function Pagination({ page, pages, onChange, note }: { page: number; pages: number; onChange: (p: number) => void; note: string }) {
+  const str = useStrings();
   return (
     <div className="tw-pager">
       <span className="tw-sub">{note}</span>
       <div className="row" style={{ gap: 6 }}>
-        <Button size="sm" variant="ghost" disabled={page <= 1} onClick={() => onChange(page - 1)} aria-label="Previous page" icon={<Icon name="chevron-left" />} className="tw-btn--icon" />
+        <Button size="sm" variant="ghost" disabled={page <= 1} onClick={() => onChange(page - 1)} aria-label={str.previousPage} icon={<Icon name="chevron-left" />} className="tw-btn--icon" />
         <span className="tw-sub">{page} / {pages}</span>
-        <Button size="sm" variant="ghost" disabled={page >= pages} onClick={() => onChange(page + 1)} aria-label="Next page" icon={<Icon name="chevron-right" />} className="tw-btn--icon" />
+        <Button size="sm" variant="ghost" disabled={page >= pages} onClick={() => onChange(page + 1)} aria-label={str.nextPage} icon={<Icon name="chevron-right" />} className="tw-btn--icon" />
       </div>
     </div>
   );

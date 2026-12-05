@@ -8,8 +8,8 @@ A button that opens a grouped list and picks one value.
 
 ```tsx
 import { useState } from "react";
-import { Dropdown } from "tidewater";
-import type { MenuGroup } from "tidewater";
+import { Dropdown } from "@psbailey/tidewater";
+import type { MenuGroup } from "@psbailey/tidewater";
 
 export function DropdownExample() {
   const groups: MenuGroup<"overview" | "queue" | "settings">[] = [

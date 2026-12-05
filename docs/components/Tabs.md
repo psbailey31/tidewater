@@ -8,7 +8,7 @@ Switch between panels of related content.
 
 ```tsx
 import { useState } from "react";
-import { Tabs } from "tidewater";
+import { Tabs } from "@psbailey/tidewater";
 
 export function TabsExample() {
   const [tab, setTab] = useState<"active" | "paused" | "drafts">("active");

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Icon } from "./icons";
-import { useEscape } from "./a11y";
+import { Floating, useEscape } from "./a11y";
+import { useStrings } from "./strings";
 
 const sameDay = (a: Date | null | undefined, b: Date | null | undefined) =>
   !!a && !!b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
@@ -20,6 +21,7 @@ export function Calendar({ value, onChange, range, onRangeChange, min, max, week
   range?: DateRange; onRangeChange?: (r: DateRange) => void;
   min?: Date; max?: Date; weekStartsOn?: 0 | 1; locale?: string;
 }) {
+  const str = useStrings();
   const anchor = value ?? range?.start ?? new Date();
   const [month, setMonth] = useState(() => startOfMonth(anchor));
   const [focus, setFocus] = useState<Date>(anchor);
@@ -67,9 +69,9 @@ export function Calendar({ value, onChange, range, onRangeChange, min, max, week
   return (
     <div className="tw-cal">
       <div className="tw-cal__head">
-        <button type="button" className="tw-btn tw-btn--ghost tw-btn--icon tw-btn--sm" aria-label="Previous month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><Icon name="chevron-left" /></button>
+        <button type="button" className="tw-btn tw-btn--ghost tw-btn--icon tw-btn--sm" aria-label={str.previousMonth} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><Icon name="chevron-left" /></button>
         <span className="tw-cal__title" aria-live="polite">{title}</span>
-        <button type="button" className="tw-btn tw-btn--ghost tw-btn--icon tw-btn--sm" aria-label="Next month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><Icon name="chevron-right" /></button>
+        <button type="button" className="tw-btn tw-btn--ghost tw-btn--icon tw-btn--sm" aria-label={str.nextMonth} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><Icon name="chevron-right" /></button>
       </div>
       <div className="tw-cal__grid" role="grid" aria-label={title} ref={grid} onKeyDown={onKey} onMouseLeave={() => setHover(null)}>
         {weekdays.map((w, i) => <span key={i} className="tw-cal__wd" role="columnheader">{w}</span>)}
@@ -92,10 +94,12 @@ export function Calendar({ value, onChange, range, onRangeChange, min, max, week
 }
 
 /** Text field that opens a calendar. Shows the date in the user's locale. */
-export function DatePicker({ value, onChange, label, placeholder = "Pick a date", min, max, locale, disabled, clearable = true }: {
+export function DatePicker({ value, onChange, label, placeholder, min, max, locale, disabled, clearable = true }: {
   value: Date | null; onChange: (d: Date | null) => void; label: string; placeholder?: string;
   min?: Date; max?: Date; locale?: string; disabled?: boolean; clearable?: boolean;
 }) {
+  const str = useStrings();
+  placeholder = placeholder ?? str.pickDate;
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
   const close = () => { setOpen(false); btn.current?.focus(); };
@@ -108,15 +112,14 @@ export function DatePicker({ value, onChange, label, placeholder = "Pick a date"
         <Icon name="calendar" className="tw-combo__chev" />
         <span className={text ? undefined : "tw-date__ph"}>{text || placeholder}</span>
         {clearable && value && !disabled && (
-          <span role="button" tabIndex={-1} className="tw-combo__btn" aria-label="Clear date" onClick={(e) => { e.stopPropagation(); onChange(null); }}><Icon name="x" size={12} /></span>
+          <span role="button" tabIndex={-1} className="tw-combo__btn" aria-label={str.clearDate} onClick={(e) => { e.stopPropagation(); onChange(null); }}><Icon name="x" size={12} /></span>
         )}
       </button>
       {open && (
         <>
-          <span className="tw-scrim" onMouseDown={() => setOpen(false)} />
-          <div role="dialog" aria-label={label} className="tw-popover tw-menu__list--start tw-date__pop">
+          <Floating anchor={btn} onDismiss={() => setOpen(false)} role="dialog" aria-label={label} className="tw-popover tw-date__pop">
             <Calendar value={value} onChange={(d) => { onChange(d); close(); }} min={min} max={max} locale={locale} />
-          </div>
+          </Floating>
         </>
       )}
     </div>

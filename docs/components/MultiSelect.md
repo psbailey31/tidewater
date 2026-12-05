@@ -6,8 +6,8 @@ Pick several options. Selections appear as removable tags.
 
 ```tsx
 import { useState } from "react";
-import { Field, MultiSelect } from "tidewater";
-import type { Option } from "tidewater";
+import { Field, MultiSelect } from "@psbailey/tidewater";
+import type { Option } from "@psbailey/tidewater";
 
 export function MultiSelectExample() {
   const apps: Option[] = ["Stripe", "NetSuite", "Slack", "Okta"].map((a) => ({ value: a.toLowerCase(), label: a }));
@@ -26,7 +26,7 @@ export function MultiSelectExample() {
 | `value` (required) | `T[]` | – | Current value (controlled). |
 | `disabled` | `boolean` | – | Greys the control out and blocks interaction. |
 | `max` | `number` | – | Disables further options once this many are picked. |
-| `placeholder` | `string` | `Add…` | Text shown while empty. |
+| `placeholder` | `string` | – | Text shown while empty. |
 
 ## Keyboard and accessibility
 

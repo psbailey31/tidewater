@@ -9,7 +9,7 @@ Brief messages in the corner. Call toast(text, options) from useToast().
 ## Example
 
 ```tsx
-import { Button, useToast } from "tidewater";
+import { Button, useToast } from "@psbailey/tidewater";
 
 export function ToastExample() {
   const toast = useToast();

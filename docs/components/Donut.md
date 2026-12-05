@@ -7,7 +7,7 @@ Parts of a whole, with the total in the middle.
 ## Example
 
 ```tsx
-import { Donut, Legend } from "tidewater";
+import { Donut, Legend } from "@psbailey/tidewater";
 
 export function DonutExample() {
   const parts = [

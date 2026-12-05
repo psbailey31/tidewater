@@ -6,7 +6,7 @@ Drop zone with a browse button and a removable file list.
 
 ```tsx
 import { useState } from "react";
-import { FileDrop } from "tidewater";
+import { FileDrop } from "@psbailey/tidewater";
 
 export function FileDropExample() {
   const [files, setFiles] = useState<File[]>([]);

@@ -1,7 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as RKeyboardEvent, ReactNode } from "react";
-import { Portal, useEscape, useFocusTrap, usePresence, useScrollLock } from "./a11y";
+import { Floating, Portal, useEscape, useFocusTrap, usePresence, useScrollLock } from "./a11y";
 import { Icon } from "./icons";
+import { useStrings } from "./strings";
 
 const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(" ");
 
@@ -38,8 +39,7 @@ export function Menu({ trigger, items, align = "start" }: { trigger: (p: Trigger
       {trigger({ onClick: () => setOpen((o) => !o), "aria-expanded": open, "aria-haspopup": "menu" })}
       {open && (
         <>
-          <span className="tw-scrim" onMouseDown={() => close(false)} />
-          <div ref={list} role="menu" className={`tw-menu__list tw-menu__list--${align}`} onKeyDown={onKey}>
+          <Floating anchor={wrap} align={align} onDismiss={() => close(false)} ref={list} role="menu" className="tw-menu__list" onKeyDown={onKey}>
             {items.map((it, i) =>
               it.type === "divider" ? <div key={i} className="tw-menu__sep" role="separator" />
               : it.type === "label" ? <div key={i} className="tw-menu__label">{it.label}</div>
@@ -49,7 +49,7 @@ export function Menu({ trigger, items, align = "start" }: { trigger: (p: Trigger
                   {it.icon && <span className="tw-menu__icon">{it.icon}</span>}<span>{it.label}</span>{it.shortcut && <kbd className="tw-kbd">{it.shortcut}</kbd>}
                 </button>
               ))}
-          </div>
+          </Floating>
         </>
       )}
     </span>
@@ -60,18 +60,18 @@ export function Menu({ trigger, items, align = "start" }: { trigger: (p: Trigger
 export function Popover({ trigger, children, align = "start", title }: { trigger: (p: TriggerProps) => ReactNode; children: ReactNode; align?: "start" | "end"; title?: string }) {
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
+  const wrap = useRef<HTMLSpanElement>(null);
   const close = () => setOpen(false);
   useEscape(open, close);
   useFocusTrap(panel, open);
   return (
-    <span className="tw-menu">
+    <span className="tw-menu" ref={wrap}>
       {trigger({ onClick: () => setOpen((o) => !o), "aria-expanded": open, "aria-haspopup": "dialog" })}
       {open && (
         <>
-          <span className="tw-scrim" onMouseDown={close} />
-          <div ref={panel} tabIndex={-1} role="dialog" aria-label={title} className={`tw-popover tw-menu__list--${align}`}>
+          <Floating anchor={wrap} align={align} onDismiss={close} ref={panel} tabIndex={-1} role="dialog" aria-label={title} className="tw-popover">
             {title && <div className="tw-popover__title">{title}</div>}{children}
-          </div>
+          </Floating>
         </>
       )}
     </span>
@@ -82,6 +82,7 @@ export function Popover({ trigger, children, align = "start", title }: { trigger
 export function Drawer({ open, title, description, onClose, children, footer, side = "right", width = 420 }: {
   open: boolean; title: string; description?: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; side?: "left" | "right"; width?: number;
 }) {
+  const str = useStrings();
   const { mounted, state } = usePresence(open, 220);
   const ref = useRef<HTMLElement>(null);
   const titleId = useId();
@@ -96,7 +97,7 @@ export function Drawer({ open, title, description, onClose, children, footer, si
           style={{ width: `min(${width}px, 92vw)` }} onMouseDown={(e) => e.stopPropagation()}>
           <header className="tw-drawer__head">
             <div><h3 id={titleId} className="tw-modal__title">{title}</h3>{description && <p className="tw-modal__desc">{description}</p>}</div>
-            <button type="button" className="tw-btn tw-btn--ghost tw-btn--icon tw-btn--sm" aria-label="Close" onClick={onClose}><Icon name="x" /></button>
+            <button type="button" className="tw-btn tw-btn--ghost tw-btn--icon tw-btn--sm" aria-label={str.close} onClick={onClose}><Icon name="x" /></button>
           </header>
           <div className="tw-drawer__body">{children}</div>
           {footer && <footer className="tw-drawer__foot">{footer}</footer>}
@@ -125,7 +126,9 @@ function score(text: string, q: string) {
 }
 
 /** Command palette with fuzzy search. Arrows move, Enter runs, Esc closes. Open it with `useHotkey("k", ...)`. */
-export function CommandPalette({ open, onClose, commands, placeholder = "Type a command or search…" }: { open: boolean; onClose: () => void; commands: Command[]; placeholder?: string }) {
+export function CommandPalette({ open, onClose, commands, placeholder }: { open: boolean; onClose: () => void; commands: Command[]; placeholder?: string }) {
+  const str = useStrings();
+  placeholder = placeholder ?? str.commandPlaceholder;
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const { mounted, state } = usePresence(open);
@@ -148,7 +151,7 @@ export function CommandPalette({ open, onClose, commands, placeholder = "Type a 
   return (
     <Portal>
       <div className="tw-overlay tw-overlay--top" data-state={state} onMouseDown={onClose}>
-        <div ref={ref} className="tw-card tw-palette tw-modal" data-state={state} role="dialog" aria-modal="true" aria-label="Command palette" onMouseDown={(e) => e.stopPropagation()}>
+        <div ref={ref} className="tw-card tw-palette tw-modal" data-state={state} role="dialog" aria-modal="true" aria-label={str.commandPalette} onMouseDown={(e) => e.stopPropagation()}>
           <div className="tw-palette__bar">
             <Icon name="search" />
             <input autoFocus className="tw-palette__input" placeholder={placeholder} value={q} role="combobox" aria-expanded="true" aria-controls={listId}
@@ -162,7 +165,7 @@ export function CommandPalette({ open, onClose, commands, placeholder = "Type a 
             <kbd className="tw-kbd">Esc</kbd>
           </div>
           <div className="tw-palette__list" role="listbox" id={listId} ref={listRef}>
-            {hits.length === 0 && <div className="tw-palette__empty">No matches for “{q}”</div>}
+            {hits.length === 0 && <div className="tw-palette__empty">{str.noMatchesFor(q)}</div>}
             {groups.map((g) => (
               <div key={g || "all"} role="group" aria-label={g || undefined}>
                 {g && <div className="tw-menu__label">{g}</div>}
@@ -178,7 +181,7 @@ export function CommandPalette({ open, onClose, commands, placeholder = "Type a 
               </div>
             ))}
           </div>
-          <div className="tw-palette__foot"><span><kbd className="tw-kbd">↑</kbd><kbd className="tw-kbd">↓</kbd> move</span><span><kbd className="tw-kbd">↵</kbd> run</span></div>
+          <div className="tw-palette__foot"><span><kbd className="tw-kbd">↑</kbd><kbd className="tw-kbd">↓</kbd> {str.move}</span><span><kbd className="tw-kbd">↵</kbd> {str.run}</span></div>
         </div>
       </div>
     </Portal>

@@ -2,6 +2,9 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { ToastProvider } from "./core";
 import { PortalCtx } from "./a11y";
+import { StringsProvider } from "./strings";
+import { ConfirmProvider } from "./overlays2";
+import type { Strings } from "./strings";
 
 export type ThemeName = "dusk" | "sand";
 type ThemeCtx = { theme: ThemeName; setTheme: (t: ThemeName) => void; accent: string; setAccent: (c: string) => void };
@@ -26,8 +29,10 @@ function inkFor(hex: string) {
  * Wrap your app once. Sets theme, accent and base styles, hosts overlays and toasts.
  * `theme="system"` follows the OS light/dark setting.
  */
-export function ThemeProvider({ children, theme: initialTheme = "dusk", accent: initialAccent, radius = "medium", density = "comfortable", fullHeight, className, style }: {
+export function ThemeProvider({ children, theme: initialTheme = "dusk", accent: initialAccent, radius = "medium", density = "comfortable", strings, fullHeight, className, style }: {
   children: ReactNode; theme?: ThemeName | "system"; accent?: string;
+  /** Replaces some or all of the kit's interface text, for translation or rewording. */
+  strings?: Partial<Strings>;
   /** Scales every corner radius. */
   radius?: "none" | "small" | "medium" | "large";
   /** Compact lowers control heights and table row padding. */
@@ -55,7 +60,7 @@ export function ThemeProvider({ children, theme: initialTheme = "dusk", accent: 
       <div data-theme={theme} data-radius={radius} data-density={density} className={`tw-root${className ? ` ${className}` : ""}`}
         style={{ ...vars, minHeight: fullHeight ? "100vh" : undefined, colorScheme: theme === "sand" ? "light" : "dark", ...style }}>
         <PortalCtx.Provider value={portal}>
-          <ToastProvider>{children}</ToastProvider>
+          <StringsProvider strings={strings}><ToastProvider><ConfirmProvider>{children}</ConfirmProvider></ToastProvider></StringsProvider>
         </PortalCtx.Provider>
         <div ref={setPortal} className="tw-portal" />
       </div>

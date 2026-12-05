@@ -1,0 +1,454 @@
+{
+  "Strings": {
+    "group": "Setup",
+    "file": "layout",
+    "propsOf": [
+      "StringsProvider"
+    ],
+    "summary": "Every piece of fixed interface text, replaceable for translation or rewording.",
+    "when": "Pass strings to ThemeProvider once. Use StringsProvider to change text for one part of the page.",
+    "hooks": "useStrings() returns the current strings. defaultStrings holds the English originals. Some entries are functions, for example remove: (name) => `Remove ${name}`.",
+    "props": {
+      "strings": "Partial<Strings>. Only the keys you pass change; the rest fall back to the parent or to English."
+    }
+  },
+  "InputGroup": {
+    "group": "Forms",
+    "file": "inputs2",
+    "summary": "Text or a control fixed before or after an input, inside one border.",
+    "when": "Currency, units, URL prefixes and domains: €, %, https://, .fieldnote.io.",
+    "a11y": [
+      "Prefix and suffix are visible text, so include the unit in the label too if it matters (\"Refund limit in euro\")."
+    ],
+    "props": {
+      "prefix": "Shown before the input.",
+      "suffix": "Shown after the input.",
+      "children": "An <input className=\"tw-input\"> or a Select."
+    }
+  },
+  "PasswordInput": {
+    "group": "Forms",
+    "file": "inputs2",
+    "summary": "Password field with show/hide, a Caps Lock warning and an optional strength meter.",
+    "instead": "Use strength only when someone is choosing a new password, never on sign-in.",
+    "a11y": [
+      "The show/hide button uses aria-pressed and a spoken label.",
+      "Set autoComplete to current-password or new-password so password managers help."
+    ],
+    "props": {
+      "strength": "Shows a four-step meter: weak, fair, good, strong."
+    }
+  },
+  "OtpInput": {
+    "group": "Forms",
+    "file": "inputs2",
+    "summary": "One box per digit for verification codes.",
+    "a11y": [
+      "Pasting a code anywhere in the group fills every box.",
+      "Backspace on an empty box goes back. Left and Right move between boxes.",
+      "The first box uses autocomplete=\"one-time-code\" so phones offer SMS codes."
+    ],
+    "props": {
+      "length": "Number of digits.",
+      "value": "The digits typed so far, as a string.",
+      "onComplete": "Called once every box is filled."
+    }
+  },
+  "ReactHookForm": {
+    "group": "Forms",
+    "file": "inputs2",
+    "propsOf": [],
+    "summary": "Using the kit with react-hook-form for validation.",
+    "when": "Input, Select, Textarea, Checkbox, SearchInput and PasswordInput forward their refs, so register() works on them directly. Field shows the error message.",
+    "a11y": [
+      "Pass invalid={!!errors.x} to the control and error={errors.x?.message} to Field, so the error is linked and announced."
+    ]
+  },
+  "TimeInput": {
+    "group": "Pickers",
+    "file": "inputs2",
+    "summary": "Time field with a list every few minutes. Type a time freely or pick one.",
+    "a11y": [
+      "Reads loose input on blur or Enter: 930, 9:30, 14, 2pm.",
+      "Up and Down move through the list. Enter picks."
+    ],
+    "props": {
+      "value": "\"HH:MM\" in 24-hour time, or null.",
+      "step": "Minutes between listed times.",
+      "min": "Earliest listed time, \"HH:MM\".",
+      "max": "Latest listed time, \"HH:MM\"."
+    },
+    "hooks": "parseTime(text) is exported too: parseTime(\"2pm\") === \"14:00\"."
+  },
+  "DateRangePicker": {
+    "group": "Pickers",
+    "file": "inputs2",
+    "summary": "A field that opens a range calendar with quick presets.",
+    "props": {
+      "presets": "{ label, range: () => DateRange }[]. defaultRangePresets has Today, Last 7 and 30 days, This month and Last month. Pass [] to hide them."
+    }
+  },
+  "TableToolbar": {
+    "group": "Data",
+    "file": "data2",
+    "summary": "The bar above a table: search, filters and actions.",
+    "when": "This example also shows DataTable's pageSize and hiddenColumns with ColumnToggle.",
+    "props": {
+      "search": "{ value, onChange, placeholder? } adds a search field.",
+      "filters": "Filter selects or ToggleGroups.",
+      "actions": "Buttons, aligned right."
+    }
+  },
+  "ColumnToggle": {
+    "group": "Data",
+    "file": "data2",
+    "summary": "A Columns button that lists every column with a checkbox.",
+    "props": {
+      "hidden": "Keys of hidden columns. Pass the same array to DataTable's hiddenColumns.",
+      "locked": "Keys that cannot be hidden."
+    }
+  },
+  "VirtualTable": {
+    "group": "Data",
+    "file": "data2",
+    "summary": "Renders only the rows in view, so thousands of rows stay fast.",
+    "instead": "DataTable with pageSize for most lists. VirtualTable when people scroll a long log.",
+    "a11y": [
+      "The scroll area is focusable, so arrow keys and Page Down scroll it. aria-rowcount gives the full count."
+    ],
+    "props": {
+      "rowHeight": "Every row must be this tall, in pixels.",
+      "height": "Height of the scroll area.",
+      "overscan": "Extra rows rendered above and below the view."
+    }
+  },
+  "DescriptionList": {
+    "group": "Data",
+    "file": "data2",
+    "summary": "Label and value pairs for detail panels.",
+    "props": {
+      "items": "{ label, value }[]",
+      "columns": "1, 2 or 3 pairs per row."
+    }
+  },
+  "Timeline": {
+    "group": "Data",
+    "file": "data2",
+    "summary": "Events in order, joined by a line. For run logs and history.",
+    "instead": "Feed for a short list of recent activity without the connecting line.",
+    "props": {
+      "items": "{ id, title, detail?, time?, tone?, icon?, children? }[]"
+    }
+  },
+  "CodeBlock": {
+    "group": "Data",
+    "file": "data2",
+    "summary": "Monospace code or data with a copy button. JSON is pretty-printed and coloured.",
+    "props": {
+      "json": "Any value. Shown as formatted JSON.",
+      "code": "Plain text to show instead.",
+      "lineNumbers": "Numbers down the left edge.",
+      "maxHeight": "Scrolls past this height."
+    }
+  },
+  "Confirm": {
+    "group": "Overlays",
+    "file": "layout",
+    "propsOf": [],
+    "summary": "An \"Are you sure?\" dialog you can await.",
+    "when": "Before deleting, cancelling runs or anything else that cannot be undone.",
+    "hooks": "const confirm = useConfirm();\nconst ok = await confirm({ title, description?, confirmLabel?, cancelLabel?, danger? });\n// ThemeProvider already includes ConfirmProvider.",
+    "a11y": [
+      "The confirm button takes focus. Esc and the outside click count as cancel."
+    ]
+  },
+  "ContextMenu": {
+    "group": "Overlays",
+    "file": "layout",
+    "summary": "A menu on right-click inside an area.",
+    "instead": "Always offer the same actions somewhere visible too (a Menu button). Right-click is hidden and touch screens cannot do it.",
+    "a11y": [
+      "Shift+F10 or the Menu key opens it from the keyboard. Arrows move, Esc closes."
+    ],
+    "props": {
+      "items": "Same items as Menu."
+    }
+  },
+  "HoverCard": {
+    "group": "Overlays",
+    "file": "layout",
+    "summary": "A preview card after hovering or focusing a link.",
+    "instead": "Tooltip for a few words. Popover when the panel has controls.",
+    "props": {
+      "delay": "Milliseconds before it opens."
+    }
+  },
+  "AppShell": {
+    "group": "Layout",
+    "file": "layout",
+    "summary": "The page frame: sidebar, top bar and content. On phones the sidebar slides in and bottom tabs appear.",
+    "a11y": [
+      "Below 760px the TopBar shows a menu button that opens the sidebar. Esc or the backdrop closes it."
+    ],
+    "props": {
+      "sidebar": "Usually a Sidebar.",
+      "topbar": "Usually a TopBar.",
+      "tabs": "BottomTabs, shown only on small screens."
+    },
+    "hooks": "useAppShell() returns { navOpen, setNavOpen } for custom menu buttons."
+  },
+  "TopBar": {
+    "group": "Layout",
+    "file": "layout",
+    "summary": "The bar across the top of the content, with a title and actions.",
+    "props": {
+      "left": "Content before the title, such as a back button.",
+      "sticky": "Stays at the top while scrolling."
+    }
+  },
+  "BottomTabs": {
+    "group": "Layout",
+    "file": "layout",
+    "summary": "Phone navigation along the bottom edge.",
+    "when": "3 to 5 destinations people switch between often.",
+    "a11y": [
+      "A nav landmark. The current tab has aria-current=\"page\"."
+    ],
+    "props": {
+      "items": "{ id, label, icon, badge? }[]"
+    }
+  },
+  "SplitPane": {
+    "group": "Layout",
+    "file": "layout",
+    "summary": "Two panels with a draggable divider, such as a list and its detail.",
+    "a11y": [
+      "The divider is a focusable separator. Arrow keys move it 2%, Home and End jump to the limits."
+    ],
+    "props": {
+      "defaultSize": "First panel's starting size in percent.",
+      "min": "Smallest first panel, in percent.",
+      "max": "Largest first panel, in percent."
+    }
+  },
+  "Stack": {
+    "group": "Layout",
+    "file": "layout",
+    "summary": "A flex row or column with a gap. Spacing steps are 4px: gap={3} is 12px.",
+    "props": {
+      "as": "Element to render, for example \"ul\" or \"section\"."
+    }
+  },
+  "Grid": {
+    "group": "Layout",
+    "file": "layout",
+    "summary": "A CSS grid with a fixed column count or as many columns as fit.",
+    "props": {
+      "columns": "Number of equal columns, or any grid-template-columns value.",
+      "minChildWidth": "Fits as many columns of at least this width as the space allows."
+    }
+  },
+  "MultiLineChart": {
+    "group": "Charts",
+    "file": "charts2",
+    "summary": "Several lines on one scale, such as today against last week.",
+    "a11y": [
+      "Focus the chart and use Left and Right. The readout lists every series."
+    ],
+    "props": {
+      "series": "{ label, data, color? }[]. Colours default to --chart-1 … --chart-5."
+    }
+  },
+  "StackedBarChart": {
+    "group": "Charts",
+    "file": "charts2",
+    "summary": "Bars split into parts, such as done, retried and failed per day.",
+    "props": {
+      "series": "{ label, data, color? }[]. Use the status colours for status parts.",
+      "labels": "One label per bar."
+    }
+  },
+  "CalendarHeatmap": {
+    "group": "Charts",
+    "file": "charts2",
+    "summary": "One square per day, darker for higher values. Shows patterns across weeks.",
+    "a11y": [
+      "Hovering a day shows its date and value in the line below."
+    ],
+    "props": {
+      "values": "Record of \"YYYY-MM-DD\" to a number.",
+      "weeks": "How many weeks to show, ending this week."
+    }
+  },
+  "Gauge": {
+    "group": "Charts",
+    "file": "charts2",
+    "summary": "A half-circle dial for one value against a limit.",
+    "instead": "Meter takes less room and is easier to compare in a list.",
+    "a11y": [
+      "role=\"meter\" with aria-valuetext."
+    ],
+    "props": {
+      "warnAt": "Turns amber at this value.",
+      "badAt": "Turns red at this value."
+    }
+  },
+  "Meter": {
+    "group": "Charts",
+    "file": "charts2",
+    "summary": "A value against a range with marked thresholds, such as seats or storage.",
+    "instead": "Progress for how far a task has got.",
+    "a11y": [
+      "role=\"meter\" with aria-valuetext from format."
+    ],
+    "props": {
+      "warnAt": "Turns amber and marks the bar at this value.",
+      "badAt": "Turns red and marks the bar at this value."
+    }
+  },
+  "Countries": {
+    "group": "Data sets",
+    "file": "datasets",
+    "propsOf": [
+      "Flag"
+    ],
+    "summary": "Every ISO country as select options, with names in the user's language and flags.",
+    "when": "Country pickers, address forms and filters. Pass a locale to force a language.",
+    "hooks": "countryOptions({ locale?, flags = true, codes? }) → Option[]\ncountryName(code, locale?) → \"Ireland\"\nflagEmoji(code) → \"🇮🇪\"\nCOUNTRY_CODES → [\"AD\", \"AE\", …] (249 codes)",
+    "a11y": [
+      "Flag has the country's name as its accessible label.",
+      "Windows does not draw flag emoji; it shows the two letters. Pass src to Flag to use images, for example \"https://flagcdn.com/{code}.svg\" or files from the MIT-licensed flag-icons package."
+    ],
+    "props": {
+      "code": "ISO 3166-1 alpha-2, such as IE.",
+      "src": "Image URL template with {code} or {CODE}. Without it the emoji is used.",
+      "size": "Height in pixels."
+    }
+  },
+  "Regions": {
+    "group": "Data sets",
+    "file": "datasets",
+    "propsOf": [],
+    "summary": "States, provinces and counties for common countries.",
+    "when": "The second field of an address after the country. Included: US, CA, AU, IE (26 counties), GB (nations), DE, NZ and IN.",
+    "hooks": "regionOptions(country) → Option[] (empty when the country is not included)\nREGIONS → { US: [{ code: \"AL\", name: \"Alabama\" }, …], … }"
+  },
+  "TimeZones": {
+    "group": "Data sets",
+    "file": "datasets",
+    "propsOf": [],
+    "summary": "Every IANA time zone the browser knows, each with its UTC offset and current time.",
+    "when": "Schedules and user settings. sort: \"offset\" orders west to east, which is easier to scan.",
+    "hooks": "timeZoneOptions({ sort?: \"name\" | \"offset\", locale? }) → Option[]\nlocalTimeZone() → \"Europe/Dublin\"\ntimeZoneOffset(zone, at?) → minutes from UTC (changes with daylight saving)"
+  },
+  "Currencies": {
+    "group": "Data sets",
+    "file": "datasets",
+    "propsOf": [],
+    "summary": "Currencies with local names, codes and symbols.",
+    "hooks": "currencyOptions({ locale?, all? }) → Option[]. 26 common currencies by default; all: true lists every ISO 4217 code the browser knows."
+  },
+  "Languages": {
+    "group": "Data sets",
+    "file": "datasets",
+    "propsOf": [],
+    "summary": "Languages with their name in the reader's language and in the language itself.",
+    "hooks": "languageOptions({ locale?, codes?, native = true }) → Option[]. Irish shows as \"Irish\" with \"Gaeilge\" beneath."
+  },
+  "MonthsAndWeekdays": {
+    "group": "Data sets",
+    "file": "datasets",
+    "propsOf": [],
+    "summary": "Month and weekday names in any language.",
+    "hooks": "monthNames(locale?, \"long\" | \"short\") → 12 names\nweekdayNames(locale?, style?, weekStartsOn = 1) → 7 names from Monday\nmonthOptions(locale?) → values \"1\"…\"12\"\nweekdayOptions(locale?, weekStartsOn?) → values \"0\" (Sunday)…\"6\""
+  },
+  "WorldMap": {
+    "group": "Charts",
+    "file": "datasets",
+    "summary": "A dot map of the world. Colour countries by value, mark places, let people pick a country.",
+    "when": "Where users, runs or sales come from. Use a table next to it when exact numbers matter.",
+    "a11y": [
+      "Focus the map and use the arrow keys to step through the countries with values, largest first. Enter picks.",
+      "A hidden table lists every value for screen readers."
+    ],
+    "props": {
+      "values": "Number per country code: { IE: 120, US: 940 }.",
+      "markers": "{ lat, lon, label, tone? }[]",
+      "onSelect": "Called with the country code when a country is clicked or Enter is pressed."
+    },
+    "hooks": "mapPoint(lat, lon) → { x, y } in the map's SVG coordinates, for drawing your own overlay."
+  },
+  "Illustration": {
+    "group": "Display",
+    "file": "datasets",
+    "summary": "Spot illustrations for empty, error and success states, in the icon style and the accent colour.",
+    "when": "Inside EmptyState's icon, on 404 and error pages, and in onboarding.",
+    "a11y": [
+      "Decorative by default. Pass label only if the picture carries meaning the text does not."
+    ],
+    "props": {
+      "name": "empty, search, error, success, offline, locked, upload, chart or done.",
+      "size": "Width in pixels; height follows at 4:3."
+    }
+  },
+  "SettingsGeneral": {
+    "group": "Templates",
+    "file": "templates-settings",
+    "template": true,
+    "summary": "Workspace name, address and time zone, plus a danger zone that asks before deleting."
+  },
+  "SettingsNotifications": {
+    "group": "Templates",
+    "file": "templates-settings",
+    "template": true,
+    "summary": "Which events reach you by email and Slack, with quiet hours."
+  },
+  "SettingsMembers": {
+    "group": "Templates",
+    "file": "templates-settings",
+    "template": true,
+    "summary": "Invite people, change roles and remove members with a confirmation."
+  },
+  "SettingsBilling": {
+    "group": "Templates",
+    "file": "templates-settings",
+    "template": true,
+    "summary": "Plan, usage meters, payment method and invoices."
+  },
+  "SignIn": {
+    "group": "Templates",
+    "file": "templates-auth",
+    "template": true,
+    "summary": "Email and password with SSO, a remembered session and a clear error."
+  },
+  "TwoStepCheck": {
+    "group": "Templates",
+    "file": "templates-auth",
+    "template": true,
+    "summary": "Six-digit code from an authenticator app. The demo accepts 123456."
+  },
+  "ResetPassword": {
+    "group": "Templates",
+    "file": "templates-auth",
+    "template": true,
+    "summary": "Ask for an email and confirm the link was sent, without saying whether the account exists."
+  },
+  "NewPassword": {
+    "group": "Templates",
+    "file": "templates-auth",
+    "template": true,
+    "summary": "Choose and repeat a new password, with a strength meter."
+  },
+  "NotFound": {
+    "group": "Templates",
+    "file": "templates-auth",
+    "template": true,
+    "summary": "404 page with the two ways back."
+  },
+  "ErrorPage": {
+    "group": "Templates",
+    "file": "templates-auth",
+    "template": true,
+    "summary": "500 page that reassures, offers a reload and shows a reference to send."
+  }
+}

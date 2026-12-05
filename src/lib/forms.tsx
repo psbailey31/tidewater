@@ -1,6 +1,7 @@
 import { forwardRef, useId } from "react";
 import type { InputHTMLAttributes, ReactNode, Ref, TextareaHTMLAttributes } from "react";
 import { Icon } from "./icons";
+import { useStrings } from "./strings";
 
 const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(" ");
 function setRef<T>(r: Ref<T> | undefined, v: T) { if (typeof r === "function") r(v); else if (r) (r as { current: T }).current = v; }
@@ -47,12 +48,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
 /** Search field with a leading icon, optional shortcut hint and a clear button when it has a value. */
 export const SearchInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { shortcut?: string; onClear?: () => void }>(
   function SearchInput({ shortcut, onClear, className, ...p }, ref) {
+  const str = useStrings();
     const hasValue = p.value !== undefined && p.value !== "";
     return (
       <div className={cx("tw-search", className)}>
         <Icon name="search" size={14} />
         <input ref={ref} type="search" {...p} className="tw-search__input" />
-        {hasValue && onClear ? <button type="button" className="tw-search__clear" aria-label="Clear search" onClick={onClear}><Icon name="x" size={12} /></button>
+        {hasValue && onClear ? <button type="button" className="tw-search__clear" aria-label={str.clearSearch} onClick={onClear}><Icon name="x" size={12} /></button>
           : shortcut && <kbd className="tw-kbd">{shortcut}</kbd>}
       </div>
     );

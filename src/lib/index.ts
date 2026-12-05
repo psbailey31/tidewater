@@ -25,7 +25,7 @@ export { Menu, Popover, Drawer, CommandPalette, useHotkey } from "./overlays";
 export type { MenuItem, Command } from "./overlays";
 
 export { Sidebar, NavGroup, NavItem, Tree, TableHeader, DataTable } from "./navigation";
-export type { TreeNode, DataColumn } from "./navigation";
+export type { TreeNode, DataColumn, SortState } from "./navigation";
 
 export { Head, Banner, StatTile, RunBars, Stepper, ChoiceCard, Pagination, Filter, Feed } from "./kit";
 
@@ -40,3 +40,30 @@ export type { ChartHoverProps } from "./charts";
 export {
   LineChart, AreaChart, BarChart, TideChart, Donut, Sparkline, HalftoneChart, RidgelineChart, Legend,
 } from "./charts";
+
+export { StringsProvider, useStrings, defaultStrings } from "./strings";
+export type { Strings } from "./strings";
+
+export { InputGroup, PasswordInput, OtpInput, TimeInput, DateRangePicker, defaultRangePresets, parseTime } from "./inputs";
+export type { RangePreset } from "./inputs";
+
+export { TableToolbar, ColumnToggle, VirtualTable, DescriptionList, Timeline, CodeBlock } from "./datadisplay";
+export type { TimelineItem } from "./datadisplay";
+
+export { ConfirmProvider, useConfirm, ContextMenu, HoverCard } from "./overlays2";
+export type { ConfirmOptions } from "./overlays2";
+
+export { AppShell, TopBar, BottomTabs, SplitPane, Stack, Grid, useAppShell } from "./layout";
+
+export { MultiLineChart, StackedBarChart, CalendarHeatmap, Gauge, Meter, SERIES_COLORS } from "./charts2";
+export type { Series } from "./charts2";
+
+export {
+  COUNTRY_CODES, REGIONS, Flag, flagEmoji, countryName, countryOptions, regionOptions, timeZoneOptions, timeZoneOffset, localTimeZone, canonicalTimeZone,
+  currencyOptions, languageOptions, monthNames, weekdayNames, monthOptions, weekdayOptions,
+} from "./presets";
+export { WorldMap, mapPoint } from "./worldmap";
+export type { MapMarker } from "./worldmap";
+export { Illustration, illustrationNames } from "./illustrations";
+export type { IllustrationName } from "./illustrations";
+export { Floating } from "./a11y";

@@ -5,7 +5,7 @@ A small panel anchored to a trigger, for filters and quick settings.
 ## Example
 
 ```tsx
-import { Button, Checkbox, Filter, Icon, Popover } from "tidewater";
+import { Button, Checkbox, Filter, Icon, Popover } from "@psbailey/tidewater";
 
 export function PopoverExample() {
   return (
@@ -24,7 +24,7 @@ export function PopoverExample() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `trigger` (required) | `(p: TriggerProps) => ReactNode` | – | (props) => element. Spread props onto your button. |
-| `align` | `"end" \| "start"` | `start` | Which edge the panel lines up with. |
+| `align` | `"start" \| "end"` | `start` | Which edge the panel lines up with. |
 | `title` | `string` | – | Heading text. |
 
 ## Keyboard and accessibility

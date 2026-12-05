@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { ReactNode, RefObject } from "react";
+import { createContext, createElement, forwardRef, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode, RefObject } from "react";
 import { createPortal } from "react-dom";
 
 /* Overlays render into a node inside <ThemeProvider> so they keep the theme's tokens
@@ -44,7 +44,12 @@ export function useFocusTrap(ref: RefObject<HTMLElement>, active: boolean) {
       else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
     };
     root.addEventListener("keydown", onKey);
-    return () => { root.removeEventListener("keydown", onKey); before?.focus?.(); };
+    return () => {
+      root.removeEventListener("keydown", onKey);
+      // Restore after React's commit finishes: React re-focuses the previously focused element
+      // at the end of a commit (restoreSelection), which would undo a synchronous focus here.
+      queueMicrotask(() => { if (before?.isConnected) before.focus(); });
+    };
   }, [active, ref]);
 }
 
@@ -68,3 +73,69 @@ export function usePresence(open: boolean, ms = 160) {
   }, [open, ms]);
   return { mounted, state: open ? "open" : "closed" } as const;
 }
+
+/* ---------- Floating ---------- */
+type FloatingProps = Omit<HTMLAttributes<HTMLElement>, "style"> & {
+  /** The element the panel lines up with. */
+  anchor: RefObject<HTMLElement | null>;
+  placement?: "top" | "bottom";
+  align?: "start" | "end" | "center";
+  /** Make the panel at least as wide as the anchor (for select lists). */
+  matchWidth?: boolean;
+  offset?: number;
+  /** Renders a click-outside layer that calls this. */
+  onDismiss?: () => void;
+  as?: "div" | "ul" | "span";
+  style?: CSSProperties;
+  children?: ReactNode;
+};
+
+/**
+ * A panel rendered in the theme's portal layer and positioned against its anchor,
+ * so a parent with overflow: hidden or a transform can never clip it. It flips to the other
+ * side when there is no room, stays inside the viewport, and follows scrolling and resizing.
+ */
+export const Floating = forwardRef<HTMLElement, FloatingProps>(function Floating(
+  { anchor, placement = "bottom", align = "start", matchWidth, offset = 4, onDismiss, as = "div", style, children, ...rest }, ref) {
+  const inner = useRef<HTMLElement | null>(null);
+  const [pos, setPos] = useState<{ style: CSSProperties; side: "top" | "bottom" }>({
+    style: { position: "fixed", top: 0, left: 0, visibility: "hidden" }, side: placement,
+  });
+  const place = useCallback(() => {
+    const a = anchor.current, el = inner.current;
+    if (!a || !el) return;
+    const r = a.getBoundingClientRect();
+    const w = Math.max(el.offsetWidth, matchWidth ? r.width : 0), h = el.offsetHeight;
+    const vw = window.innerWidth, vh = window.innerHeight, m = 8;
+    const below = r.bottom + offset, above = r.top - h - offset;
+    let side = placement;
+    if (side === "bottom" && below + h > vh - m && above >= m) side = "top";
+    else if (side === "top" && above < m && below + h <= vh - m) side = "bottom";
+    let top = side === "bottom" ? below : above;
+    top = Math.max(m, Math.min(top, vh - h - m));
+    let left = align === "end" ? r.right - w : align === "center" ? r.left + r.width / 2 - w / 2 : r.left;
+    left = Math.max(m, Math.min(left, vw - w - m));
+    setPos({
+      side,
+      style: { position: "fixed", top, left, right: "auto", bottom: "auto", margin: 0, transform: "none", minWidth: matchWidth ? r.width : undefined },
+    });
+  }, [anchor, placement, align, matchWidth, offset]);
+  useLayoutEffect(() => { place(); }, [place]);
+  useEffect(() => {
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", place);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => place()) : null;
+    if (inner.current) ro?.observe(inner.current);
+    return () => { window.removeEventListener("scroll", place, true); window.removeEventListener("resize", place); ro?.disconnect(); };
+  }, [place]);
+  const setRef = (el: HTMLElement | null) => {
+    inner.current = el;
+    if (typeof ref === "function") ref(el); else if (ref) (ref as { current: HTMLElement | null }).current = el;
+  };
+  return (
+    <Portal>
+      {onDismiss && <div className="tw-scrim" onMouseDown={onDismiss} />}
+      {createElement(as, { ...rest, ref: setRef, "data-placement": pos.side, style: { ...style, ...pos.style, zIndex: 80 } }, children)}
+    </Portal>
+  );
+});

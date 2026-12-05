@@ -6,7 +6,7 @@ Number field with minus and plus buttons.
 
 ```tsx
 import { useState } from "react";
-import { Field, NumberInput } from "tidewater";
+import { Field, NumberInput } from "@psbailey/tidewater";
 
 export function NumberInputExample() {
   const [tries, setTries] = useState<number | null>(3);

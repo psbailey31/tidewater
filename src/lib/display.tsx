@@ -1,7 +1,9 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Avatar, Button } from "./core";
 import { Icon } from "./icons";
+import { useStrings } from "./strings";
+import { Floating } from "./a11y";
 
 export type Status = "running" | "queued" | "done" | "failed" | "paused" | "waiting" | "scheduled";
 const STATUS: Record<Status, { label: string; tone: string }> = {
@@ -22,10 +24,11 @@ export function StatusChip({ status, label }: { status: Status; label?: string }
 
 /** Removable tag. */
 export function Tag({ children, onRemove }: { children: ReactNode; onRemove?: () => void }) {
+  const str = useStrings();
   return (
     <span className="tw-tag">
       {children}
-      {onRemove && <button className="tw-tag__x" aria-label={`Remove ${typeof children === "string" ? children : "tag"}`} onClick={onRemove}><Icon name="x" size={12} /></button>}
+      {onRemove && <button className="tw-tag__x" aria-label={str.remove(typeof children === "string" ? children : "tag")} onClick={onRemove}><Icon name="x" size={12} /></button>}
     </span>
   );
 }
@@ -43,8 +46,10 @@ export function AvatarGroup({ names, max = 3 }: { names: string[]; max?: number 
 export const Divider = ({ label }: { label?: string }) =>
   label ? <div className="tw-divider tw-divider--label" role="separator"><span>{label}</span></div> : <hr className="tw-divider" />;
 
-export const Spinner = ({ size = "md", label = "Loading" }: { size?: "sm" | "md" | "lg"; label?: string }) =>
-  <span className={`tw-spinner tw-spinner--${size}`} role="status" aria-label={label} />;
+export function Spinner({ size = "md", label }: { size?: "sm" | "md" | "lg"; label?: string }) {
+  const str = useStrings();
+  return <span className={`tw-spinner tw-spinner--${size}`} role="status" aria-label={label ?? str.loading} />;
+}
 
 /** Placeholder block while content loads. */
 export const Skeleton = ({ width = "100%", height = 12, round }: { width?: number | string; height?: number; round?: boolean }) =>
@@ -88,12 +93,13 @@ export function PageTitle({ crumbs, title, subtitle, actions }: { crumbs?: strin
 }
 
 /** Error panel with a retry action. */
-export function ErrorState({ title = "Something went wrong", detail, onRetry }: { title?: string; detail?: string; onRetry?: () => void }) {
+export function ErrorState({ title, detail, onRetry }: { title?: string; detail?: string; onRetry?: () => void }) {
+  const str = useStrings();
   return (
     <div className="tw-empty tw-error" role="alert">
       <Icon name="error" size={20} className="tw-error__icon" />
-      <strong>{title}</strong>{detail}
-      {onRetry && <div style={{ marginTop: 12 }}><Button size="sm" onClick={onRetry}>Try again</Button></div>}
+      <strong>{title ?? str.somethingWrong}</strong>{detail}
+      {onRetry && <div style={{ marginTop: 12 }}><Button size="sm" onClick={onRetry}>{str.tryAgain}</Button></div>}
     </div>
   );
 }
@@ -102,11 +108,12 @@ export function ErrorState({ title = "Something went wrong", detail, onRetry }: 
 export function Tooltip({ text, children, side = "top" }: { text: string; children: ReactNode; side?: "top" | "bottom" }) {
   const id = useId();
   const [show, setShow] = useState(false);
+  const wrap = useRef<HTMLSpanElement>(null);
   return (
-    <span className="tw-tip" onMouseEnter={() => setShow(true)} onMouseLeave={() => setShow(false)}
+    <span ref={wrap} className="tw-tip" onMouseEnter={() => setShow(true)} onMouseLeave={() => setShow(false)}
       onFocus={() => setShow(true)} onBlur={() => setShow(false)} aria-describedby={show ? id : undefined}>
       {children}
-      {show && <span id={id} role="tooltip" className={`tw-tip__box tw-tip__box--${side}`}>{text}</span>}
+      {show && <Floating as="span" anchor={wrap} placement={side} align="center" offset={8} id={id} role="tooltip" className="tw-tip__box">{text}</Floating>}
     </span>
   );
 }

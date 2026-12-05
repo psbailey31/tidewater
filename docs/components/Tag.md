@@ -6,7 +6,7 @@ A removable token, for labels and filter values.
 
 ```tsx
 import { useState } from "react";
-import { Tag } from "tidewater";
+import { Tag } from "@psbailey/tidewater";
 
 export function TagExample() {
   const [tags, setTags] = useState(["finance", "daily"]);

@@ -10,8 +10,8 @@ Searchable single select.
 
 ```tsx
 import { useState } from "react";
-import { Combobox, Field } from "tidewater";
-import type { Option } from "tidewater";
+import { Combobox, Field } from "@psbailey/tidewater";
+import type { Option } from "@psbailey/tidewater";
 
 const PEOPLE: Option[] = [
   { value: "dana", label: "Dana Kim", description: "Ops lead" },
@@ -39,9 +39,9 @@ export function ComboboxExample() {
 | `options` (required) | `Option<T>[]` | – | { value, label, description?, disabled?, icon? }[] |
 | `value` (required) | `string \| null` | – | Selected option value, or null. |
 | `disabled` | `boolean` | – | Greys the control out and blocks interaction. |
-| `emptyText` | `string` | `No matches` | Shown when nothing matches the search. |
+| `emptyText` | `string` | – | Shown when nothing matches the search. |
 | `invalid` | `boolean` | – | Red border and aria-invalid. |
-| `placeholder` | `string` | `Select…` | Text shown while empty. |
+| `placeholder` | `string` | – | Text shown while empty. |
 
 ## Keyboard and accessibility
 

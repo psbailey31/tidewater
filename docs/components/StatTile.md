@@ -7,7 +7,7 @@ One number with a label and context line.
 ## Example
 
 ```tsx
-import { StatTile } from "tidewater";
+import { StatTile } from "@psbailey/tidewater";
 
 export function StatTileExample() {
   return (

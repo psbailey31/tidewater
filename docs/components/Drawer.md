@@ -6,7 +6,7 @@ A side panel for editing details without leaving the page.
 
 ```tsx
 import { useState } from "react";
-import { Button, Drawer, Field, Input } from "tidewater";
+import { Button, Drawer, Field, Input } from "@psbailey/tidewater";
 
 export function DrawerExample() {
   const [open, setOpen] = useState(false);

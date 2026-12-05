@@ -1,0 +1,35 @@
+# MultiLineChart
+
+Several lines on one scale, such as today against last week.
+
+## Example
+
+```tsx
+import { Legend, MultiLineChart, SERIES_COLORS } from "@psbailey/tidewater";
+
+export function MultiLineChartExample() {
+  const hours = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, "0")}:00`);
+  const wave = (k: number) => hours.map((_, i) => Math.round(20 + 18 * Math.sin((i - 6 + k) / 3.5) + (i % 5) * 2));
+  const series = [{ label: "Today", data: wave(0) }, { label: "Last Tuesday", data: wave(2) }, { label: "Median", data: wave(1).map((v) => v - 4) }];
+  return (
+    <>
+      <Legend items={series.map((s, i) => ({ label: s.label, color: SERIES_COLORS[i] }))} />
+      <MultiLineChart series={series} labels={["00", "06", "12", "18", "24"]} pointLabels={hours} title="Runs per hour" />
+    </>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `series` (required) | `Series[]` | – | { label, data, color? }[]. Colours default to --chart-1 … --chart-5. |
+| `format` | `((v: number) => string)` | `(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))` |  |
+| `labels` | `string[]` | – | Axis labels, spread evenly. |
+| `pointLabels` | `string[]` | – |  |
+| `title` | `string` | `Line chart` | Heading text. |
+
+## Keyboard and accessibility
+
+- Focus the chart and use Left and Right. The readout lists every series.

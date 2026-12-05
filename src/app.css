@@ -84,3 +84,8 @@ html, body, #root { margin: 0; min-height: 100%; }
 .usage__type { color: var(--accent-text); word-break: break-word; }
 .usage__list { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: 72ch; }
 @media (max-width: 900px) { .usage { grid-template-columns: 1fr; } .usage__nav { position: static; max-height: none; padding: 0; } }
+
+.usage__page--wide { max-width: none; }
+.doc-frame { border: 1px solid var(--line); border-radius: var(--r-panel); overflow: hidden; height: 300px; position: relative; transform: translateZ(0); }
+.doc-frame .tw-shell { min-height: 100%; height: 100%; }
+.doc-frame .tw-shell__side { height: 100%; }

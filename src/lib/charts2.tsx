@@ -1,0 +1,211 @@
+import { useId, useMemo, useState } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
+
+/* Shared geometry with charts.tsx. */
+const W = 480, H = 200, P = { l: 34, r: 8, t: 10, b: 22 };
+const ih = H - P.t - P.b;
+const xAt = (i: number, n: number) => P.l + (i / Math.max(n - 1, 1)) * (W - P.l - P.r);
+export const SERIES_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
+const tick = (v: number) => (v >= 10000 ? `${Math.round(v / 1000)}k` : v >= 1000 ? `${(v / 1000).toFixed(1)}k` : `${Math.round(v)}`);
+const fmt = (v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1));
+
+export type Series = { label: string; data: number[]; color?: string };
+
+function YGrid({ max }: { max: number }) {
+  return (
+    <g>
+      {[0, 0.5, 1].map((f) => {
+        const y = P.t + (1 - f) * ih;
+        return (
+          <g key={f}>
+            <line className="tw-grid" x1={P.l} x2={W - P.r} y1={y} y2={y} />
+            <text x={P.l - 6} y={y + 3} textAnchor="end">{tick(max * f)}</text>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+function XLabels({ labels, n, band }: { labels?: string[]; n: number; band?: boolean }) {
+  if (!labels) return null;
+  const step = (W - P.l - P.r) / n;
+  return (
+    <g>
+      {labels.map((l, i) => {
+        const x = band ? P.l + step * (i * (n / labels.length) + 0.5) : xAt(Math.round(i * ((n - 1) / Math.max(labels.length - 1, 1))), n);
+        return <text key={i} x={x} y={H - 6} textAnchor={band ? "middle" : i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"}>{l}</text>;
+      })}
+    </g>
+  );
+}
+
+/* Hover/keyboard readout listing every series at one point. */
+function MultiFrame({ n, title, rows, pointLabels, band, children }: {
+  n: number; title: string; rows: (i: number) => { label: string; value: string; color: string }[];
+  pointLabels?: string[]; band?: boolean; children: ReactNode;
+}) {
+  const [i, setI] = useState<number | null>(null);
+  const step = (W - P.l - P.r) / (band ? n : Math.max(n - 1, 1));
+  const cx = (k: number) => (band ? P.l + step * (k + 0.5) : xAt(k, n));
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); setI((c) => Math.min(n - 1, (c ?? -1) + 1)); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); setI((c) => Math.max(0, (c ?? n) - 1)); }
+    else if (e.key === "Escape") setI(null);
+  };
+  const name = i !== null ? pointLabels?.[i] ?? `#${i + 1}` : "";
+  const list = i !== null ? rows(i) : [];
+  return (
+    <div className="tw-chartwrap" tabIndex={0} role="group" aria-label={`${title}. Use left and right arrows to read values.`}
+      onKeyDown={onKey} onBlur={() => setI(null)} onMouseLeave={() => setI(null)}>
+      <svg className="tw-chart" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        {children}
+        {i !== null && <line className="tw-chart__guide" x1={cx(i)} x2={cx(i)} y1={P.t} y2={H - P.b} />}
+        {Array.from({ length: n }, (_, k) => (
+          <rect key={k} x={cx(k) - step / 2} y={0} width={step} height={H} fill="transparent" onMouseEnter={() => setI(k)} />
+        ))}
+      </svg>
+      {i !== null && (
+        <div className="tw-chart-tip tw-chart-tip--multi" style={{ left: `${(cx(i) / W) * 100}%`, top: "8%" }}>
+          <span>{name}</span>
+          {list.map((r) => <div key={r.label} className="tw-chart-tip__row"><i style={{ background: r.color }} />{r.label}<strong className="tw-num">{r.value}</strong></div>)}
+        </div>
+      )}
+      <span className="tw-sr" aria-live="polite">{i !== null ? `${name}: ${list.map((r) => `${r.label} ${r.value}`).join(", ")}` : ""}</span>
+    </div>
+  );
+}
+
+/** Several lines on one scale. Up to 5 series get distinct colours from --chart-1 … --chart-5. */
+export function MultiLineChart({ series, labels, pointLabels, format = fmt, title = "Line chart" }: {
+  series: Series[]; labels?: string[]; pointLabels?: string[]; format?: (v: number) => string; title?: string;
+}) {
+  const n = Math.max(...series.map((s) => s.data.length), 1);
+  const max = Math.max(...series.flatMap((s) => s.data), 1);
+  const y = (v: number) => H - P.b - (v / max) * ih;
+  return (
+    <MultiFrame n={n} title={title} pointLabels={pointLabels}
+      rows={(i) => series.map((s, k) => ({ label: s.label, value: format(s.data[i] ?? 0), color: s.color ?? SERIES_COLORS[k % 5] }))}>
+      <YGrid max={max} />
+      <XLabels labels={labels} n={n} />
+      {series.map((s, k) => (
+        <path key={s.label} fill="none" stroke={s.color ?? SERIES_COLORS[k % 5]} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round"
+          d={s.data.map((v, i) => `${i ? "L" : "M"}${xAt(i, n).toFixed(1)},${y(v).toFixed(1)}`).join(" ")} />
+      ))}
+    </MultiFrame>
+  );
+}
+
+/** Bars split into parts, one colour per series. Good for done / retried / failed per day. */
+export function StackedBarChart({ series, labels, format = fmt, title = "Stacked bar chart" }: {
+  series: Series[]; labels: string[]; format?: (v: number) => string; title?: string;
+}) {
+  const n = labels.length;
+  const totals = labels.map((_, i) => series.reduce((s, x) => s + (x.data[i] ?? 0), 0));
+  const max = Math.max(...totals, 1);
+  const step = (W - P.l - P.r) / n, bw = step * 0.6;
+  return (
+    <MultiFrame n={n} title={title} pointLabels={labels} band
+      rows={(i) => [...series.map((s, k) => ({ label: s.label, value: format(s.data[i] ?? 0), color: s.color ?? SERIES_COLORS[k % 5] })),
+        { label: "Total", value: format(totals[i]), color: "transparent" }]}>
+      <YGrid max={max} />
+      <XLabels labels={labels} n={n} band />
+      {labels.map((_, i) => {
+        let acc = 0;
+        return (
+          <g key={i}>
+            {series.map((s, k) => {
+              const v = s.data[i] ?? 0, h = (v / max) * ih;
+              const yTop = H - P.b - ((acc + v) / max) * ih;
+              acc += v;
+              return h > 0 ? <rect key={k} x={P.l + step * i + (step - bw) / 2} y={yTop} width={bw} height={Math.max(h - 1, 0.5)} fill={s.color ?? SERIES_COLORS[k % 5]} /> : null;
+            })}
+          </g>
+        );
+      })}
+    </MultiFrame>
+  );
+}
+
+/* ---------- CalendarHeatmap ---------- */
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** One square per day for the last `weeks` weeks, darker for higher values. Weeks start on Monday. */
+export function CalendarHeatmap({ values, weeks = 26, end = new Date(), label = "Activity", format = (v: number) => `${v}`, locale }: {
+  /** Keyed by "YYYY-MM-DD". */
+  values: Record<string, number>; weeks?: number; end?: Date; label?: string; format?: (v: number) => string; locale?: string;
+}) {
+  const [hover, setHover] = useState<{ d: Date; v: number } | null>(null);
+  const days = useMemo(() => {
+    const last = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+    const offset = (last.getDay() + 6) % 7; // Monday = 0
+    const start = new Date(last); start.setDate(last.getDate() - offset - (weeks - 1) * 7);
+    return Array.from({ length: weeks * 7 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return d; }).filter((d) => d <= last);
+  }, [end, weeks]);
+  const nums = days.map((d) => values[iso(d)] ?? 0).filter((v) => v > 0).sort((a, b) => a - b);
+  const q = (p: number) => nums[Math.floor(p * (nums.length - 1))] ?? 0;
+  const cuts = [q(0.25), q(0.5), q(0.75)];
+  const level = (v: number) => (v <= 0 ? 0 : v <= cuts[0] ? 1 : v <= cuts[1] ? 2 : v <= cuts[2] ? 3 : 4);
+  const C = 12, G = 3, top = 14, left = 22;
+  const wdays = ["Mon", "", "Wed", "", "Fri", "", ""];
+  return (
+    <div className="tw-heatmap">
+      <svg width={left + weeks * (C + G)} height={top + 7 * (C + G)} role="img" aria-label={`${label}, last ${weeks} weeks`}>
+        {days.map((d, i) => {
+          const w = Math.floor(i / 7), r = i % 7, v = values[iso(d)] ?? 0;
+          return (
+            <g key={i}>
+              {r === 0 && d.getDate() <= 7 && <text x={left + w * (C + G)} y={10} className="tw-heatmap__month">{d.toLocaleDateString(locale, { month: "short" })}</text>}
+              <rect x={left + w * (C + G)} y={top + r * (C + G)} width={C} height={C} rx={2} className={`tw-heatmap__cell tw-heatmap__cell--${level(v)}`}
+                onMouseEnter={() => setHover({ d, v })} onMouseLeave={() => setHover(null)} />
+            </g>
+          );
+        })}
+        {wdays.map((w, r) => w && <text key={r} x={0} y={top + r * (C + G) + 10} className="tw-heatmap__month">{w}</text>)}
+      </svg>
+      <div className="tw-heatmap__foot">
+        <span className="tw-sub" aria-live="polite">{hover ? `${hover.d.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" })}: ${format(hover.v)}` : "\u00a0"}</span>
+        <span className="tw-heatmap__legend" aria-hidden="true">Less {[0, 1, 2, 3, 4].map((l) => <i key={l} className={`tw-heatmap__cell--${l}`} />)} More</span>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Gauge ---------- */
+/** Half-circle dial for one value against a limit. Turns warn and bad at the thresholds you give. */
+export function Gauge({ value, max = 100, label, warnAt, badAt, format = (v: number) => `${Math.round(v)}%`, size = 180 }: {
+  value: number; max?: number; label: string; warnAt?: number; badAt?: number; format?: (v: number) => string; size?: number;
+}) {
+  const id = useId();
+  const f = Math.min(1, Math.max(0, value / max));
+  const tone = badAt !== undefined && value >= badAt ? "bad" : warnAt !== undefined && value >= warnAt ? "warn" : "accent";
+  const r = 70, c = Math.PI * r;
+  return (
+    <figure className="tw-gauge" style={{ width: size }} role="meter" aria-labelledby={id} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max} aria-valuetext={format(value)}>
+      <svg viewBox="0 0 180 100" width={size} aria-hidden="true">
+        <path d="M20 90 A70 70 0 0 1 160 90" className="tw-gauge__track" />
+        <path d="M20 90 A70 70 0 0 1 160 90" className={`tw-gauge__bar tw-gauge__bar--${tone}`} strokeDasharray={`${f * c} ${c}`} />
+      </svg>
+      <div className="tw-gauge__value tw-num">{format(value)}</div>
+      <figcaption id={id} className="tw-sub">{label}</figcaption>
+    </figure>
+  );
+}
+
+/* ---------- Meter ---------- */
+/** A value against a range with marked thresholds, such as storage or quota. Use Progress for task completion. */
+export function Meter({ value, max = 100, label, warnAt, badAt, format = (v: number) => `${v} / ${max}` }: {
+  value: number; max?: number; label: string; warnAt?: number; badAt?: number; format?: (v: number) => string;
+}) {
+  const id = useId();
+  const pct = Math.min(100, Math.max(0, (value / max) * 100));
+  const tone = badAt !== undefined && value >= badAt ? "bad" : warnAt !== undefined && value >= warnAt ? "warn" : "ok";
+  return (
+    <div className="tw-field">
+      <div className="tw-slider__head"><span id={id} className="tw-label">{label}</span><span className="tw-sub tw-num">{format(value)}</span></div>
+      <div className="tw-meter" role="meter" aria-labelledby={id} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max} aria-valuetext={format(value)}>
+        <span className={`tw-meter__bar tw-meter__bar--${tone}`} style={{ width: `${pct}%` }} />
+        {[warnAt, badAt].filter((t): t is number => t !== undefined).map((t) => <i key={t} className="tw-meter__mark" style={{ left: `${(t / max) * 100}%` }} />)}
+      </div>
+    </div>
+  );
+}

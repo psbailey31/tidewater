@@ -5,7 +5,7 @@ A panel saying something failed to load, with Try again.
 ## Example
 
 ```tsx
-import { ErrorState, useToast } from "tidewater";
+import { ErrorState, useToast } from "@psbailey/tidewater";
 
 export function ErrorStateExample() {
   const toast = useToast();
@@ -19,7 +19,7 @@ export function ErrorStateExample() {
 |---|---|---|---|
 | `detail` | `string` | – | What went wrong, in one sentence. |
 | `onRetry` | `(() => void)` | – | Shows a Try again button. |
-| `title` | `string` | `Something went wrong` | Heading text. |
+| `title` | `string` | – | Heading text. |
 
 ## Keyboard and accessibility
 

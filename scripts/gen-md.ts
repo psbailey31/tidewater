@@ -7,10 +7,10 @@ import type { Meta, PropsJson } from "../src/docs/snippet.ts";
 
 const root = resolve(import.meta.dirname, "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
-const META = { ...JSON.parse(read("src/docs/meta-a.json")), ...JSON.parse(read("src/docs/meta-b.json")) } as Record<string, Meta>;
+const META = { ...JSON.parse(read("src/docs/meta-a.json")), ...JSON.parse(read("src/docs/meta-b.json")), ...JSON.parse(read("src/docs/meta-c.json")) } as Record<string, Meta>;
 const PROPS = JSON.parse(read("src/docs/props.json")) as PropsJson;
 const LIB = libNamesFrom(PROPS);
-const GROUPS = ["Setup", "Actions", "Forms", "Pickers", "Display", "Feedback", "Navigation", "Overlays", "Data", "Charts"];
+const GROUPS = ["Setup", "Actions", "Forms", "Pickers", "Display", "Feedback", "Navigation", "Layout", "Overlays", "Data", "Data sets", "Charts", "Templates"];
 
 const cell = (s: string) => s.replace(/\|/g, "\\|").replace(/\n/g, " ");
 const outDir = join(root, "docs/components");
@@ -22,7 +22,7 @@ for (const [name, m] of Object.entries(META)) {
   if (m.when) out.push(`**Use it for:** ${m.when}`, "");
   if (m.instead) out.push(`**Use something else:** ${m.instead}`, "");
   out.push("## Example", "", "```tsx", fullSnippet(read(`src/docs/examples/${m.file}.tsx`), name, LIB), "```", "");
-  for (const c of m.propsOf ?? [name]) {
+  for (const c of m.template ? [] : m.propsOf ?? [name]) {
     const rows = rowsFor(c, m, PROPS, META);
     out.push(`## ${(m.propsOf?.length ?? 1) > 1 ? `${c} props` : "Props"}`, "");
     if (!rows.length) { out.push("No props of its own. Accepts the native element's attributes.", ""); continue; }

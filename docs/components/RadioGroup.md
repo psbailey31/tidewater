@@ -8,7 +8,7 @@ One choice from a short list, as a fieldset with a legend.
 
 ```tsx
 import { useState } from "react";
-import { RadioGroup } from "tidewater";
+import { RadioGroup } from "@psbailey/tidewater";
 
 export function RadioGroupExample() {
   const [trigger, setTrigger] = useState("schedule");

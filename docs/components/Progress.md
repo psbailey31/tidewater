@@ -5,7 +5,7 @@ A bar showing how far something has got.
 ## Example
 
 ```tsx
-import { Progress } from "tidewater";
+import { Progress } from "@psbailey/tidewater";
 
 export function ProgressExample() {
   return (
@@ -22,5 +22,5 @@ export function ProgressExample() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `value` (required) | `number` | – | 0 to 100. |
-| `label` | `string` | `Loading` | Accessible name. |
+| `label` | `string` | – | Accessible name. |
 | `tone` | `"accent" \| "ok" \| "warn" \| "bad"` | `accent` | bad or warn near a limit. |

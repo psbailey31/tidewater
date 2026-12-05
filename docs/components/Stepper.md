@@ -6,7 +6,7 @@ Progress through a multi-step flow, like a setup wizard.
 
 ```tsx
 import { useState } from "react";
-import { Stepper } from "tidewater";
+import { Stepper } from "@psbailey/tidewater";
 
 export function StepperExample() {
   const [step, setStep] = useState(1);

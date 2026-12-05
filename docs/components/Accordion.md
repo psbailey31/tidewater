@@ -5,7 +5,7 @@ Sections that expand and collapse.
 ## Example
 
 ```tsx
-import { Accordion } from "tidewater";
+import { Accordion } from "@psbailey/tidewater";
 
 export function AccordionExample() {
   return (

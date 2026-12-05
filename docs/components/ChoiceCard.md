@@ -8,7 +8,7 @@ A large selectable option with a title and description.
 
 ```tsx
 import { useState } from "react";
-import { ChoiceCard } from "tidewater";
+import { ChoiceCard } from "@psbailey/tidewater";
 
 export function ChoiceCardExample() {
   const [plan, setPlan] = useState("daily");

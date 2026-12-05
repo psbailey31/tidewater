@@ -2,6 +2,8 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import { Icon } from "./icons";
 import { useEscape } from "./a11y";
+import { useStrings } from "./strings";
+import { Floating } from "./a11y";
 
 export type Option<T extends string = string> = { value: T; label: string; description?: string; disabled?: boolean; icon?: ReactNode };
 
@@ -18,13 +20,13 @@ function useListNav<T extends string>(items: Option<T>[], open: boolean) {
   return { active, setActive, move };
 }
 
-function List<T extends string>({ id, items, active, setActive, onPick, selected, empty }: {
-  id: string; items: Option<T>[]; active: number; setActive: (i: number) => void; onPick: (o: Option<T>) => void; selected: (v: T) => boolean; empty: string;
+function List<T extends string>({ id, items, active, setActive, onPick, selected, empty, anchor }: {
+  anchor: React.RefObject<HTMLElement | null>; id: string; items: Option<T>[]; active: number; setActive: (i: number) => void; onPick: (o: Option<T>) => void; selected: (v: T) => boolean; empty: string;
 }) {
   const ref = useRef<HTMLUListElement>(null);
   useEffect(() => { ref.current?.querySelector(`[data-i="${active}"]`)?.scrollIntoView({ block: "nearest" }); }, [active]);
   return (
-    <ul ref={ref} id={id} role="listbox" className="tw-dd__menu tw-dd__menu--bottom tw-combo__list">
+    <Floating as="ul" anchor={anchor} matchWidth ref={ref} id={id} role="listbox" className="tw-dd__menu tw-combo__list">
       {items.length === 0 && <li className="tw-combo__empty">{empty}</li>}
       {items.map((o, i) => (
         <li key={o.value} id={`${id}-${i}`} data-i={i} role="option" aria-selected={selected(o.value)} aria-disabled={o.disabled || undefined}
@@ -35,19 +37,23 @@ function List<T extends string>({ id, items, active, setActive, onPick, selected
           {selected(o.value) && <Icon name="check" size={14} className="tw-menu__check" />}
         </li>
       ))}
-    </ul>
+    </Floating>
   );
 }
 
 /** Searchable single select. Type to filter, arrows to move, Enter to choose, Esc to close. */
-export function Combobox<T extends string>({ options, value, onChange, placeholder = "Select…", label, disabled, invalid, emptyText = "No matches" }: {
+export function Combobox<T extends string>({ options, value, onChange, placeholder, label, disabled, invalid, emptyText }: {
   options: Option<T>[]; value: T | null; onChange: (v: T | null) => void; placeholder?: string; label: string;
   disabled?: boolean; invalid?: boolean; emptyText?: string;
 }) {
+  const str = useStrings();
+  placeholder = placeholder ?? str.select;
+  emptyText = emptyText ?? str.noMatches;
   const id = useId();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const field = useRef<HTMLDivElement>(null);
   const current = options.find((o) => o.value === value);
   const items = useMemo(() => options.filter((o) => match(o, q)), [options, q]);
   const { active, setActive, move } = useListNav(items, open);
@@ -61,7 +67,7 @@ export function Combobox<T extends string>({ options, value, onChange, placehold
   };
   return (
     <div className={`tw-combo${disabled ? " is-disabled" : ""}`}>
-      <div className="tw-combo__field" aria-invalid={invalid || undefined} onMouseDown={(e) => { if (e.target !== input.current) { e.preventDefault(); input.current?.focus(); setOpen(true); } }}>
+      <div ref={field} className="tw-combo__field" aria-invalid={invalid || undefined} onMouseDown={(e) => { if (e.target !== input.current) { e.preventDefault(); input.current?.focus(); setOpen(true); } }}>
         {current?.icon && !q && <span className="tw-menu__icon">{current.icon}</span>}
         <input ref={input} role="combobox" aria-label={label} aria-expanded={open} aria-controls={id} aria-autocomplete="list" disabled={disabled}
           aria-activedescendant={open && items[active] ? `${id}-${active}` : undefined}
@@ -69,22 +75,25 @@ export function Combobox<T extends string>({ options, value, onChange, placehold
           onFocus={() => setOpen(true)} onBlur={close} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onKeyDown={onKey}
           style={current && !q ? { ["--ph" as string]: "var(--text)" } : undefined} />
         {value !== null && !disabled
-          ? <button type="button" className="tw-combo__btn" aria-label="Clear" onMouseDown={(e) => { e.preventDefault(); onChange(null); }}><Icon name="x" size={12} /></button>
+          ? <button type="button" className="tw-combo__btn" aria-label={str.clear} onMouseDown={(e) => { e.preventDefault(); onChange(null); }}><Icon name="x" size={12} /></button>
           : <Icon name="chevrons-up-down" size={14} className="tw-combo__chev" />}
       </div>
-      {open && <List id={id} items={items} active={active} setActive={setActive} onPick={pick} selected={(v) => v === value} empty={emptyText} />}
+      {open && <List anchor={field} id={id} items={items} active={active} setActive={setActive} onPick={pick} selected={(v) => v === value} empty={emptyText} />}
     </div>
   );
 }
 
 /** Multi select shown as removable tags inside the field. Backspace on an empty field removes the last tag. */
-export function MultiSelect<T extends string>({ options, value, onChange, placeholder = "Add…", label, disabled, max }: {
+export function MultiSelect<T extends string>({ options, value, onChange, placeholder, label, disabled, max }: {
   options: Option<T>[]; value: T[]; onChange: (v: T[]) => void; placeholder?: string; label: string; disabled?: boolean; max?: number;
 }) {
+  const str = useStrings();
+  placeholder = placeholder ?? str.add;
   const id = useId();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const field = useRef<HTMLDivElement>(null);
   const items = useMemo(() => options.filter((o) => match(o, q)), [options, q]);
   const { active, setActive, move } = useListNav(items, open);
   const full = max !== undefined && value.length >= max;
@@ -108,7 +117,7 @@ export function MultiSelect<T extends string>({ options, value, onChange, placeh
           const o = options.find((x) => x.value === v);
           return (
             <span key={v} className="tw-tag">{o?.label ?? v}
-              <button type="button" className="tw-tag__x" aria-label={`Remove ${o?.label ?? v}`} disabled={disabled}
+              <button type="button" className="tw-tag__x" aria-label={str.remove(o?.label ?? v)} disabled={disabled}
                 onMouseDown={(e) => { e.preventDefault(); onChange(value.filter((x) => x !== v)); }}><Icon name="x" size={12} /></button>
             </span>
           );
@@ -118,8 +127,8 @@ export function MultiSelect<T extends string>({ options, value, onChange, placeh
           className="tw-combo__input" placeholder={value.length ? "" : placeholder} value={q}
           onFocus={() => setOpen(true)} onBlur={() => setOpen(false)} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onKeyDown={onKey} />
       </div>
-      {open && <List id={id} items={items.map((o) => (full && !value.includes(o.value) ? { ...o, disabled: true } : o))}
-        active={active} setActive={setActive} onPick={toggle} selected={(v) => value.includes(v)} empty="No matches" />}
+      {open && <List anchor={field} id={id} items={items.map((o) => (full && !value.includes(o.value) ? { ...o, disabled: true } : o))}
+        active={active} setActive={setActive} onPick={toggle} selected={(v) => value.includes(v)} empty={str.noMatches} />}
     </div>
   );
 }

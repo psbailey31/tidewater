@@ -5,7 +5,7 @@ Comparing a few categories.
 ## Example
 
 ```tsx
-import { BarChart } from "tidewater";
+import { BarChart } from "@psbailey/tidewater";
 
 export function BarChartExample() {
   const week = [312, 298, 340, 355, 301, 120, 96];
@@ -23,3 +23,4 @@ export function BarChartExample() {
 | `labels` | `string[]` | – | Axis labels, spread evenly. |
 | `pointLabels` | `string[]` | – | Name of each point, e.g. hours or dates. Falls back to the point number. |
 | `title` | `string` | – | Accessible name of the chart. |
+| `yAxis` | `boolean` | – | Value labels on the left edge. On by default. |

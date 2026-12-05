@@ -6,7 +6,7 @@ A field that opens a Calendar. Shows the date in the user's locale.
 
 ```tsx
 import { useState } from "react";
-import { DatePicker, Field } from "tidewater";
+import { DatePicker, Field } from "@psbailey/tidewater";
 
 export function DatePickerExample() {
   const [start, setStart] = useState<Date | null>(null);
@@ -26,4 +26,4 @@ export function DatePickerExample() {
 | `locale` | `string` | – | BCP 47 tag, for example en-IE. Defaults to the browser's. |
 | `max` | `Date` | – | Latest pickable date. |
 | `min` | `Date` | – | Earliest pickable date. |
-| `placeholder` | `string` | `Pick a date` | Text shown while empty. |
+| `placeholder` | `string` | – | Text shown while empty. |

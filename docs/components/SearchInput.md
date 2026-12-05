@@ -6,7 +6,7 @@ Text field with a search icon, an optional shortcut hint and a clear button.
 
 ```tsx
 import { useState } from "react";
-import { SearchInput } from "tidewater";
+import { SearchInput } from "@psbailey/tidewater";
 
 export function SearchInputExample() {
   const [q, setQ] = useState("");
