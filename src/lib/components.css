@@ -990,3 +990,17 @@ img.tw-flag { object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
 /* Stale widgets dim, so out-of-date numbers don't read as current. */
 .tw-gridw__body { transition: opacity .3s, filter .3s; }
 .tw-gridw:has(.tw-gridw__head .tw-fresh.is-stale) .tw-gridw__body { opacity: .55; filter: grayscale(.6); }
+
+/* ---------- 0.12: zoom, limits, toggle legend, stacked area ---------- */
+.tw-chartwrap.is-zoomable .tw-chart { cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.tw-chart__brush { fill: var(--accent); fill-opacity: .14; stroke: var(--accent); stroke-width: 1; pointer-events: none; }
+.tw-chart__limit line { stroke: var(--bad); stroke-width: 1.25; stroke-dasharray: 8 3 2 3; }
+.tw-chart__limit text { fill: var(--text); font-size: 10px; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.tw-chart__limit--ok line { stroke: var(--ok); } .tw-chart__limit--warn line { stroke: var(--warn); } .tw-chart__limit--accent line { stroke: var(--accent); }
+.tw-chart__band { stroke: var(--surface); stroke-width: 1; stroke-linejoin: round; fill-opacity: .9; }
+.tw-legend--toggle { gap: 4px 8px; margin-bottom: 6px; }
+.tw-legend__btn { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border: 1px solid var(--line); border-radius: var(--r-control); background: transparent; color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
+.tw-legend__btn:hover { background: var(--hover, var(--line)); }
+.tw-legend__btn:focus-visible { outline: none; box-shadow: var(--ring); }
+.tw-legend__btn i { width: 9px; height: 9px; border-radius: 2px; border: 2px solid; box-sizing: border-box; flex: none; }
+.tw-legend__btn[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }

@@ -1,16 +1,63 @@
 import { useId } from "react";
 import type { KeyboardEvent, ReactElement, ReactNode } from "react";
 import { describeParts, describeSeries } from "./summary";
-import { ChartMarkerLines, describeMarkers, useResolvedMarkers, useSyncedIndex } from "./chartgroup";
-import type { ChartMarker } from "./chartgroup";
+import { BrushRect, ChartMarkerLines, describeMarkers, useBrush, useResolvedMarkers, useSyncedIndex } from "./chartgroup";
+import type { ChartMarker, ChartZoomProps } from "./chartgroup";
 import { useTweened } from "./live";
 /* Dependency-free SVG charts. All colours come from CSS variables. */
 const W = 480, H = 200, P = { l: 34, r: 8, t: 10, b: 22 };
 
-const scale = (data: number[], h = H - P.t - P.b) => {
-  const max = Math.max(...data, 1);
+const scale = (data: number[], h = H - P.t - P.b, top = 0) => {
+  const max = Math.max(...data, top, 1);
   return data.map((v) => (v / max) * h);
 };
+
+/** A limit drawn across a chart, such as an SLO or a quota. */
+export type ChartThreshold = {
+  value: number;
+  label: string;
+  /** "max" (default): the value should stay below the line. "min": it should stay above. */
+  kind?: "max" | "min";
+  tone?: "accent" | "ok" | "warn" | "bad";
+};
+export type ChartLimitProps = {
+  /** Limit lines, such as an SLO: [{ value: 99.9, label: "SLO", kind: "min" }]. The scale grows to include them, and the summary says where they were breached. */
+  thresholds?: ChartThreshold[];
+};
+/** The top of the scale: the biggest value or limit. */
+export const topOf = (values: number[], th?: ChartThreshold[]) => Math.max(...values, ...(th ?? []).map((t) => t.value), 1);
+
+/** @internal Dashed limit lines with a label. */
+export function ChartLimitLines({ thresholds, max, right = P.r }: { thresholds?: ChartThreshold[]; max: number; right?: number }) {
+  if (!thresholds?.length) return null;
+  return (
+    <g className="tw-chart__limits">
+      {thresholds.map((t, k) => {
+        const y = H - P.b - (t.value / max) * (H - P.t - P.b);
+        return (
+          <g key={`${t.label}-${k}`} className={`tw-chart__limit tw-chart__limit--${t.tone ?? "bad"}`}>
+            <line x1={P.l} x2={W - right} y1={y} y2={y} />
+            <text x={W - right - 4} y={y - 4} textAnchor="end">{t.label}</text>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+/** Text for the summary: where each limit was breached. `values` is what is compared (e.g. each point, or stacked totals). */
+export function describeLimits(th: ChartThreshold[] | undefined, valuesOf: number[] | ((t: ChartThreshold) => number[]), names: string[] | undefined, format: (v: number) => string) {
+  if (!th?.length) return "";
+  const parts = th.map((t) => {
+    const values = typeof valuesOf === "function" ? valuesOf(t) : valuesOf;
+    const bad = values.map((v, i) => ((t.kind === "min" ? v < t.value : v > t.value) ? i : -1)).filter((i) => i >= 0);
+    const nm = (i: number) => names?.[i] ?? `point ${i + 1}`;
+    const where = bad.length === 0 ? (t.kind === "min" ? "never fell below it" : "never went above it")
+      : `${t.kind === "min" ? "below it" : "above it"} at ${bad.slice(0, 3).map(nm).join(", ")}${bad.length > 3 ? ` and ${bad.length - 3} more` : ""}`;
+    return `${t.label} (${format(t.value)}): ${where}`;
+  });
+  return ` Limits: ${parts.join("; ")}.`;
+}
 const x = (i: number, n: number) => P.l + (i / Math.max(n - 1, 1)) * (W - P.l - P.r);
 
 const tick = (v: number) => (v >= 10000 ? `${Math.round(v / 1000)}k` : v >= 1000 ? `${(v / 1000).toFixed(1)}k` : `${Math.round(v)}`);
@@ -37,8 +84,8 @@ function Axes({ n, labels, max, band }: { n: number; labels?: string[]; max?: nu
   );
 }
 
-const linePath = (data: number[]) => {
-  const ys = scale(data).map((v) => H - P.b - v);
+const linePath = (data: number[], top = 0) => {
+  const ys = scale(data, undefined, top).map((v) => H - P.b - v);
   return ys.map((y, i) => `${i ? "L" : "M"}${x(i, data.length).toFixed(1)},${y.toFixed(1)}`).join(" ");
 };
 
@@ -62,7 +109,7 @@ export type ChartHoverProps = {
   markers?: ChartMarker[];
   /** When the data changes, lines and bars glide to the new values. On by default; off with reduced motion. */
   animate?: boolean;
-};
+} & ChartZoomProps;
 
 /* The summary line: visible caption or screen-reader-only text, linked with aria-describedby. */
 export function ChartSummary({ id, text, visible }: { id: string; text: string | null; visible: boolean }) {
@@ -71,8 +118,8 @@ export function ChartSummary({ id, text, visible }: { id: string; text: string |
 }
 const fmt = (v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1));
 
-function Frame({ n, data, yAt, title, pointLabels: pl, labels, format = fmt, summary, band, markers, children }: ChartHoverProps & {
-  n: number; data: number[]; yAt: (i: number) => number; labels?: string[]; band?: boolean; children: ReactNode;
+function Frame({ n, data, yAt, title, pointLabels: pl, labels, format = fmt, summary, band, markers, times, onZoom, thresholds, max, children }: ChartHoverProps & ChartLimitProps & {
+  n: number; data: number[]; yAt: (i: number) => number; labels?: string[]; band?: boolean; max?: number; children: ReactNode;
 }) {
   const cx = (k: number) => (band ? P.l + ((W - P.l - P.r) / n) * (k + 0.5) : x(k, n));
   const sid = useId();
@@ -80,10 +127,12 @@ function Frame({ n, data, yAt, title, pointLabels: pl, labels, format = fmt, sum
   // Shared with the other charts in a ChartGroup, so hovering one shows the same point on all.
   const { i, set: setI, remote } = useSyncedIndex(n, pointLabels);
   const marks = useResolvedMarkers(markers, n, pointLabels);
+  const brush = useBrush(n, { times, onZoom }, pointLabels);
   const text = summary === false ? null : typeof summary === "string" ? summary
-    : describeSeries(data, { name: title, pointLabels, format }) + describeMarkers(marks, pointLabels);
+    : describeSeries(data, { name: title, pointLabels, format }) + describeLimits(thresholds, data, pointLabels, format) + describeMarkers(marks, pointLabels);
   const step = (W - P.l - P.r) / (band ? n : Math.max(n - 1, 1));
   const onKey = (e: KeyboardEvent) => {
+    if (brush.key(e, i)) return;
     if (e.key === "ArrowRight") { e.preventDefault(); setI(Math.min(n - 1, (i ?? -1) + 1)); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); setI(Math.max(0, (i ?? n) - 1)); }
     else if (e.key === "Escape") setI(null);
@@ -91,15 +140,19 @@ function Frame({ n, data, yAt, title, pointLabels: pl, labels, format = fmt, sum
   const name = i !== null ? (pointLabels?.[i] ?? `#${i + 1}`) : "";
   const here = i !== null ? marks.filter((m) => m.index === i) : [];
   return (
-    <div className="tw-chartwrap" tabIndex={0} role="group" aria-label={`${title ?? "Chart"}. Use left and right arrows to read values.`} aria-describedby={text ? sid : undefined}
-      onKeyDown={onKey} onBlur={() => setI(null)} onMouseLeave={() => setI(null)}>
+    <div className={`tw-chartwrap${brush.enabled ? " is-zoomable" : ""}`} tabIndex={0} role="group"
+      aria-label={`${title ?? "Chart"}. Use left and right arrows to read values.${brush.enabled ? " Hold Shift with the arrows, then press Enter, to zoom into a range." : ""}`} aria-describedby={text ? sid : undefined}
+      onKeyDown={onKey} onBlur={() => setI(null)} onMouseLeave={() => setI(null)} onDoubleClick={brush.out}>
       <svg className="tw-chart" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
         {children}
+        {max ? <ChartLimitLines thresholds={thresholds} max={max} /> : null}
         <ChartMarkerLines markers={marks} x={cx} top={P.t} bottom={H - P.b} width={W} />
+        <BrushRect sel={brush.sel} cx={cx} step={step} band={band} top={P.t} bottom={H - P.b} />
         {i !== null && !band && <line className="tw-chart__guide" x1={cx(i)} x2={cx(i)} y1={P.t} y2={H - P.b} />}
         {i !== null && <circle className="tw-chart__dot" cx={cx(i)} cy={yAt(i)} r={3.5} />}
         {Array.from({ length: n }, (_, k) => (
-          <rect key={k} x={cx(k) - step / 2} y={0} width={step} height={H} fill="transparent" onMouseEnter={() => setI(k)} />
+          <rect key={k} x={cx(k) - step / 2} y={0} width={step} height={H} fill="transparent"
+            onMouseEnter={() => { setI(k); brush.enter(k); }} onMouseDown={(e) => brush.down(e, k)} />
         ))}
       </svg>
       {i !== null && (
@@ -109,53 +162,57 @@ function Frame({ n, data, yAt, title, pointLabels: pl, labels, format = fmt, sum
         </div>
       )}
       <span className="tw-sr" aria-live="polite">{i !== null && !remote ? `${name}: ${format(data[i])}${here.length ? `. ${here.map((m) => m.label).join(", ")}` : ""}` : ""}</span>
+      <span className="tw-sr" aria-live="polite">{brush.status}</span>
       <ChartSummary id={sid} text={text} visible={summary === true || typeof summary === "string"} />
     </div>
   );
 }
 
-const yLine = (data: number[]) => { const hs = scale(data); return (i: number) => H - P.b - hs[i]; };
+const yLine = (data: number[], top = 0) => { const hs = scale(data, undefined, top); return (i: number) => H - P.b - hs[i]; };
 
 /* Values drawn on screen: they glide to new data. Readouts and summaries use the real values. */
 const useShown = (data: number[], animate?: boolean) => useTweened(data, animate === false ? 0 : 450);
 
-export function LineChart({ data, labels, ...hover }: { data: number[]; labels?: string[] } & ChartHoverProps) {
+export function LineChart({ data, labels, ...hover }: { data: number[]; labels?: string[] } & ChartHoverProps & ChartLimitProps) {
   const v = useShown(data, hover.animate);
+  const top = topOf(v, hover.thresholds);
   return (
-    <Frame n={data.length} data={data} yAt={yLine(v)} title="Line chart" labels={labels} {...hover}>
-      <Axes n={data.length} labels={labels} max={hover.yAxis === false ? undefined : Math.max(...v, 1)} />
-      <path d={linePath(v)} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+    <Frame n={data.length} data={data} yAt={yLine(v, top)} title="Line chart" labels={labels} max={top} {...hover}>
+      <Axes n={data.length} labels={labels} max={hover.yAxis === false ? undefined : top} />
+      <path d={linePath(v, top)} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
     </Frame>
   );
 }
 
-export function AreaChart({ data, labels, ...hover }: { data: number[]; labels?: string[] } & ChartHoverProps) {
+export function AreaChart({ data, labels, ...hover }: { data: number[]; labels?: string[] } & ChartHoverProps & ChartLimitProps) {
   const id = useId();
   const v = useShown(data, hover.animate);
-  const d = linePath(v);
+  const top = topOf(v, hover.thresholds);
+  const d = linePath(v, top);
   const last = x(data.length - 1, data.length), first = x(0, data.length);
   return (
-    <Frame n={data.length} data={data} yAt={yLine(v)} title="Area chart" labels={labels} {...hover}>
+    <Frame n={data.length} data={data} yAt={yLine(v, top)} title="Area chart" labels={labels} max={top} {...hover}>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="var(--accent)" stopOpacity=".32" />
           <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <Axes n={data.length} labels={labels} max={hover.yAxis === false ? undefined : Math.max(...v, 1)} />
+      <Axes n={data.length} labels={labels} max={hover.yAxis === false ? undefined : top} />
       <path d={`${d} L${last},${H - P.b} L${first},${H - P.b} Z`} fill={`url(#${id})`} />
       <path d={d} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" />
     </Frame>
   );
 }
 
-export function BarChart({ data, labels, highlight, ...hover }: { data: number[]; labels?: string[]; highlight?: number } & ChartHoverProps) {
+export function BarChart({ data, labels, highlight, ...hover }: { data: number[]; labels?: string[]; highlight?: number } & ChartHoverProps & ChartLimitProps) {
   const v = useShown(data, hover.animate);
-  const hs = scale(v);
+  const top = topOf(v, hover.thresholds);
+  const hs = scale(v, undefined, top);
   const step = (W - P.l - P.r) / data.length, bw = step * 0.62;
   return (
-    <Frame n={data.length} data={data} yAt={(i) => H - P.b - hs[i]} title="Bar chart" labels={labels} band {...hover}>
-      <Axes n={data.length} labels={labels} band max={hover.yAxis === false ? undefined : Math.max(...v, 1)} />
+    <Frame n={data.length} data={data} yAt={(i) => H - P.b - hs[i]} title="Bar chart" labels={labels} band max={top} {...hover}>
+      <Axes n={data.length} labels={labels} band max={hover.yAxis === false ? undefined : top} />
       {hs.map((h, i) => (
         <rect key={i} x={P.l + step * (i + 0.5) - bw / 2} y={H - P.b - h} width={bw} height={h} rx={2}
           fill="var(--accent)" opacity={highlight === undefined || highlight === i ? 1 : 0.35} />

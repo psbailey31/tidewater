@@ -1,6 +1,6 @@
 {
  "package": "@psbailey/tidewater",
- "version": "0.11.0",
+ "version": "0.12.0",
  "components": [
   {
    "name": "ThemeProvider",
@@ -3129,6 +3129,14 @@
     },
     {
      "component": "TideChart",
+     "name": "onZoom",
+     "type": "((zoom: ChartZoom) => void)",
+     "required": false,
+     "default": null,
+     "description": "Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on."
+    },
+    {
+     "component": "TideChart",
      "name": "pointLabels",
      "type": "string[]",
      "required": false,
@@ -3142,6 +3150,14 @@
      "required": false,
      "default": null,
      "description": "Plain-English description worked out from the data (\"rose 18% from 212 to 250, peaking on Tue\").\nAlways given to screen readers. true also shows it under the chart, a string replaces it, false turns it off."
+    },
+    {
+     "component": "TideChart",
+     "name": "times",
+     "type": "(string | number | Date)[]",
+     "required": false,
+     "default": null,
+     "description": "When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow."
     },
     {
      "component": "TideChart",
@@ -3216,6 +3232,14 @@
     },
     {
      "component": "LineChart",
+     "name": "onZoom",
+     "type": "((zoom: ChartZoom) => void)",
+     "required": false,
+     "default": null,
+     "description": "Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on."
+    },
+    {
+     "component": "LineChart",
      "name": "pointLabels",
      "type": "string[]",
      "required": false,
@@ -3229,6 +3253,22 @@
      "required": false,
      "default": null,
      "description": "Plain-English description worked out from the data (\"rose 18% from 212 to 250, peaking on Tue\").\nAlways given to screen readers. true also shows it under the chart, a string replaces it, false turns it off."
+    },
+    {
+     "component": "LineChart",
+     "name": "thresholds",
+     "type": "ChartThreshold[]",
+     "required": false,
+     "default": null,
+     "description": "Limit lines, such as an SLO: [{ value: 99.9, label: \"SLO\", kind: \"min\" }]. The scale grows to include them, and the summary says where they were breached."
+    },
+    {
+     "component": "LineChart",
+     "name": "times",
+     "type": "(string | number | Date)[]",
+     "required": false,
+     "default": null,
+     "description": "When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow."
     },
     {
      "component": "LineChart",
@@ -3303,6 +3343,14 @@
     },
     {
      "component": "AreaChart",
+     "name": "onZoom",
+     "type": "((zoom: ChartZoom) => void)",
+     "required": false,
+     "default": null,
+     "description": "Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on."
+    },
+    {
+     "component": "AreaChart",
      "name": "pointLabels",
      "type": "string[]",
      "required": false,
@@ -3316,6 +3364,22 @@
      "required": false,
      "default": null,
      "description": "Plain-English description worked out from the data (\"rose 18% from 212 to 250, peaking on Tue\").\nAlways given to screen readers. true also shows it under the chart, a string replaces it, false turns it off."
+    },
+    {
+     "component": "AreaChart",
+     "name": "thresholds",
+     "type": "ChartThreshold[]",
+     "required": false,
+     "default": null,
+     "description": "Limit lines, such as an SLO: [{ value: 99.9, label: \"SLO\", kind: \"min\" }]. The scale grows to include them, and the summary says where they were breached."
+    },
+    {
+     "component": "AreaChart",
+     "name": "times",
+     "type": "(string | number | Date)[]",
+     "required": false,
+     "default": null,
+     "description": "When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow."
     },
     {
      "component": "AreaChart",
@@ -3395,6 +3459,14 @@
     },
     {
      "component": "BarChart",
+     "name": "onZoom",
+     "type": "((zoom: ChartZoom) => void)",
+     "required": false,
+     "default": null,
+     "description": "Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on."
+    },
+    {
+     "component": "BarChart",
      "name": "pointLabels",
      "type": "string[]",
      "required": false,
@@ -3408,6 +3480,22 @@
      "required": false,
      "default": null,
      "description": "Plain-English description worked out from the data (\"rose 18% from 212 to 250, peaking on Tue\").\nAlways given to screen readers. true also shows it under the chart, a string replaces it, false turns it off."
+    },
+    {
+     "component": "BarChart",
+     "name": "thresholds",
+     "type": "ChartThreshold[]",
+     "required": false,
+     "default": null,
+     "description": "Limit lines, such as an SLO: [{ value: 99.9, label: \"SLO\", kind: \"min\" }]. The scale grows to include them, and the summary says where they were breached."
+    },
+    {
+     "component": "BarChart",
+     "name": "times",
+     "type": "(string | number | Date)[]",
+     "required": false,
+     "default": null,
+     "description": "When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow."
     },
     {
      "component": "BarChart",
@@ -4712,11 +4800,27 @@
     },
     {
      "component": "MultiLineChart",
+     "name": "legend",
+     "type": "boolean",
+     "required": false,
+     "default": null,
+     "description": "Shows a legend above the chart. Pressing a name hides or shows that series, and the scale, readout and summary follow. At least one series stays visible."
+    },
+    {
+     "component": "MultiLineChart",
      "name": "markers",
      "type": "ChartMarker[]",
      "required": false,
      "default": null,
      "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
+    },
+    {
+     "component": "MultiLineChart",
+     "name": "onZoom",
+     "type": "((zoom: ChartZoom) => void)",
+     "required": false,
+     "default": null,
+     "description": "Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on."
     },
     {
      "component": "MultiLineChart",
@@ -4733,6 +4837,22 @@
      "required": false,
      "default": null,
      "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+    },
+    {
+     "component": "MultiLineChart",
+     "name": "thresholds",
+     "type": "ChartThreshold[]",
+     "required": false,
+     "default": null,
+     "description": "Limit lines, such as an SLO: [{ value: 99.9, label: \"SLO\", kind: \"min\" }]. The scale grows to include them, and the summary says where they were breached."
+    },
+    {
+     "component": "MultiLineChart",
+     "name": "times",
+     "type": "(string | number | Date)[]",
+     "required": false,
+     "default": null,
+     "description": "When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow."
     },
     {
      "component": "MultiLineChart",
@@ -4793,6 +4913,14 @@
     },
     {
      "component": "StackedBarChart",
+     "name": "legend",
+     "type": "boolean",
+     "required": false,
+     "default": null,
+     "description": "Shows a legend above the chart. Pressing a name hides or shows that series, and the scale, readout and summary follow. At least one series stays visible."
+    },
+    {
+     "component": "StackedBarChart",
      "name": "markers",
      "type": "ChartMarker[]",
      "required": false,
@@ -4801,11 +4929,35 @@
     },
     {
      "component": "StackedBarChart",
+     "name": "onZoom",
+     "type": "((zoom: ChartZoom) => void)",
+     "required": false,
+     "default": null,
+     "description": "Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on."
+    },
+    {
+     "component": "StackedBarChart",
      "name": "summary",
      "type": "string | boolean",
      "required": false,
      "default": null,
      "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+    },
+    {
+     "component": "StackedBarChart",
+     "name": "thresholds",
+     "type": "ChartThreshold[]",
+     "required": false,
+     "default": null,
+     "description": "Limit lines, such as an SLO: [{ value: 99.9, label: \"SLO\", kind: \"min\" }]. The scale grows to include them, and the summary says where they were breached."
+    },
+    {
+     "component": "StackedBarChart",
+     "name": "times",
+     "type": "(string | number | Date)[]",
+     "required": false,
+     "default": null,
+     "description": "When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow."
     },
     {
      "component": "StackedBarChart",
@@ -6975,6 +7127,163 @@
     "Stale and failed states use an icon and words, not only colour.",
     "Only the change to stale or failed is announced, not every tick.",
     "The time is a <time> element with the exact date as a tooltip."
+   ]
+  },
+  {
+   "name": "StackedAreaChart",
+   "group": "Charts",
+   "summary": "Areas stacked on each other: the top edge is the total and each band is one series' share over time.",
+   "when": "Parts of a whole that changes over time, such as traffic by service. For a handful of days use StackedBarChart.",
+   "doc": "components/StackedAreaChart.md",
+   "imports": [
+    "StackedAreaChart"
+   ],
+   "example": "import { StackedAreaChart } from \"@psbailey/tidewater\";\n\nexport function StackedAreaChartExample() {\n  const hours = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, \"0\")}:00`);\n  const series = [\n    { label: \"Web\", data: hours.map((_, i) => Math.round(40 + 25 * Math.sin(i / 4))) },\n    { label: \"API\", data: hours.map((_, i) => Math.round(60 + 30 * Math.sin((i - 3) / 4))) },\n    { label: \"Batch\", data: hours.map((_, i) => (i > 1 && i < 6 ? 70 : 12)) },\n  ];\n  return <StackedAreaChart series={series} labels={[\"00\", \"06\", \"12\", \"18\", \"24\"]} pointLabels={hours} legend format={(v) => `${v} req/s`} title=\"Requests by service\" />;\n}",
+   "props": [
+    {
+     "component": "StackedAreaChart",
+     "name": "series",
+     "type": "Series[]",
+     "required": true,
+     "default": null,
+     "description": "{ label, data, color? }[]. Colours default to --chart-1 … --chart-5."
+    },
+    {
+     "component": "StackedAreaChart",
+     "name": "animate",
+     "type": "boolean",
+     "required": false,
+     "default": null,
+     "description": "When the data changes, the series glide to the new values. On by default; off with reduced motion."
+    },
+    {
+     "component": "StackedAreaChart",
+     "name": "format",
+     "type": "((v: number) => string)",
+     "required": false,
+     "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+     "description": ""
+    },
+    {
+     "component": "StackedAreaChart",
+     "name": "labels",
+     "type": "string[]",
+     "required": false,
+     "default": null,
+     "description": "Axis labels, spread evenly."
+    },
+    {
+     "component": "StackedAreaChart",
+     "name": "legend",
+     "type": "boolean",
+     "required": false,
+     "default": null,
+     "description": "Shows a legend above the chart. Pressing a name hides or shows that series; at least one stays visible."
+    },
+    {
+     "component": "StackedAreaChart",
+     "name": "markers",
+     "type": "ChartMarker[]",
+     "required": false,
+     "default": null,
+     "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
+    },
+    {
+     "component": "StackedAreaChart",
+     "name": "onZoom",
+     "type": "((zoom: ChartZoom) => void)",
+     "required": false,
+     "default": null,
+     "description": "Called with the first and last point selected. Turns zoom on."
+    },
+    {
+     "component": "StackedAreaChart",
+     "name": "pointLabels",
+     "type": "string[]",
+     "required": false,
+     "default": null,
+     "description": ""
+    },
+    {
+     "component": "StackedAreaChart",
+     "name": "summary",
+     "type": "string | boolean",
+     "required": false,
+     "default": null,
+     "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+    },
+    {
+     "component": "StackedAreaChart",
+     "name": "thresholds",
+     "type": "ChartThreshold[]",
+     "required": false,
+     "default": null,
+     "description": "Limit lines compared with the stacked total."
+    },
+    {
+     "component": "StackedAreaChart",
+     "name": "times",
+     "type": "(string | number | Date)[]",
+     "required": false,
+     "default": null,
+     "description": "When each point happened. Inside a ChartGroup, zooming sets the group's range."
+    },
+    {
+     "component": "StackedAreaChart",
+     "name": "title",
+     "type": "string",
+     "required": false,
+     "default": "Stacked area chart",
+     "description": "Heading text."
+    }
+   ],
+   "a11y": [
+    "Focus the chart and use Left and Right. The readout lists every series and the total.",
+    "The summary describes the total and how it splits."
+   ]
+  },
+  {
+   "name": "ChartLimits",
+   "group": "Charts",
+   "summary": "Limit lines, a second y-axis and a legend that hides series. They work on the line, area, bar and stacked charts.",
+   "when": "Use thresholds for an SLO, quota or budget. Use axis: \"right\" on a MultiLineChart series when its unit differs from the others, such as milliseconds against requests. Use legend when a chart has several series and people want to look at one.",
+   "instead": "Two charts in a ChartGroup read better than a second axis when the series are unrelated.",
+   "doc": "components/ChartLimits.md",
+   "imports": [
+    "LineChart",
+    "MultiLineChart"
+   ],
+   "example": "import { LineChart, MultiLineChart } from \"@psbailey/tidewater\";\n\nexport function ChartLimitsExample() {\n  const days = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"];\n  const latency = [182, 190, 176, 240, 210, 170, 168];\n  const requests = [12400, 13100, 12800, 9800, 11200, 6400, 5900];\n  return (\n    <>\n      <LineChart data={latency} labels={days} pointLabels={days} title=\"p95 latency (ms)\" format={(v) => `${v} ms`}\n        thresholds={[{ value: 200, label: \"SLO 200 ms\" }]} />\n      <MultiLineChart\n        series={[{ label: \"Latency (ms)\", data: latency }, { label: \"Requests\", data: requests, axis: \"right\" }]}\n        labels={days} pointLabels={days} legend title=\"Latency and traffic\" />\n    </>\n  );\n}",
+   "props": [],
+   "hooks": "thresholds={[{ value, label, kind?: \"max\" | \"min\", tone? }]}   on LineChart, AreaChart, BarChart, MultiLineChart, StackedBarChart, StackedAreaChart\nseries={[{ label, data, axis?: \"right\" }]}   on MultiLineChart\nlegend   on MultiLineChart, StackedBarChart, StackedAreaChart\n\nThe scale grows to include the limits. kind \"min\" means the value should stay above the line, as for an availability target. Limits use the left axis.",
+   "a11y": [
+    "Each limit appears in the chart summary, with the points where it was breached.",
+    "Limit lines are dashed and labelled, and right-axis series are dashed too, so neither depends on colour.",
+    "Legend entries are toggle buttons. A hidden series has a hollow swatch and a struck-through name."
+   ]
+  },
+  {
+   "name": "ChartZoom",
+   "group": "Charts",
+   "summary": "Drag across a chart to zoom into a range. Inside a ChartGroup the group's range changes, so linked charts follow.",
+   "when": "Time series where people look for a spike and then want the detail. Give each chart times, one per point, and filter your data with inRange.",
+   "instead": "Use RangeSelect alone when presets are enough.",
+   "doc": "components/ChartZoom.md",
+   "imports": [
+    "AreaChart",
+    "ChartGroup",
+    "LineChart",
+    "RangeSelect",
+    "inRange",
+    "useChartGroup"
+   ],
+   "example": "import { AreaChart, ChartGroup, LineChart, RangeSelect, inRange, useChartGroup } from \"@psbailey/tidewater\";\n\nfunction Zoomed() {\n  const group = useChartGroup();\n  const start = new Date(2026, 10, 1);\n  const days = Array.from({ length: 30 }, (_, i) => new Date(+start + i * 864e5));\n  const names = days.map((d) => `${d.getDate()} Nov`);\n  const runs = days.map((_, i) => 200 + Math.round(50 * Math.sin(i / 3)) + (i % 7 === 5 ? -60 : 0));\n  const fails = days.map((_, i) => 4 + ((i * 7) % 11));\n  const keep = days.map((d) => (group ? inRange(d, group.range) : true));\n  const pick = <T,>(xs: T[]) => (keep.some(Boolean) ? xs.filter((_, i) => keep[i]) : xs);\n  return (\n    <>\n      <p className=\"muted\">Drag across a chart to zoom, or focus it and press Shift and the arrow keys, then Enter. Both charts follow.</p>\n      <LineChart data={pick(runs)} pointLabels={pick(names)} times={pick(days)} title=\"Runs\" />\n      <AreaChart data={pick(fails)} pointLabels={pick(names)} times={pick(days)} title=\"Failures\" />\n    </>\n  );\n}\nexport function ChartZoomExample() {\n  return (\n    <ChartGroup defaultRange=\"30d\">\n      <RangeSelect presets={[\"7d\", \"30d\"]} />\n      <Zoomed />\n    </ChartGroup>\n  );\n}",
+   "props": [],
+   "hooks": "times={Date[]}   one per point; sets the surrounding ChartGroup's range\nonZoom={({ from, to, start?, end? }) => …}   on every chart; also turns zoom on outside a group\n\nThe chart does not slice your data. Read the range with useChartGroup() and filter with inRange(date, range), or use onZoom.\n\nuseChartGroup() also returns zoomed and zoomOut() for your own button.",
+   "a11y": [
+    "Without a mouse, focus the chart, hold Shift with Left and Right to select, then press Enter. Escape cancels.",
+    "The selection is announced, and so is the result: \"Zoomed to 12 Nov through 19 Nov.\"",
+    "To zoom out, press the Zoom out button that RangeSelect shows, or double-click a chart. Each press steps back one zoom. Choosing a preset starts over."
    ]
   }
  ]

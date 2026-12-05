@@ -24,8 +24,10 @@ export function TideChartExample() {
 | `format` | `((v: number) => string)` | – | Formats the value in the readout. |
 | `labels` | `string[]` | – | Axis labels, spread evenly. |
 | `markers` | `ChartMarker[]` | – | Moments to point out, such as deploys: { at: "Tue" or 3, label, tone? }. A ChartGroup's markers are added. |
+| `onZoom` | `((zoom: ChartZoom) => void)` | – | Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on. |
 | `pointLabels` | `string[]` | – | Name of each point in the readout, for example 10:00. |
 | `summary` | `string \| boolean` | – | Plain-English description worked out from the data ("rose 18% from 212 to 250, peaking on Tue"). Always given to screen readers. true also shows it under the chart, a string replaces it, false turns it off. |
+| `times` | `(string \| number \| Date)[]` | – | When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow. |
 | `title` | `string` | – | Accessible name. |
 | `yAxis` | `boolean` | – | Value labels on the left edge. On by default. |
 

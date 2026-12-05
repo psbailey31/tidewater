@@ -204,12 +204,89 @@
       }
     ]
   },
+  "BrushRect": {
+    "description": "",
+    "props": [
+      {
+        "name": "bottom",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "cx",
+        "type": "(k: number) => number",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "sel",
+        "type": "{ a: number; b: number; } | null",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "top",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "band",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
   "inRange": {
     "description": "Whether a time falls inside a range, for filtering your data.",
     "props": []
   },
   "describeMarkers": {
     "description": "Text added to a chart's summary so screen readers hear the markers too.",
+    "props": []
+  },
+  "ChartLimitLines": {
+    "description": "",
+    "props": [
+      {
+        "name": "max",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "right",
+        "type": "number",
+        "required": false,
+        "default": "8",
+        "description": ""
+      },
+      {
+        "name": "thresholds",
+        "type": "ChartThreshold[]",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "describeLimits": {
+    "description": "Text for the summary: where each limit was breached. `values` is what is compared (e.g. each point, or stacked totals).",
     "props": []
   },
   "ChartSummary": {
@@ -277,6 +354,13 @@
         "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
       },
       {
+        "name": "onZoom",
+        "type": "((zoom: ChartZoom) => void)",
+        "required": false,
+        "default": null,
+        "description": "Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on."
+      },
+      {
         "name": "pointLabels",
         "type": "string[]",
         "required": false,
@@ -289,6 +373,20 @@
         "required": false,
         "default": null,
         "description": "Plain-English description worked out from the data (\"rose 18% from 212 to 250, peaking on Tue\").\nAlways given to screen readers. true also shows it under the chart, a string replaces it, false turns it off."
+      },
+      {
+        "name": "thresholds",
+        "type": "ChartThreshold[]",
+        "required": false,
+        "default": null,
+        "description": "Limit lines, such as an SLO: [{ value: 99.9, label: \"SLO\", kind: \"min\" }]. The scale grows to include them, and the summary says where they were breached."
+      },
+      {
+        "name": "times",
+        "type": "(string | number | Date)[]",
+        "required": false,
+        "default": null,
+        "description": "When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow."
       },
       {
         "name": "title",
@@ -345,6 +443,13 @@
         "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
       },
       {
+        "name": "onZoom",
+        "type": "((zoom: ChartZoom) => void)",
+        "required": false,
+        "default": null,
+        "description": "Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on."
+      },
+      {
         "name": "pointLabels",
         "type": "string[]",
         "required": false,
@@ -357,6 +462,20 @@
         "required": false,
         "default": null,
         "description": "Plain-English description worked out from the data (\"rose 18% from 212 to 250, peaking on Tue\").\nAlways given to screen readers. true also shows it under the chart, a string replaces it, false turns it off."
+      },
+      {
+        "name": "thresholds",
+        "type": "ChartThreshold[]",
+        "required": false,
+        "default": null,
+        "description": "Limit lines, such as an SLO: [{ value: 99.9, label: \"SLO\", kind: \"min\" }]. The scale grows to include them, and the summary says where they were breached."
+      },
+      {
+        "name": "times",
+        "type": "(string | number | Date)[]",
+        "required": false,
+        "default": null,
+        "description": "When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow."
       },
       {
         "name": "title",
@@ -420,6 +539,13 @@
         "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
       },
       {
+        "name": "onZoom",
+        "type": "((zoom: ChartZoom) => void)",
+        "required": false,
+        "default": null,
+        "description": "Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on."
+      },
+      {
         "name": "pointLabels",
         "type": "string[]",
         "required": false,
@@ -432,6 +558,20 @@
         "required": false,
         "default": null,
         "description": "Plain-English description worked out from the data (\"rose 18% from 212 to 250, peaking on Tue\").\nAlways given to screen readers. true also shows it under the chart, a string replaces it, false turns it off."
+      },
+      {
+        "name": "thresholds",
+        "type": "ChartThreshold[]",
+        "required": false,
+        "default": null,
+        "description": "Limit lines, such as an SLO: [{ value: 99.9, label: \"SLO\", kind: \"min\" }]. The scale grows to include them, and the summary says where they were breached."
+      },
+      {
+        "name": "times",
+        "type": "(string | number | Date)[]",
+        "required": false,
+        "default": null,
+        "description": "When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow."
       },
       {
         "name": "title",
@@ -488,6 +628,13 @@
         "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
       },
       {
+        "name": "onZoom",
+        "type": "((zoom: ChartZoom) => void)",
+        "required": false,
+        "default": null,
+        "description": "Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on."
+      },
+      {
         "name": "pointLabels",
         "type": "string[]",
         "required": false,
@@ -500,6 +647,13 @@
         "required": false,
         "default": null,
         "description": "Plain-English description worked out from the data (\"rose 18% from 212 to 250, peaking on Tue\").\nAlways given to screen readers. true also shows it under the chart, a string replaces it, false turns it off."
+      },
+      {
+        "name": "times",
+        "type": "(string | number | Date)[]",
+        "required": false,
+        "default": null,
+        "description": "When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow."
       },
       {
         "name": "title",
@@ -633,6 +787,10 @@
       }
     ]
   },
+  "topOf": {
+    "description": "The top of the scale: the biggest value or limit.",
+    "props": []
+  },
   "MultiLineChart": {
     "description": "Several lines on one scale. Up to 5 series get distinct colours from --chart-1 … --chart-5.",
     "props": [
@@ -665,11 +823,25 @@
         "description": ""
       },
       {
+        "name": "legend",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Shows a legend above the chart. Pressing a name hides or shows that series, and the scale, readout and summary follow. At least one series stays visible."
+      },
+      {
         "name": "markers",
         "type": "ChartMarker[]",
         "required": false,
         "default": null,
         "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
+      },
+      {
+        "name": "onZoom",
+        "type": "((zoom: ChartZoom) => void)",
+        "required": false,
+        "default": null,
+        "description": "Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on."
       },
       {
         "name": "pointLabels",
@@ -684,6 +856,20 @@
         "required": false,
         "default": null,
         "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+      },
+      {
+        "name": "thresholds",
+        "type": "ChartThreshold[]",
+        "required": false,
+        "default": null,
+        "description": "Limit lines, such as an SLO: [{ value: 99.9, label: \"SLO\", kind: \"min\" }]. The scale grows to include them, and the summary says where they were breached."
+      },
+      {
+        "name": "times",
+        "type": "(string | number | Date)[]",
+        "required": false,
+        "default": null,
+        "description": "When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow."
       },
       {
         "name": "title",
@@ -726,11 +912,25 @@
         "description": ""
       },
       {
+        "name": "legend",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Shows a legend above the chart. Pressing a name hides or shows that series, and the scale, readout and summary follow. At least one series stays visible."
+      },
+      {
         "name": "markers",
         "type": "ChartMarker[]",
         "required": false,
         "default": null,
         "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
+      },
+      {
+        "name": "onZoom",
+        "type": "((zoom: ChartZoom) => void)",
+        "required": false,
+        "default": null,
+        "description": "Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on."
       },
       {
         "name": "summary",
@@ -740,10 +940,113 @@
         "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
       },
       {
+        "name": "thresholds",
+        "type": "ChartThreshold[]",
+        "required": false,
+        "default": null,
+        "description": "Limit lines, such as an SLO: [{ value: 99.9, label: \"SLO\", kind: \"min\" }]. The scale grows to include them, and the summary says where they were breached."
+      },
+      {
+        "name": "times",
+        "type": "(string | number | Date)[]",
+        "required": false,
+        "default": null,
+        "description": "When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow."
+      },
+      {
         "name": "title",
         "type": "string",
         "required": false,
         "default": "Stacked bar chart",
+        "description": ""
+      }
+    ]
+  },
+  "StackedAreaChart": {
+    "description": "Areas stacked on top of each other, so the top edge is the total and each band is one series' share.",
+    "props": [
+      {
+        "name": "series",
+        "type": "Series[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "animate",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "When the data changes, the series glide to the new values. On by default; off with reduced motion."
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
+        "description": ""
+      },
+      {
+        "name": "labels",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "legend",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Shows a legend above the chart. Pressing a name hides or shows that series, and the scale, readout and summary follow. At least one series stays visible."
+      },
+      {
+        "name": "markers",
+        "type": "ChartMarker[]",
+        "required": false,
+        "default": null,
+        "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
+      },
+      {
+        "name": "onZoom",
+        "type": "((zoom: ChartZoom) => void)",
+        "required": false,
+        "default": null,
+        "description": "Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on."
+      },
+      {
+        "name": "pointLabels",
+        "type": "string[]",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "summary",
+        "type": "string | boolean",
+        "required": false,
+        "default": null,
+        "description": "Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off."
+      },
+      {
+        "name": "thresholds",
+        "type": "ChartThreshold[]",
+        "required": false,
+        "default": null,
+        "description": "Limit lines, such as an SLO: [{ value: 99.9, label: \"SLO\", kind: \"min\" }]. The scale grows to include them, and the summary says where they were breached."
+      },
+      {
+        "name": "times",
+        "type": "(string | number | Date)[]",
+        "required": false,
+        "default": null,
+        "description": "When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": "Stacked area chart",
         "description": ""
       }
     ]

@@ -79,7 +79,7 @@ One row is roughly one session. Do them in any order; 1 to 3 give the most value
 
 | # | Session | Contents | Status |
 |---|---|---|---|
-| 1 | Charts I | Drag across a chart to zoom into a range, which sets the `ChartGroup` range so linked charts follow. Target and threshold lines (an SLO limit), a second y-axis, stacked area, clicking a legend entry to hide that series. | To do |
+| 1 | Charts I | Drag across a chart to zoom into a range, which sets the `ChartGroup` range so linked charts follow. Target and threshold lines (an SLO limit), a second y-axis, stacked area, clicking a legend entry to hide that series. | Done in 0.12.0 |
 | 2 | Charts II | New types: scatter and bubble, histogram, treemap, waterfall, hour-by-weekday heat grid, radar, bullet, candlestick. Each with a summary, hover, markers where it makes sense, and tests. | To do |
 | 3 | DataTable | Column resize and reorder, row grouping with subtotals, multi-column sort, a bulk-action bar for selected rows, saved views (filters, columns, sort), built-in virtual scrolling. | To do |
 | 4 | Boards and planning | Kanban (drag between columns, keyboard moves), drag-to-reorder list, a "Get started" checklist with progress, an onboarding tour, an event calendar (month and week), a Gantt chart. | To do |
@@ -91,5 +91,7 @@ One row is roughly one session. Do them in any order; 1 to 3 give the most value
 | 10 | Infrastructure | Starter app template for new projects, public docs site through the Cloudflare tunnel, moving maps and cities into their own package (4.2 MB to about 0.5 MB), per-component CSS, Gitea Actions CI, screenshot tests in both themes, choosing a typeface (Atkinson Hyperlegible suggested). | To do |
 
 ## Log
+
+- **2026-12-05, 0.12.0 (backlog 1, Charts I):** drag/Shift+arrow zoom (`times`, `onZoom`, sets the `ChartGroup` range; Zoom out button in `RangeSelect`, double-click, `zoomOut()`), `thresholds` limit lines with breach text in summaries, `axis: "right"` on MultiLineChart, `legend` toggle, `StackedAreaChart`. 143 docs pages, 100 tests. Brush code is `useBrush` in `chartgroup.tsx`. Trap found: `useSyncedIndex` must ignore a hover index beyond the current data length, since zooming shrinks the data (it crashed `Frame`). Not yet pushed or published.
 
 - **2026-12-05, 0.11.0:** ChartGroup (linked hover, shared markers, one date range), smooth live updates, useLiveData, Freshness, per-module build. 140 docs pages, 89 tests. Published to Gitea and pushed.

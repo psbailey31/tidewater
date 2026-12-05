@@ -344,5 +344,50 @@
       "error": "Says the last refresh failed, since the data is older than it looks.",
       "compact": "Just the time, for widget headers."
     }
+  },
+  "StackedAreaChart": {
+    "group": "Charts",
+    "file": "charts2",
+    "summary": "Areas stacked on each other: the top edge is the total and each band is one series' share over time.",
+    "when": "Parts of a whole that changes over time, such as traffic by service. For a handful of days use StackedBarChart.",
+    "a11y": [
+      "Focus the chart and use Left and Right. The readout lists every series and the total.",
+      "The summary describes the total and how it splits."
+    ],
+    "props": {
+      "series": "{ label, data, color? }[]. Colours default to --chart-1 … --chart-5.",
+      "legend": "Shows a legend above the chart. Pressing a name hides or shows that series; at least one stays visible.",
+      "thresholds": "Limit lines compared with the stacked total.",
+      "times": "When each point happened. Inside a ChartGroup, zooming sets the group's range.",
+      "onZoom": "Called with the first and last point selected. Turns zoom on."
+    }
+  },
+  "ChartLimits": {
+    "group": "Charts",
+    "file": "charts2",
+    "propsOf": [],
+    "summary": "Limit lines, a second y-axis and a legend that hides series. They work on the line, area, bar and stacked charts.",
+    "when": "Use thresholds for an SLO, quota or budget. Use axis: \"right\" on a MultiLineChart series when its unit differs from the others, such as milliseconds against requests. Use legend when a chart has several series and people want to look at one.",
+    "instead": "Two charts in a ChartGroup read better than a second axis when the series are unrelated.",
+    "a11y": [
+      "Each limit appears in the chart summary, with the points where it was breached.",
+      "Limit lines are dashed and labelled, and right-axis series are dashed too, so neither depends on colour.",
+      "Legend entries are toggle buttons. A hidden series has a hollow swatch and a struck-through name."
+    ],
+    "hooks": "thresholds={[{ value, label, kind?: \"max\" | \"min\", tone? }]}   on LineChart, AreaChart, BarChart, MultiLineChart, StackedBarChart, StackedAreaChart\nseries={[{ label, data, axis?: \"right\" }]}   on MultiLineChart\nlegend   on MultiLineChart, StackedBarChart, StackedAreaChart\n\nThe scale grows to include the limits. kind \"min\" means the value should stay above the line, as for an availability target. Limits use the left axis."
+  },
+  "ChartZoom": {
+    "group": "Charts",
+    "file": "charts2",
+    "propsOf": [],
+    "summary": "Drag across a chart to zoom into a range. Inside a ChartGroup the group's range changes, so linked charts follow.",
+    "when": "Time series where people look for a spike and then want the detail. Give each chart times, one per point, and filter your data with inRange.",
+    "instead": "Use RangeSelect alone when presets are enough.",
+    "a11y": [
+      "Without a mouse, focus the chart, hold Shift with Left and Right to select, then press Enter. Escape cancels.",
+      "The selection is announced, and so is the result: \"Zoomed to 12 Nov through 19 Nov.\"",
+      "To zoom out, press the Zoom out button that RangeSelect shows, or double-click a chart. Each press steps back one zoom. Choosing a preset starts over."
+    ],
+    "hooks": "times={Date[]}   one per point; sets the surrounding ChartGroup's range\nonZoom={({ from, to, start?, end? }) => …}   on every chart; also turns zoom on outside a group\n\nThe chart does not slice your data. Read the range with useChartGroup() and filter with inRange(date, range), or use onZoom.\n\nuseChartGroup() also returns zoomed and zoomOut() for your own button."
   }
 }

@@ -2,6 +2,19 @@
 
 All notable changes to `@psbailey/tidewater`. Versions follow [semver](https://semver.org); before 1.0, a minor version can change APIs.
 
+## 0.12.0 — 2026-12-05
+
+### Added
+- **Drag to zoom:** drag across any chart to select a range. Pass `times` (one per point) and, inside a `ChartGroup`, the group's range is set so linked charts follow. `onZoom({ from, to, start?, end? })` works on its own. Without a mouse: Shift + arrows, then Enter; Escape cancels. The selection and result are announced. `RangeSelect` shows a **Zoom out** button after a zoom (each press steps back one level), double-clicking a chart zooms out too, and `useChartGroup()` returns `zoomed` and `zoomOut()`.
+- **Limit lines:** `thresholds={[{ value, label, kind?, tone? }]}` on Line, Area, Bar, MultiLine, StackedBar and StackedArea charts. The scale grows to include them and the summary says where a limit was breached. `kind: "min"` is for targets such as availability.
+- **Second y-axis:** a `MultiLineChart` series with `axis: "right"` gets its own scale on the right edge, drawn dashed.
+- **Toggle legend:** `legend` on MultiLine, StackedBar and StackedArea charts shows buttons that hide or show a series. The scale, readout and summary follow, colours stay fixed, and one series always stays visible.
+- **StackedAreaChart.**
+- Docs pages: StackedAreaChart, ChartLimits, ChartZoom.
+
+### Fixed
+- A chart whose data got shorter while a late point was hovered threw an error.
+
 ## 0.11.0 — 2026-12-05
 
 ### Added

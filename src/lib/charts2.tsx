@@ -1,29 +1,35 @@
 import { useId, useMemo, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import { describeParts, describeSeries, describeSeriesGroup } from "./summary";
-import { ChartSummary } from "./charts";
-import { ChartMarkerLines, describeMarkers, useResolvedMarkers, useSyncedIndex } from "./chartgroup";
-import type { ChartMarker } from "./chartgroup";
+import { ChartLimitLines, ChartSummary, describeLimits, topOf } from "./charts";
+import type { ChartLimitProps } from "./charts";
+import { BrushRect, ChartMarkerLines, describeMarkers, useBrush, useResolvedMarkers, useSyncedIndex } from "./chartgroup";
+import type { ChartMarker, ChartZoomProps } from "./chartgroup";
 import { useTweened } from "./live";
 
 /* Shared geometry with charts.tsx. */
 const W = 480, H = 200, P = { l: 34, r: 8, t: 10, b: 22 };
+const RIGHT_PAD = 36;
 const ih = H - P.t - P.b;
-const xAt = (i: number, n: number) => P.l + (i / Math.max(n - 1, 1)) * (W - P.l - P.r);
+const xAt = (i: number, n: number, r = P.r) => P.l + (i / Math.max(n - 1, 1)) * (W - P.l - r);
 export const SERIES_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
-const tick = (v: number) => (v >= 10000 ? `${Math.round(v / 1000)}k` : v >= 1000 ? `${(v / 1000).toFixed(1)}k` : `${Math.round(v)}`);
+const tick = (v: number) => (v >= 10000 ? `${Math.round(v / 1000)}k` : v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v < 10 && !Number.isInteger(v) ? v.toFixed(1) : `${Math.round(v)}`);
 const fmt = (v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1));
 
-export type Series = { label: string; data: number[]; color?: string };
+export type Series = {
+  label: string; data: number[]; color?: string;
+  /** MultiLineChart only: "right" draws the series against its own scale on the right edge, for values in different units. */
+  axis?: "left" | "right";
+};
 
-function YGrid({ max }: { max: number }) {
+function YGrid({ max, r = P.r }: { max: number; r?: number }) {
   return (
     <g>
       {[0, 0.5, 1].map((f) => {
         const y = P.t + (1 - f) * ih;
         return (
           <g key={f}>
-            <line className="tw-grid" x1={P.l} x2={W - P.r} y1={y} y2={y} />
+            <line className="tw-grid" x1={P.l} x2={W - r} y1={y} y2={y} />
             <text x={P.l - 6} y={y + 3} textAnchor="end">{tick(max * f)}</text>
           </g>
         );
@@ -31,13 +37,20 @@ function YGrid({ max }: { max: number }) {
     </g>
   );
 }
-function XLabels({ labels, n, band }: { labels?: string[]; n: number; band?: boolean }) {
+function YAxisRight({ max }: { max: number }) {
+  return (
+    <g>
+      {[0, 0.5, 1].map((f) => <text key={f} x={W - RIGHT_PAD + 6} y={P.t + (1 - f) * ih + 3} textAnchor="start">{tick(max * f)}</text>)}
+    </g>
+  );
+}
+function XLabels({ labels, n, band, r = P.r }: { labels?: string[]; n: number; band?: boolean; r?: number }) {
   if (!labels) return null;
-  const step = (W - P.l - P.r) / n;
+  const step = (W - P.l - r) / n;
   return (
     <g>
       {labels.map((l, i) => {
-        const x = band ? P.l + step * (i * (n / labels.length) + 0.5) : xAt(Math.round(i * ((n - 1) / Math.max(labels.length - 1, 1))), n);
+        const x = band ? P.l + step * (i * (n / labels.length) + 0.5) : xAt(Math.round(i * ((n - 1) / Math.max(labels.length - 1, 1))), n, r);
         return <text key={i} x={x} y={H - 6} textAnchor={band ? "middle" : i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"}>{l}</text>;
       })}
     </g>
@@ -45,16 +58,18 @@ function XLabels({ labels, n, band }: { labels?: string[]; n: number; band?: boo
 }
 
 /* Hover/keyboard readout listing every series at one point. */
-function MultiFrame({ n, title, rows, pointLabels, band, summaryText, summaryVisible, markers, children }: {
+function MultiFrame({ n, title, rows, pointLabels, band, summaryText, summaryVisible, markers, times, onZoom, r = P.r, children }: {
   n: number; title: string; rows: (i: number) => { label: string; value: string; color: string }[];
-  pointLabels?: string[]; band?: boolean; summaryText: string | null; summaryVisible: boolean; markers?: ChartMarker[]; children: ReactNode;
-}) {
+  pointLabels?: string[]; band?: boolean; summaryText: string | null; summaryVisible: boolean; markers?: ChartMarker[]; r?: number; children: ReactNode;
+} & ChartZoomProps) {
   const { i, set: setI, remote } = useSyncedIndex(n, pointLabels);
   const marks = useResolvedMarkers(markers, n, pointLabels);
+  const brush = useBrush(n, { times, onZoom }, pointLabels);
   const sid = useId();
-  const step = (W - P.l - P.r) / (band ? n : Math.max(n - 1, 1));
-  const cx = (k: number) => (band ? P.l + step * (k + 0.5) : xAt(k, n));
+  const step = (W - P.l - r) / (band ? n : Math.max(n - 1, 1));
+  const cx = (k: number) => (band ? P.l + step * (k + 0.5) : xAt(k, n, r));
   const onKey = (e: KeyboardEvent) => {
+    if (brush.key(e, i)) return;
     if (e.key === "ArrowRight") { e.preventDefault(); setI(Math.min(n - 1, (i ?? -1) + 1)); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); setI(Math.max(0, (i ?? n) - 1)); }
     else if (e.key === "Escape") setI(null);
@@ -64,14 +79,17 @@ function MultiFrame({ n, title, rows, pointLabels, band, summaryText, summaryVis
   const here = i !== null ? marks.filter((m) => m.index === i) : [];
   const text = summaryText === null ? null : summaryText + describeMarkers(marks, pointLabels);
   return (
-    <div className="tw-chartwrap" tabIndex={0} role="group" aria-label={`${title}. Use left and right arrows to read values.`} aria-describedby={text ? sid : undefined}
-      onKeyDown={onKey} onBlur={() => setI(null)} onMouseLeave={() => setI(null)}>
+    <div className={`tw-chartwrap${brush.enabled ? " is-zoomable" : ""}`} tabIndex={0} role="group"
+      aria-label={`${title}. Use left and right arrows to read values.${brush.enabled ? " Hold Shift with the arrows, then press Enter, to zoom into a range." : ""}`} aria-describedby={text ? sid : undefined}
+      onKeyDown={onKey} onBlur={() => setI(null)} onMouseLeave={() => setI(null)} onDoubleClick={brush.out}>
       <svg className="tw-chart" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
         {children}
         <ChartMarkerLines markers={marks} x={cx} top={P.t} bottom={H - P.b} width={W} />
+        <BrushRect sel={brush.sel} cx={cx} step={step} band={band} top={P.t} bottom={H - P.b} />
         {i !== null && <line className="tw-chart__guide" x1={cx(i)} x2={cx(i)} y1={P.t} y2={H - P.b} />}
         {Array.from({ length: n }, (_, k) => (
-          <rect key={k} x={cx(k) - step / 2} y={0} width={step} height={H} fill="transparent" onMouseEnter={() => setI(k)} />
+          <rect key={k} x={cx(k) - step / 2} y={0} width={step} height={H} fill="transparent"
+            onMouseEnter={() => { setI(k); brush.enter(k); }} onMouseDown={(e) => brush.down(e, k)} />
         ))}
       </svg>
       {i !== null && (
@@ -82,16 +100,47 @@ function MultiFrame({ n, title, rows, pointLabels, band, summaryText, summaryVis
         </div>
       )}
       <span className="tw-sr" aria-live="polite">{i !== null && !remote ? `${name}: ${list.map((r) => `${r.label} ${r.value}`).join(", ")}${here.length ? `. ${here.map((m) => m.label).join(", ")}` : ""}` : ""}</span>
+      <span className="tw-sr" aria-live="polite">{brush.status}</span>
       <ChartSummary id={sid} text={text} visible={summaryVisible} />
     </div>
   );
 }
 
 /* All series' values glide to new data together. */
-function useShownSeries(series: Series[], animate?: boolean) {
+function useShownSeries(series: { data: number[] }[], animate?: boolean) {
   const flat = useTweened(series.flatMap((s) => s.data), animate === false ? 0 : 450);
   let k = 0;
   return series.map((s) => { const out = flat.slice(k, k + s.data.length); k += s.data.length; return out; });
+}
+
+type Resolved = Series & { color: string; axis: "left" | "right" };
+
+/* Colours are fixed from the full list, so hiding a series never recolours the others. */
+function useSeriesToggle(series: Series[], legend?: boolean) {
+  const [hidden, setHidden] = useState<string[]>([]);
+  const all: Resolved[] = useMemo(() => series.map((s, k) => ({ ...s, color: s.color ?? SERIES_COLORS[k % 5], axis: s.axis ?? "left" })), [series]);
+  const live = legend ? all.filter((s) => !hidden.includes(s.label)) : all;
+  const toggle = (label: string) => setHidden((h) => {
+    if (h.includes(label)) return h.filter((x) => x !== label);
+    return all.filter((s) => !h.includes(s.label)).length <= 1 ? h : [...h, label];
+  });
+  return { all, live, hidden, toggle };
+}
+
+/* Click a name to hide or show that series. Hidden ones show a hollow swatch and a struck-through name. */
+function SeriesLegend({ all, hidden, toggle }: { all: Resolved[]; hidden: string[]; toggle: (label: string) => void }) {
+  return (
+    <div className="tw-legend tw-legend--toggle" role="group" aria-label="Series. Press a name to show or hide it.">
+      {all.map((s) => {
+        const off = hidden.includes(s.label);
+        return (
+          <button key={s.label} type="button" className="tw-legend__btn" aria-pressed={!off} onClick={() => toggle(s.label)}>
+            <i style={{ background: off ? "transparent" : s.color, borderColor: s.color }} />{s.label}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 type SharedProps = {
@@ -99,66 +148,124 @@ type SharedProps = {
   markers?: ChartMarker[];
   /** When the data changes, the series glide to the new values. On by default; off with reduced motion. */
   animate?: boolean;
-};
+  /** Shows a legend above the chart. Pressing a name hides or shows that series, and the scale, readout and summary follow. At least one series stays visible. */
+  legend?: boolean;
+} & ChartZoomProps & ChartLimitProps;
 
 /** Several lines on one scale. Up to 5 series get distinct colours from --chart-1 … --chart-5. */
-export function MultiLineChart({ series, labels, pointLabels, format = fmt, title = "Line chart", summary, markers, animate }: {
+export function MultiLineChart({ series, labels, pointLabels, format = fmt, title = "Line chart", summary, markers, animate, legend, times, onZoom, thresholds }: {
   series: Series[]; labels?: string[]; pointLabels?: string[]; format?: (v: number) => string; title?: string;
   /** Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off. */
   summary?: boolean | string;
 } & SharedProps) {
-  const summaryText = summary === false ? null : typeof summary === "string" ? summary : describeSeriesGroup(series, { name: title, format });
+  const { all, live, hidden, toggle } = useSeriesToggle(series, legend);
   const n = Math.max(...series.map((s) => s.data.length), 1);
-  const shown = useShownSeries(series, animate);
-  const max = Math.max(...shown.flat(), 1);
-  const y = (v: number) => H - P.b - (v / max) * ih;
+  const shown = useShownSeries(live, animate);
+  const hasRight = live.some((s) => s.axis === "right");
+  const R = hasRight ? RIGHT_PAD : P.r;
+  const maxL = topOf(shown.filter((_, k) => live[k].axis !== "right").flat(), thresholds);
+  const maxR = Math.max(...shown.filter((_, k) => live[k].axis === "right").flat(), 1);
+  const y = (v: number, s: Resolved) => H - P.b - (v / (s.axis === "right" ? maxR : maxL)) * ih;
   const names = pointLabels ?? (labels?.length === n ? labels : undefined);
+  const left = live.filter((s) => s.axis !== "right");
+  const perPoint = (kind?: "max" | "min") => Array.from({ length: n }, (_, i) => { const vs = left.map((s) => s.data[i] ?? 0); return kind === "min" ? Math.min(...vs) : Math.max(...vs); });
+  const summaryText = summary === false ? null : typeof summary === "string" ? summary
+    : describeSeriesGroup(live, { name: title, format }) + describeLimits(thresholds, (t) => perPoint(t.kind), names, format);
   return (
-    <MultiFrame n={n} title={title} pointLabels={names} markers={markers} summaryText={summaryText} summaryVisible={summary === true || typeof summary === "string"}
-      rows={(i) => series.map((s, k) => ({ label: s.label, value: format(s.data[i] ?? 0), color: s.color ?? SERIES_COLORS[k % 5] }))}>
-      <YGrid max={max} />
-      <XLabels labels={labels} n={n} />
-      {series.map((s, k) => (
-        <path key={s.label} fill="none" stroke={s.color ?? SERIES_COLORS[k % 5]} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round"
-          d={shown[k].map((v, i) => `${i ? "L" : "M"}${xAt(i, n).toFixed(1)},${y(v).toFixed(1)}`).join(" ")} />
-      ))}
-    </MultiFrame>
+    <>
+      {legend && <SeriesLegend all={all} hidden={hidden} toggle={toggle} />}
+      <MultiFrame n={n} title={title} pointLabels={names} markers={markers} times={times} onZoom={onZoom} r={R} summaryText={summaryText} summaryVisible={summary === true || typeof summary === "string"}
+        rows={(i) => live.map((s) => ({ label: s.axis === "right" ? `${s.label} (right axis)` : s.label, value: format(s.data[i] ?? 0), color: s.color }))}>
+        <YGrid max={maxL} r={R} />
+        {hasRight && <YAxisRight max={maxR} />}
+        <XLabels labels={labels} n={n} r={R} />
+        <ChartLimitLines thresholds={thresholds} max={maxL} right={R} />
+        {live.map((s, k) => (
+          <path key={s.label} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.axis === "right" ? "6 4" : undefined}
+            d={shown[k].map((v, i) => `${i ? "L" : "M"}${xAt(i, n, R).toFixed(1)},${y(v, s).toFixed(1)}`).join(" ")} />
+        ))}
+      </MultiFrame>
+    </>
   );
 }
 
+/* One sentence for the total and one for how it splits, shared by the stacked charts. */
+function stackSummary(live: Resolved[], labels: string[], title: string, generic: string, format: (v: number) => string, totals: number[]) {
+  return `${describeSeries(totals, { name: title === generic ? "The total" : `${title} in total`, pointLabels: labels, format })} ${describeParts(live.map((s) => ({ label: s.label, value: s.data.reduce((a, b) => a + b, 0) })), { name: "Across the period", format })}`;
+}
+
 /** Bars split into parts, one colour per series. Good for done / retried / failed per day. */
-export function StackedBarChart({ series, labels, format = fmt, title = "Stacked bar chart", summary, markers, animate }: {
+export function StackedBarChart({ series, labels, format = fmt, title = "Stacked bar chart", summary, markers, animate, legend, times, onZoom, thresholds }: {
   series: Series[]; labels: string[]; format?: (v: number) => string; title?: string;
   /** Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off. */
   summary?: boolean | string;
 } & SharedProps) {
-  const shown = useShownSeries(series, animate);
+  const { all, live, hidden, toggle } = useSeriesToggle(series, legend);
+  const shown = useShownSeries(live, animate);
   const n = labels.length;
-  const totals = labels.map((_, i) => series.reduce((s, x) => s + (x.data[i] ?? 0), 0));
+  const totals = labels.map((_, i) => live.reduce((s, x) => s + (x.data[i] ?? 0), 0));
   const summaryText = summary === false ? null : typeof summary === "string" ? summary
-    : `${describeSeries(totals, { name: title === "Stacked bar chart" ? "The total" : `${title} in total`, pointLabels: labels, format })} ${describeParts(series.map((s) => ({ label: s.label, value: s.data.reduce((a, b) => a + b, 0) })), { name: "Across the period", format })}`;
-  const max = Math.max(...labels.map((_, i) => shown.reduce((s, d) => s + (d[i] ?? 0), 0)), 1);
+    : stackSummary(live, labels, title, "Stacked bar chart", format, totals) + describeLimits(thresholds, totals, labels, format);
+  const max = topOf(labels.map((_, i) => shown.reduce((s, d) => s + (d[i] ?? 0), 0)), thresholds);
   const step = (W - P.l - P.r) / n, bw = step * 0.6;
   return (
-    <MultiFrame n={n} title={title} pointLabels={labels} band markers={markers} summaryText={summaryText} summaryVisible={summary === true || typeof summary === "string"}
-      rows={(i) => [...series.map((s, k) => ({ label: s.label, value: format(s.data[i] ?? 0), color: s.color ?? SERIES_COLORS[k % 5] })),
-        { label: "Total", value: format(totals[i]), color: "transparent" }]}>
-      <YGrid max={max} />
-      <XLabels labels={labels} n={n} band />
-      {labels.map((_, i) => {
-        let acc = 0;
-        return (
-          <g key={i}>
-            {series.map((s, k) => {
-              const v = shown[k][i] ?? 0, h = (v / max) * ih;
-              const yTop = H - P.b - ((acc + v) / max) * ih;
-              acc += v;
-              return h > 0 ? <rect key={k} x={P.l + step * i + (step - bw) / 2} y={yTop} width={bw} height={Math.max(h - 1, 0.5)} fill={s.color ?? SERIES_COLORS[k % 5]} /> : null;
-            })}
-          </g>
-        );
-      })}
-    </MultiFrame>
+    <>
+      {legend && <SeriesLegend all={all} hidden={hidden} toggle={toggle} />}
+      <MultiFrame n={n} title={title} pointLabels={labels} band markers={markers} times={times} onZoom={onZoom} summaryText={summaryText} summaryVisible={summary === true || typeof summary === "string"}
+        rows={(i) => [...live.map((s) => ({ label: s.label, value: format(s.data[i] ?? 0), color: s.color })),
+          { label: "Total", value: format(totals[i]), color: "transparent" }]}>
+        <YGrid max={max} />
+        <XLabels labels={labels} n={n} band />
+        {labels.map((_, i) => {
+          let acc = 0;
+          return (
+            <g key={i}>
+              {live.map((s, k) => {
+                const v = shown[k][i] ?? 0, h = (v / max) * ih;
+                const yTop = H - P.b - ((acc + v) / max) * ih;
+                acc += v;
+                return h > 0 ? <rect key={s.label} x={P.l + step * i + (step - bw) / 2} y={yTop} width={bw} height={Math.max(h - 1, 0.5)} fill={s.color} /> : null;
+              })}
+            </g>
+          );
+        })}
+        <ChartLimitLines thresholds={thresholds} max={max} />
+      </MultiFrame>
+    </>
+  );
+}
+
+/** Areas stacked on top of each other, so the top edge is the total and each band is one series' share. */
+export function StackedAreaChart({ series, labels, pointLabels, format = fmt, title = "Stacked area chart", summary, markers, animate, legend, times, onZoom, thresholds }: {
+  series: Series[]; labels?: string[]; pointLabels?: string[]; format?: (v: number) => string; title?: string;
+  /** Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off. */
+  summary?: boolean | string;
+} & SharedProps) {
+  const { all, live, hidden, toggle } = useSeriesToggle(series, legend);
+  const shown = useShownSeries(live, animate);
+  const n = Math.max(...series.map((s) => s.data.length), 1);
+  const names = pointLabels ?? (labels?.length === n ? labels : undefined);
+  const totals = Array.from({ length: n }, (_, i) => live.reduce((s, x) => s + (x.data[i] ?? 0), 0));
+  const cum = Array.from({ length: n }, (_, i) => { let a = 0; return shown.map((d) => (a += d[i] ?? 0)); });
+  const max = topOf(cum.map((c) => c[c.length - 1] ?? 0), thresholds);
+  const y = (v: number) => H - P.b - (v / max) * ih;
+  const summaryText = summary === false ? null : typeof summary === "string" ? summary
+    : stackSummary(live, names ?? totals.map((_, i) => `point ${i + 1}`), title, "Stacked area chart", format, totals) + describeLimits(thresholds, totals, names, format);
+  return (
+    <>
+      {legend && <SeriesLegend all={all} hidden={hidden} toggle={toggle} />}
+      <MultiFrame n={n} title={title} pointLabels={names} markers={markers} times={times} onZoom={onZoom} summaryText={summaryText} summaryVisible={summary === true || typeof summary === "string"}
+        rows={(i) => [...live.map((s) => ({ label: s.label, value: format(s.data[i] ?? 0), color: s.color })), { label: "Total", value: format(totals[i]), color: "transparent" }]}>
+        <YGrid max={max} />
+        <XLabels labels={labels} n={n} />
+        {live.map((s, k) => {
+          const top = cum.map((c, i) => `${xAt(i, n).toFixed(1)},${y(c[k]).toFixed(1)}`);
+          const base = cum.map((c, i) => `${xAt(i, n).toFixed(1)},${y(k ? c[k - 1] : 0).toFixed(1)}`).reverse();
+          return <polygon key={s.label} className="tw-chart__band" points={[...top, ...base].join(" ")} fill={s.color} />;
+        })}
+        <ChartLimitLines thresholds={thresholds} max={max} />
+      </MultiFrame>
+    </>
   );
 }
 

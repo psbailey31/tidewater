@@ -172,6 +172,9 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [SankeyChart](components/SankeyChart.md): Flows between steps, where each band's width is its volume. Columns come from each node's distance from the start.
 - [ChartSummaries](components/ChartSummaries.md): Every chart describes itself in a sentence worked out from its numbers: the overall change, peak and low, unusual points and a recent run.
 - [ChartGroup](components/ChartGroup.md): Charts that work together: hovering one shows the same point on all of them, markers such as deploys appear on every chart, and one date range drives the group.
+- [StackedAreaChart](components/StackedAreaChart.md): Areas stacked on each other: the top edge is the total and each band is one series' share over time.
+- [ChartLimits](components/ChartLimits.md): Limit lines, a second y-axis and a legend that hides series. They work on the line, area, bar and stacked charts.
+- [ChartZoom](components/ChartZoom.md): Drag across a chart to zoom into a range. Inside a ChartGroup the group's range changes, so linked charts follow.
 
 ## Templates
 

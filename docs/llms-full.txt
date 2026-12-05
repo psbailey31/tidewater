@@ -2288,8 +2288,10 @@ export function TideChartExample() {
 | `format` | `((v: number) => string)` | – | Formats the value in the readout. |
 | `labels` | `string[]` | – | Axis labels, spread evenly. |
 | `markers` | `ChartMarker[]` | – | Moments to point out, such as deploys: { at: "Tue" or 3, label, tone? }. A ChartGroup's markers are added. |
+| `onZoom` | `((zoom: ChartZoom) => void)` | – | Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on. |
 | `pointLabels` | `string[]` | – | Name of each point in the readout, for example 10:00. |
 | `summary` | `string \| boolean` | – | Plain-English description worked out from the data ("rose 18% from 212 to 250, peaking on Tue"). Always given to screen readers. true also shows it under the chart, a string replaces it, false turns it off. |
+| `times` | `(string \| number \| Date)[]` | – | When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow. |
 | `title` | `string` | – | Accessible name. |
 | `yAxis` | `boolean` | – | Value labels on the left edge. On by default. |
 
@@ -2326,8 +2328,11 @@ export function LineChartExample() {
 | `format` | `((v: number) => string)` | – | Formats the value in the readout. |
 | `labels` | `string[]` | – | Axis labels, spread evenly. |
 | `markers` | `ChartMarker[]` | – | Moments to point out, such as deploys: { at: "Tue" or 3, label, tone? }. A ChartGroup's markers are added. |
+| `onZoom` | `((zoom: ChartZoom) => void)` | – | Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on. |
 | `pointLabels` | `string[]` | – | Name of each point, e.g. hours or dates. Falls back to the point number. |
 | `summary` | `string \| boolean` | – | Plain-English description worked out from the data ("rose 18% from 212 to 250, peaking on Tue"). Always given to screen readers. true also shows it under the chart, a string replaces it, false turns it off. |
+| `thresholds` | `ChartThreshold[]` | – | Limit lines, such as an SLO: [{ value: 99.9, label: "SLO", kind: "min" }]. The scale grows to include them, and the summary says where they were breached. |
+| `times` | `(string \| number \| Date)[]` | – | When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow. |
 | `title` | `string` | – | Accessible name of the chart. |
 | `yAxis` | `boolean` | – | Value labels on the left edge. On by default. |
 
@@ -2364,8 +2369,11 @@ export function AreaChartExample() {
 | `format` | `((v: number) => string)` | – | Formats the value in the readout. |
 | `labels` | `string[]` | – | Axis labels, spread evenly. |
 | `markers` | `ChartMarker[]` | – | Moments to point out, such as deploys: { at: "Tue" or 3, label, tone? }. A ChartGroup's markers are added. |
+| `onZoom` | `((zoom: ChartZoom) => void)` | – | Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on. |
 | `pointLabels` | `string[]` | – | Name of each point, e.g. hours or dates. Falls back to the point number. |
 | `summary` | `string \| boolean` | – | Plain-English description worked out from the data ("rose 18% from 212 to 250, peaking on Tue"). Always given to screen readers. true also shows it under the chart, a string replaces it, false turns it off. |
+| `thresholds` | `ChartThreshold[]` | – | Limit lines, such as an SLO: [{ value: 99.9, label: "SLO", kind: "min" }]. The scale grows to include them, and the summary says where they were breached. |
+| `times` | `(string \| number \| Date)[]` | – | When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow. |
 | `title` | `string` | – | Accessible name of the chart. |
 | `yAxis` | `boolean` | – | Value labels on the left edge. On by default. |
 
@@ -2397,8 +2405,11 @@ export function BarChartExample() {
 | `highlight` | `number` | – | Index of a bar to emphasise. The others fade. |
 | `labels` | `string[]` | – | Axis labels, spread evenly. |
 | `markers` | `ChartMarker[]` | – | Moments to point out, such as deploys: { at: "Tue" or 3, label, tone? }. A ChartGroup's markers are added. |
+| `onZoom` | `((zoom: ChartZoom) => void)` | – | Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on. |
 | `pointLabels` | `string[]` | – | Name of each point, e.g. hours or dates. Falls back to the point number. |
 | `summary` | `string \| boolean` | – | Plain-English description worked out from the data ("rose 18% from 212 to 250, peaking on Tue"). Always given to screen readers. true also shows it under the chart, a string replaces it, false turns it off. |
+| `thresholds` | `ChartThreshold[]` | – | Limit lines, such as an SLO: [{ value: 99.9, label: "SLO", kind: "min" }]. The scale grows to include them, and the summary says where they were breached. |
+| `times` | `(string \| number \| Date)[]` | – | When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow. |
 | `title` | `string` | – | Accessible name of the chart. |
 | `yAxis` | `boolean` | – | Value labels on the left edge. On by default. |
 
@@ -3443,9 +3454,13 @@ export function MultiLineChartExample() {
 | `animate` | `boolean` | – | When the data changes, the series glide to the new values. On by default; off with reduced motion. |
 | `format` | `((v: number) => string)` | `(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))` |  |
 | `labels` | `string[]` | – | Axis labels, spread evenly. |
+| `legend` | `boolean` | – | Shows a legend above the chart. Pressing a name hides or shows that series, and the scale, readout and summary follow. At least one series stays visible. |
 | `markers` | `ChartMarker[]` | – | Moments to point out, such as deploys: { at: "Tue" or 3, label, tone? }. A ChartGroup's markers are added. |
+| `onZoom` | `((zoom: ChartZoom) => void)` | – | Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on. |
 | `pointLabels` | `string[]` | – |  |
 | `summary` | `string \| boolean` | – | Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off. |
+| `thresholds` | `ChartThreshold[]` | – | Limit lines, such as an SLO: [{ value: 99.9, label: "SLO", kind: "min" }]. The scale grows to include them, and the summary says where they were breached. |
+| `times` | `(string \| number \| Date)[]` | – | When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow. |
 | `title` | `string` | `Line chart` | Heading text. |
 
 ## Keyboard and accessibility
@@ -3488,8 +3503,12 @@ export function StackedBarChartExample() {
 | `series` (required) | `Series[]` | – | { label, data, color? }[]. Use the status colours for status parts. |
 | `animate` | `boolean` | – | When the data changes, the series glide to the new values. On by default; off with reduced motion. |
 | `format` | `((v: number) => string)` | `(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))` |  |
+| `legend` | `boolean` | – | Shows a legend above the chart. Pressing a name hides or shows that series, and the scale, readout and summary follow. At least one series stays visible. |
 | `markers` | `ChartMarker[]` | – | Moments to point out, such as deploys: { at: "Tue" or 3, label, tone? }. A ChartGroup's markers are added. |
+| `onZoom` | `((zoom: ChartZoom) => void)` | – | Called with the first and last point of a selection made by dragging across the chart, or Shift + arrow keys then Enter. Turns zoom on. |
 | `summary` | `string \| boolean` | – | Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off. |
+| `thresholds` | `ChartThreshold[]` | – | Limit lines, such as an SLO: [{ value: 99.9, label: "SLO", kind: "min" }]. The scale grows to include them, and the summary says where they were breached. |
+| `times` | `(string \| number \| Date)[]` | – | When each point happened, one per point. Inside a ChartGroup, zooming then sets the group's range so linked charts follow. |
 | `title` | `string` | `Stacked bar chart` | Heading text. |
 
 
@@ -5980,3 +5999,158 @@ export function FreshnessExample() {
 - Stale and failed states use an icon and words, not only colour.
 - Only the change to stale or failed is announced, not every tick.
 - The time is a <time> element with the exact date as a tooltip.
+
+
+---
+
+# StackedAreaChart
+
+Areas stacked on each other: the top edge is the total and each band is one series' share over time.
+
+**Use it for:** Parts of a whole that changes over time, such as traffic by service. For a handful of days use StackedBarChart.
+
+## Example
+
+```tsx
+import { StackedAreaChart } from "@psbailey/tidewater";
+
+export function StackedAreaChartExample() {
+  const hours = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, "0")}:00`);
+  const series = [
+    { label: "Web", data: hours.map((_, i) => Math.round(40 + 25 * Math.sin(i / 4))) },
+    { label: "API", data: hours.map((_, i) => Math.round(60 + 30 * Math.sin((i - 3) / 4))) },
+    { label: "Batch", data: hours.map((_, i) => (i > 1 && i < 6 ? 70 : 12)) },
+  ];
+  return <StackedAreaChart series={series} labels={["00", "06", "12", "18", "24"]} pointLabels={hours} legend format={(v) => `${v} req/s`} title="Requests by service" />;
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `series` (required) | `Series[]` | – | { label, data, color? }[]. Colours default to --chart-1 … --chart-5. |
+| `animate` | `boolean` | – | When the data changes, the series glide to the new values. On by default; off with reduced motion. |
+| `format` | `((v: number) => string)` | `(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))` |  |
+| `labels` | `string[]` | – | Axis labels, spread evenly. |
+| `legend` | `boolean` | – | Shows a legend above the chart. Pressing a name hides or shows that series; at least one stays visible. |
+| `markers` | `ChartMarker[]` | – | Moments to point out, such as deploys: { at: "Tue" or 3, label, tone? }. A ChartGroup's markers are added. |
+| `onZoom` | `((zoom: ChartZoom) => void)` | – | Called with the first and last point selected. Turns zoom on. |
+| `pointLabels` | `string[]` | – |  |
+| `summary` | `string \| boolean` | – | Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off. |
+| `thresholds` | `ChartThreshold[]` | – | Limit lines compared with the stacked total. |
+| `times` | `(string \| number \| Date)[]` | – | When each point happened. Inside a ChartGroup, zooming sets the group's range. |
+| `title` | `string` | `Stacked area chart` | Heading text. |
+
+## Keyboard and accessibility
+
+- Focus the chart and use Left and Right. The readout lists every series and the total.
+- The summary describes the total and how it splits.
+
+
+---
+
+# ChartLimits
+
+Limit lines, a second y-axis and a legend that hides series. They work on the line, area, bar and stacked charts.
+
+**Use it for:** Use thresholds for an SLO, quota or budget. Use axis: "right" on a MultiLineChart series when its unit differs from the others, such as milliseconds against requests. Use legend when a chart has several series and people want to look at one.
+
+**Use something else:** Two charts in a ChartGroup read better than a second axis when the series are unrelated.
+
+## Example
+
+```tsx
+import { LineChart, MultiLineChart } from "@psbailey/tidewater";
+
+export function ChartLimitsExample() {
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const latency = [182, 190, 176, 240, 210, 170, 168];
+  const requests = [12400, 13100, 12800, 9800, 11200, 6400, 5900];
+  return (
+    <>
+      <LineChart data={latency} labels={days} pointLabels={days} title="p95 latency (ms)" format={(v) => `${v} ms`}
+        thresholds={[{ value: 200, label: "SLO 200 ms" }]} />
+      <MultiLineChart
+        series={[{ label: "Latency (ms)", data: latency }, { label: "Requests", data: requests, axis: "right" }]}
+        labels={days} pointLabels={days} legend title="Latency and traffic" />
+    </>
+  );
+}
+```
+
+## Hook
+
+```ts
+thresholds={[{ value, label, kind?: "max" | "min", tone? }]}   on LineChart, AreaChart, BarChart, MultiLineChart, StackedBarChart, StackedAreaChart
+series={[{ label, data, axis?: "right" }]}   on MultiLineChart
+legend   on MultiLineChart, StackedBarChart, StackedAreaChart
+
+The scale grows to include the limits. kind "min" means the value should stay above the line, as for an availability target. Limits use the left axis.
+```
+
+## Keyboard and accessibility
+
+- Each limit appears in the chart summary, with the points where it was breached.
+- Limit lines are dashed and labelled, and right-axis series are dashed too, so neither depends on colour.
+- Legend entries are toggle buttons. A hidden series has a hollow swatch and a struck-through name.
+
+
+---
+
+# ChartZoom
+
+Drag across a chart to zoom into a range. Inside a ChartGroup the group's range changes, so linked charts follow.
+
+**Use it for:** Time series where people look for a spike and then want the detail. Give each chart times, one per point, and filter your data with inRange.
+
+**Use something else:** Use RangeSelect alone when presets are enough.
+
+## Example
+
+```tsx
+import { AreaChart, ChartGroup, LineChart, RangeSelect, inRange, useChartGroup } from "@psbailey/tidewater";
+
+function Zoomed() {
+  const group = useChartGroup();
+  const start = new Date(2026, 10, 1);
+  const days = Array.from({ length: 30 }, (_, i) => new Date(+start + i * 864e5));
+  const names = days.map((d) => `${d.getDate()} Nov`);
+  const runs = days.map((_, i) => 200 + Math.round(50 * Math.sin(i / 3)) + (i % 7 === 5 ? -60 : 0));
+  const fails = days.map((_, i) => 4 + ((i * 7) % 11));
+  const keep = days.map((d) => (group ? inRange(d, group.range) : true));
+  const pick = <T,>(xs: T[]) => (keep.some(Boolean) ? xs.filter((_, i) => keep[i]) : xs);
+  return (
+    <>
+      <p className="muted">Drag across a chart to zoom, or focus it and press Shift and the arrow keys, then Enter. Both charts follow.</p>
+      <LineChart data={pick(runs)} pointLabels={pick(names)} times={pick(days)} title="Runs" />
+      <AreaChart data={pick(fails)} pointLabels={pick(names)} times={pick(days)} title="Failures" />
+    </>
+  );
+}
+export function ChartZoomExample() {
+  return (
+    <ChartGroup defaultRange="30d">
+      <RangeSelect presets={["7d", "30d"]} />
+      <Zoomed />
+    </ChartGroup>
+  );
+}
+```
+
+## Hook
+
+```ts
+times={Date[]}   one per point; sets the surrounding ChartGroup's range
+onZoom={({ from, to, start?, end? }) => …}   on every chart; also turns zoom on outside a group
+
+The chart does not slice your data. Read the range with useChartGroup() and filter with inRange(date, range), or use onZoom.
+
+useChartGroup() also returns zoomed and zoomOut() for your own button.
+```
+
+## Keyboard and accessibility
+
+- Without a mouse, focus the chart, hold Shift with Left and Right to select, then press Enter. Escape cancels.
+- The selection is announced, and so is the result: "Zoomed to 12 Nov through 19 Nov."
+- To zoom out, press the Zoom out button that RangeSelect shows, or double-click a chart. Each press steps back one zoom. Choosing a preset starts over.

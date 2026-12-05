@@ -36,7 +36,7 @@ export { Calendar, DatePicker } from "./date";
 export type { DateRange } from "./date";
 export { NumberInput, ToggleGroup, Accordion, FileDrop } from "./controls";
 export type { AccordionItem } from "./controls";
-export type { ChartHoverProps } from "./charts";
+export type { ChartHoverProps, ChartLimitProps, ChartThreshold } from "./charts";
 
 export {
   LineChart, AreaChart, BarChart, TideChart, Donut, Sparkline, HalftoneChart, RidgelineChart, Legend,
@@ -56,7 +56,7 @@ export type { ConfirmOptions } from "./overlays2";
 
 export { AppShell, TopBar, BottomTabs, SplitPane, Stack, Grid, useAppShell } from "./layout";
 
-export { MultiLineChart, StackedBarChart, CalendarHeatmap, Gauge, Meter, SERIES_COLORS } from "./charts2";
+export { MultiLineChart, StackedBarChart, StackedAreaChart, CalendarHeatmap, Gauge, Meter, SERIES_COLORS } from "./charts2";
 export type { Series } from "./charts2";
 
 export {
@@ -105,6 +105,6 @@ export { DashboardGrid, useDashboardLayout, compactLayout, moveInLayout } from "
 export type { GridItem, DashboardWidget } from "./grid";
 export { svgToPng, downloadBlob, downloadElementPng } from "./export";
 export { ChartGroup, useChartGroup, RangeSelect, CHART_RANGE_PRESETS, rangeFromPreset, inRange } from "./chartgroup";
-export type { ChartMarker, ChartRange, RangePresetId } from "./chartgroup";
+export type { ChartMarker, ChartRange, RangePresetId, ChartZoom, ChartZoomProps } from "./chartgroup";
 export { useTweened, AnimatedNumber, useNow, useLiveData, Freshness } from "./live";
 export type { LiveData } from "./live";

@@ -1,4 +1,4 @@
-import { CalendarHeatmap, Gauge, Legend, Meter, MultiLineChart, SERIES_COLORS, StackedBarChart } from "../../lib";
+import { AreaChart, CalendarHeatmap, ChartGroup, Gauge, Legend, LineChart, Meter, MultiLineChart, RangeSelect, SERIES_COLORS, StackedAreaChart, StackedBarChart, inRange, useChartGroup } from "../../lib";
 
 // #region MultiLineChart
 export function MultiLineChartExample() {
@@ -63,6 +63,63 @@ export function MeterExample() {
       <Meter label="Seats" value={8} max={10} warnAt={8} badAt={10} format={(v) => `${v} of 10`} />
       <Meter label="Log storage" value={4.2} max={20} warnAt={15} badAt={19} format={(v) => `${v} GB of 20 GB`} />
     </div>
+  );
+}
+// #endregion
+
+// #region StackedAreaChart
+export function StackedAreaChartExample() {
+  const hours = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, "0")}:00`);
+  const series = [
+    { label: "Web", data: hours.map((_, i) => Math.round(40 + 25 * Math.sin(i / 4))) },
+    { label: "API", data: hours.map((_, i) => Math.round(60 + 30 * Math.sin((i - 3) / 4))) },
+    { label: "Batch", data: hours.map((_, i) => (i > 1 && i < 6 ? 70 : 12)) },
+  ];
+  return <StackedAreaChart series={series} labels={["00", "06", "12", "18", "24"]} pointLabels={hours} legend format={(v) => `${v} req/s`} title="Requests by service" />;
+}
+// #endregion
+
+// #region ChartLimits
+export function ChartLimitsExample() {
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const latency = [182, 190, 176, 240, 210, 170, 168];
+  const requests = [12400, 13100, 12800, 9800, 11200, 6400, 5900];
+  return (
+    <>
+      <LineChart data={latency} labels={days} pointLabels={days} title="p95 latency (ms)" format={(v) => `${v} ms`}
+        thresholds={[{ value: 200, label: "SLO 200 ms" }]} />
+      <MultiLineChart
+        series={[{ label: "Latency (ms)", data: latency }, { label: "Requests", data: requests, axis: "right" }]}
+        labels={days} pointLabels={days} legend title="Latency and traffic" />
+    </>
+  );
+}
+// #endregion
+
+// #region ChartZoom
+function Zoomed() {
+  const group = useChartGroup();
+  const start = new Date(2026, 10, 1);
+  const days = Array.from({ length: 30 }, (_, i) => new Date(+start + i * 864e5));
+  const names = days.map((d) => `${d.getDate()} Nov`);
+  const runs = days.map((_, i) => 200 + Math.round(50 * Math.sin(i / 3)) + (i % 7 === 5 ? -60 : 0));
+  const fails = days.map((_, i) => 4 + ((i * 7) % 11));
+  const keep = days.map((d) => (group ? inRange(d, group.range) : true));
+  const pick = <T,>(xs: T[]) => (keep.some(Boolean) ? xs.filter((_, i) => keep[i]) : xs);
+  return (
+    <>
+      <p className="muted">Drag across a chart to zoom, or focus it and press Shift and the arrow keys, then Enter. Both charts follow.</p>
+      <LineChart data={pick(runs)} pointLabels={pick(names)} times={pick(days)} title="Runs" />
+      <AreaChart data={pick(fails)} pointLabels={pick(names)} times={pick(days)} title="Failures" />
+    </>
+  );
+}
+export function ChartZoomExample() {
+  return (
+    <ChartGroup defaultRange="30d">
+      <RangeSelect presets={["7d", "30d"]} />
+      <Zoomed />
+    </ChartGroup>
   );
 }
 // #endregion
