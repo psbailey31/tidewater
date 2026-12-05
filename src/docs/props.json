@@ -3523,6 +3523,181 @@
       }
     ]
   },
+  "JsonViewer": {
+    "description": "A collapsible tree for any JSON value. Click the arrow to open a branch, type in the filter box to show only the\nkeys and values that match, and use the copy button on a row to copy its path (for example `$.user.roles[0]`).\nCycles are cut off with `[circular]`.",
+    "props": [
+      {
+        "name": "data",
+        "type": "unknown",
+        "required": true,
+        "default": null,
+        "description": "Anything `JSON.stringify` would accept. A string is shown as a string; parse it first to browse it as a tree."
+      },
+      {
+        "name": "defaultDepth",
+        "type": "number",
+        "required": false,
+        "default": "1",
+        "description": "How many levels start open. The top level is level 0. Use `Infinity` to open everything."
+      },
+      {
+        "name": "filterable",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Shows the filter box."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "JSON",
+        "description": "Accessible name of the viewer."
+      },
+      {
+        "name": "maxString",
+        "type": "number",
+        "required": false,
+        "default": "120",
+        "description": "Longer strings are cut after this many characters. The full text is in the tooltip."
+      }
+    ]
+  },
+  "diffLines": {
+    "description": "Line-by-line difference between two lists of lines, with the changed part of a replaced line marked.",
+    "props": []
+  },
+  "DiffViewer": {
+    "description": "Two texts side by side or in one column, with added and removed lines marked by a sign as well as colour.\nPass strings to compare text. Pass any other value and it is compared as JSON with the keys sorted,\nso key order does not show up as a change.",
+    "props": [
+      {
+        "name": "after",
+        "type": "unknown",
+        "required": true,
+        "default": null,
+        "description": "The new text, or any value to compare as JSON."
+      },
+      {
+        "name": "before",
+        "type": "unknown",
+        "required": true,
+        "default": null,
+        "description": "The old text, or any value to compare as JSON."
+      },
+      {
+        "name": "afterLabel",
+        "type": "string",
+        "required": false,
+        "default": "After",
+        "description": ""
+      },
+      {
+        "name": "beforeLabel",
+        "type": "string",
+        "required": false,
+        "default": "Before",
+        "description": ""
+      },
+      {
+        "name": "context",
+        "type": "number",
+        "required": false,
+        "default": "3",
+        "description": "Unchanged lines kept around each change. The rest fold into a \"show lines\" button."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Differences",
+        "description": "Accessible name."
+      },
+      {
+        "name": "view",
+        "type": "\"unified\" | \"split\"",
+        "required": false,
+        "default": "unified",
+        "description": "\"unified\" is one column; \"split\" puts old and new side by side. The reader can switch."
+      }
+    ]
+  },
+  "LogViewer": {
+    "description": "A scrolling log with search, a follow switch and error jumping. Only the lines in view are rendered, so tens of\nthousands of lines stay fast. Lines do not wrap: scroll sideways for long ones. The search filters the list to\nmatching lines and highlights the match.",
+    "props": [
+      {
+        "name": "lines",
+        "type": "(string | LogLine)[]",
+        "required": true,
+        "default": null,
+        "description": "The lines, oldest first. Strings or `{ text, level?, time? }`."
+      },
+      {
+        "name": "follow",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Starts scrolled to the newest line and stays there as lines arrive, until the reader scrolls up."
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "default": "320",
+        "description": "Height of the viewer in pixels."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Log",
+        "description": "Accessible name."
+      },
+      {
+        "name": "showTime",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Shows each line's time when it has one."
+      }
+    ]
+  },
+  "ShortcutsDialog": {
+    "description": "A \"Keyboard shortcuts\" dialog. It lists every shortcut registered with `useHotkey(key, fn, \"Description\")`, plus any\nyou pass in `shortcuts`. By default it opens and closes when the reader presses `?` outside a text field.",
+    "props": [
+      {
+        "name": "onOpenChange",
+        "type": "((open: boolean) => void)",
+        "required": false,
+        "default": null,
+        "description": "Called when the dialog asks to open or close."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Controls the dialog. Leave out to let it manage itself."
+      },
+      {
+        "name": "shortcuts",
+        "type": "ShortcutItem[]",
+        "required": false,
+        "default": "[]",
+        "description": "More shortcuts to list, for keys the app handles itself."
+      },
+      {
+        "name": "trigger",
+        "type": "string | false",
+        "required": false,
+        "default": "?",
+        "description": "The key that toggles the dialog, or `false` for none."
+      }
+    ]
+  },
+  "diffText": {
+    "description": "The text of a value as `DiffViewer` compares it: strings as they are, anything else as JSON with sorted keys.",
+    "props": []
+  },
   "StatusChip": {
     "description": "Status chip for runs and workflows. `label` overrides the default text.",
     "props": [
@@ -5589,8 +5764,12 @@
       }
     ]
   },
+  "useRegisteredHotkeys": {
+    "description": "The shortcuts currently registered with a description, for building your own help screen. Re-renders when they change.",
+    "props": []
+  },
   "useHotkey": {
-    "description": "Calls `fn` on Cmd/Ctrl + key.",
+    "description": "Calls `fn` on Cmd/Ctrl + key. Pass a `description` to list the shortcut in `ShortcutsDialog`.",
     "props": []
   },
   "useConfirm": {
@@ -6109,7 +6288,7 @@
     "props": [
       {
         "name": "strings",
-        "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 90 more ...; dependsOn: (names: string) => string; }>",
+        "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 133 more ...; galleryCount: (i: number, n: number) => string; }>",
         "required": false,
         "default": null,
         "description": ""
@@ -6185,6 +6364,18 @@
     "props": []
   },
   "dependsOn": {
+    "description": "",
+    "props": []
+  },
+  "copyPath": {
+    "description": "",
+    "props": []
+  },
+  "unchangedLines": {
+    "description": "",
+    "props": []
+  },
+  "galleryOpen": {
     "description": "",
     "props": []
   },
@@ -6316,7 +6507,7 @@
       },
       {
         "name": "strings",
-        "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 90 more ...; dependsOn: (names: string) => string; }>",
+        "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 133 more ...; galleryCount: (i: number, n: number) => string; }>",
         "required": false,
         "default": null,
         "description": "Replaces some or all of the kit's interface text, for translation or rewording."
@@ -6448,6 +6639,313 @@
         "required": false,
         "default": null,
         "description": "Controls the current step (0-based). Leave it out and the tour keeps its own count."
+      }
+    ]
+  },
+  "QRCode": {
+    "description": "A QR code drawn as one SVG path, with no libraries and no network. It encodes the text as UTF-8 and holds up to\nabout 200 characters at the default level (see `qrCapacity`). The dark modules are always `fg` on a `bg` square,\nwith a four-module quiet zone, because scanners need dark on light even when the page is dark.",
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": "The text or URL to encode."
+      },
+      {
+        "name": "bg",
+        "type": "string",
+        "required": false,
+        "default": "#ffffff",
+        "description": "Colour of the light modules and the margin."
+      },
+      {
+        "name": "fg",
+        "type": "string",
+        "required": false,
+        "default": "#111111",
+        "description": "Colour of the dark modules. Keep it much darker than `bg`."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Accessible name. Defaults to the encoded text."
+      },
+      {
+        "name": "level",
+        "type": "QrLevel",
+        "required": false,
+        "default": "M",
+        "description": "Error correction: L recovers about 7% damage, M 15%, Q 25%, H 30%. Higher levels hold less text."
+      },
+      {
+        "name": "margin",
+        "type": "number",
+        "required": false,
+        "default": "4",
+        "description": "Quiet zone around the code, in modules. Scanners want at least 4."
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "required": false,
+        "default": "160",
+        "description": "Width and height in pixels."
+      }
+    ]
+  },
+  "Countdown": {
+    "description": "Counts down to a moment (`to`) or from a length of time (`seconds`, with Start, Pause and Reset buttons).\nIt shows days only when there are some. The display is a `timer` role, which screen readers do not read out every\nsecond; its name carries the time left whenever someone moves to it.",
+    "props": [
+      {
+        "name": "autoStart",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Starts a timer with buttons straight away."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Accessible name, for example \"Sale ends\"."
+      },
+      {
+        "name": "onDone",
+        "type": "(() => void)",
+        "required": false,
+        "default": null,
+        "description": "Called once when it reaches zero."
+      },
+      {
+        "name": "seconds",
+        "type": "number",
+        "required": false,
+        "default": "60",
+        "description": "Length of a timer with buttons, when `to` is not set."
+      },
+      {
+        "name": "to",
+        "type": "string | number | Date",
+        "required": false,
+        "default": null,
+        "description": "A date to count down to. When set, the buttons are hidden."
+      }
+    ]
+  },
+  "Stopwatch": {
+    "description": "A stopwatch with Start/Pause, Lap and Reset. Laps list the split and the total, newest first.",
+    "props": [
+      {
+        "name": "onLap",
+        "type": "((split: number, total: number) => void)",
+        "required": false,
+        "default": null,
+        "description": "Called with the split time and total time in milliseconds when Lap is pressed."
+      },
+      {
+        "name": "showLaps",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Lists the laps under the display."
+      }
+    ]
+  },
+  "StarRating": {
+    "description": "Shows or collects a rating. It is a slider: arrow keys change it, Home clears it, End gives the top rating.\nWith `onChange` missing it is read-only and shows its value in half stars when `allowHalf` is set.",
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": "Current rating from 0 to `max`."
+      },
+      {
+        "name": "allowHalf",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Lets the reader pick halves: left half of a star, or the arrow keys, step by 0.5."
+      },
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Pressing the current rating again sets it to 0."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Rating",
+        "description": "Accessible name."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "default": "5",
+        "description": "Number of stars."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Adds a hidden input with this name so the value posts with a form."
+      },
+      {
+        "name": "onChange",
+        "type": "((value: number) => void)",
+        "required": false,
+        "default": null,
+        "description": "Called with the new rating. Without it the stars are read-only."
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "required": false,
+        "default": "20",
+        "description": "Star size in pixels."
+      }
+    ]
+  },
+  "hexToHsv": {
+    "description": "Hex colour (`#rgb` or `#rrggbb`) to hue (0-360), saturation and value (0-1). Returns null when it is not a colour.",
+    "props": []
+  },
+  "hsvToHex": {
+    "description": "Hue (0-360), saturation and value (0-1) to `#rrggbb`.",
+    "props": [
+      {
+        "name": "h",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "s",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "v",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "ColorPicker": {
+    "description": "A colour picker: a square for saturation and brightness, a hue slider, a hex box and optional swatches.\nThe value is always `#rrggbb`. The square answers to the arrow keys (Shift for bigger steps).",
+    "props": [
+      {
+        "name": "onChange",
+        "type": "(hex: string) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": "Current colour as `#rrggbb`."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Colour",
+        "description": "Accessible name of the picker."
+      },
+      {
+        "name": "swatches",
+        "type": "string[]",
+        "required": false,
+        "default": "[\"#e5484d\", \"#f08c3a\", \"#e5b45a\", \"#6cc28e\", \"#3fa7a0\", \"#6f9bff\", \"#8e7cc3\", \"#d6409f\", \"#1c1b19\", \"#8a8780\", \"#edebe7\", \"#ffffff\"]",
+        "description": "Colours to pick in one click. Pass an empty list to hide them."
+      }
+    ]
+  },
+  "signatureToSvg": {
+    "description": "The signature as a standalone SVG string, to save or upload. Use `svgToPng` for a PNG.",
+    "props": []
+  },
+  "SignaturePad": {
+    "description": "A box to sign in with a mouse, finger or pen. The signature is kept as vector strokes, so it stays sharp at any size.\nDrawing needs a pointer; if you need another route, offer a typed-name field beside it.",
+    "props": [
+      {
+        "name": "aspect",
+        "type": "number",
+        "required": false,
+        "default": "3",
+        "description": "Width divided by height of the drawing box."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Accessible name."
+      },
+      {
+        "name": "onChange",
+        "type": "((sig: Signature | null) => void)",
+        "required": false,
+        "default": null,
+        "description": "Called with the signature after each stroke, and with null when cleared."
+      },
+      {
+        "name": "value",
+        "type": "Signature | null",
+        "required": false,
+        "default": null,
+        "description": "The signature (controlled). Leave out to let the pad keep its own."
+      }
+    ]
+  },
+  "ImageGallery": {
+    "description": "A grid of thumbnails. Pressing one opens it full screen, where the arrow keys, Home and End move between pictures\nand Esc closes. Focus goes back to the thumbnail that opened it.",
+    "props": [
+      {
+        "name": "images",
+        "type": "GalleryImage[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "aspect",
+        "type": "string",
+        "required": false,
+        "default": "4 / 3",
+        "description": "Shape of each thumbnail, as a CSS aspect-ratio."
+      },
+      {
+        "name": "columns",
+        "type": "number",
+        "required": false,
+        "default": "4",
+        "description": "Thumbnails per row on a wide screen. Narrower screens use fewer."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Images",
+        "description": "Accessible name of the gallery."
       }
     ]
   },

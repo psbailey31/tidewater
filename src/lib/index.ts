@@ -22,8 +22,8 @@ export {
 } from "./display";
 export type { Status } from "./display";
 
-export { Menu, Popover, Drawer, CommandPalette, useHotkey } from "./overlays";
-export type { MenuItem, Command } from "./overlays";
+export { Menu, Popover, Drawer, CommandPalette, useHotkey, useRegisteredHotkeys } from "./overlays";
+export type { MenuItem, Command, HotkeyInfo } from "./overlays";
 
 export { Sidebar, NavGroup, NavItem, Tree, TableHeader } from "./navigation";
 export type { TreeNode, DataColumn, SortState, SortKey } from "./navigation";
@@ -120,3 +120,9 @@ export { Tour } from "./tour";
 export type { TourStep } from "./tour";
 export { EventCalendar, Gantt } from "./schedule";
 export type { CalendarEvent, GanttTask, ScheduleTone } from "./schedule";
+export { JsonViewer, DiffViewer, LogViewer, ShortcutsDialog, diffLines, diffText } from "./devtools";
+export type { DiffOp, LogLine, LogLevel, ShortcutItem } from "./devtools";
+export { QRCode, Countdown, Stopwatch, StarRating, ColorPicker, SignaturePad, ImageGallery, hexToHsv, hsvToHex, signatureToSvg } from "./widgets";
+export type { Signature, GalleryImage } from "./widgets";
+export { qrMatrix, qrCapacity } from "./qr";
+export type { QrLevel } from "./qr";

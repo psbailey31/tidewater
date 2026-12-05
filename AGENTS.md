@@ -80,6 +80,16 @@ const live = useLiveData((signal) => fetch("/api/queue", { signal }).then((r) =>
 // Rearrangeable dashboard that remembers its layout
 const [layout, setLayout, reset] = useDashboardLayout("home", DEFAULT_LAYOUT);
 <DashboardGrid widgets={widgets} layout={layout} onLayoutChange={setLayout} editable={editing} />
+
+// Dev tools: describe a hotkey and it is listed in the shortcuts dialog (opens on ?)
+useHotkey("s", save, "Save the document");
+<ShortcutsDialog />
+<JsonViewer data={payload} />
+<DiffViewer before={oldConfig} after={newConfig} />   // strings: text diff; other values: JSON, keys sorted
+<LogViewer lines={lines} height={320} />              // lines: string[] or { text, level?, time? }[]
+<QRCode value={url} size={160} />                     // up to ~200 characters; throws when longer
+<StarRating value={n} onChange={setN} allowHalf />
+<SignaturePad onChange={setSignature} />              // offer a typed-name field as well
 ```
 
 ## Working on Tidewater itself

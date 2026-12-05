@@ -188,8 +188,30 @@ export function CommandPalette({ open, onClose, commands, placeholder }: { open:
   );
 }
 
-/** Calls `fn` on Cmd/Ctrl + key. */
-export function useHotkey(key: string, fn: () => void) {
+/** A shortcut registered through `useHotkey` with a description. */
+export type HotkeyInfo = { key: string; description: string };
+const hotkeyList = new Map<number, HotkeyInfo>();
+const hotkeyListeners = new Set<() => void>();
+let hotkeyId = 0;
+const hotkeyChanged = () => hotkeyListeners.forEach((l) => l());
+let hotkeySnapshot: HotkeyInfo[] = [];
+
+/** The shortcuts currently registered with a description, for building your own help screen. Re-renders when they change. */
+export function useRegisteredHotkeys(): HotkeyInfo[] {
+  const [list, setList] = useState<HotkeyInfo[]>(hotkeySnapshot);
+  useEffect(() => {
+    const l = () => setList(hotkeySnapshot);
+    hotkeyListeners.add(l);
+    l();
+    return () => { hotkeyListeners.delete(l); };
+  }, []);
+  return list;
+}
+
+/**
+ * Calls `fn` on Cmd/Ctrl + key. Pass a `description` to list the shortcut in `ShortcutsDialog`.
+ */
+export function useHotkey(key: string, fn: () => void, description?: string) {
   const cb = useRef(fn);
   cb.current = fn;
   useEffect(() => {
@@ -199,4 +221,12 @@ export function useHotkey(key: string, fn: () => void) {
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
   }, [key]);
+  useEffect(() => {
+    if (!description) return;
+    const id = ++hotkeyId;
+    hotkeyList.set(id, { key, description });
+    hotkeySnapshot = [...hotkeyList.values()];
+    hotkeyChanged();
+    return () => { hotkeyList.delete(id); hotkeySnapshot = [...hotkeyList.values()]; hotkeyChanged(); };
+  }, [key, description]);
 }

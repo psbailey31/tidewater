@@ -36,6 +36,8 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [PasswordInput](components/PasswordInput.md): Password field with show/hide, a Caps Lock warning and an optional strength meter.
 - [OtpInput](components/OtpInput.md): One box per digit for verification codes.
 - [ReactHookForm](components/ReactHookForm.md): Using the kit with react-hook-form for validation.
+- [StarRating](components/StarRating.md): Show a rating, or let people give one, with whole or half stars.
+- [SignaturePad](components/SignaturePad.md): A box to sign in with a mouse, finger or pen, kept as vector strokes.
 
 ## Pickers
 
@@ -46,6 +48,7 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [FileDrop](components/FileDrop.md): Drop zone with a browse button and a removable file list.
 - [TimeInput](components/TimeInput.md): Time field with a list every few minutes. Type a time freely or pick one.
 - [DateRangePicker](components/DateRangePicker.md): A field that opens a range calendar with quick presets.
+- [ColorPicker](components/ColorPicker.md): A colour square, a hue slider, a hex box and swatches. The value is always #rrggbb.
 
 ## Display
 
@@ -63,6 +66,9 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [MediaPlayer](components/MediaPlayer.md): Video or audio with the kit's own controls: seek bar with chapters and buffering, volume, speed, captions, picture in picture and full screen.
 - [MediaPlaylist](components/MediaPlaylist.md): A player with a numbered list under it. Moves to the next item when one ends.
 - [WorldClock](components/WorldClock.md): Local time in several places, with the UTC offset, the day compared to yours, day or night, and working hours. timeline adds a 24-hour strip per place for finding a meeting time.
+- [Countdown](components/Countdown.md): Time left to a date, or a timer with Start, Pause and Reset.
+- [Stopwatch](components/Stopwatch.md): A stopwatch with Start, Pause, Lap and Reset, and a list of laps.
+- [ImageGallery](components/ImageGallery.md): A grid of thumbnails that open in a full-screen viewer.
 
 ## Feedback
 
@@ -142,6 +148,14 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [Tour](components/Tour.md): A guided tour: a card that points at one element at a time and dims the page.
 - [EventCalendar](components/EventCalendar.md): Events in a month grid or a week with an hour scale.
 - [Gantt](components/Gantt.md): Tasks as bars on a timeline, with dependency arrows and a line for today.
+
+## Dev tools
+
+- [JsonViewer](components/JsonViewer.md): A collapsible tree for any JSON value, with a filter box and copy-path buttons.
+- [DiffViewer](components/DiffViewer.md): Two texts or two JSON values compared line by line, in one column or side by side.
+- [LogViewer](components/LogViewer.md): A scrolling log with search, a follow switch and next and previous error buttons.
+- [ShortcutsDialog](components/ShortcutsDialog.md): A Keyboard shortcuts dialog that fills itself from the useHotkey calls in your app.
+- [QRCode](components/QRCode.md): A QR code drawn as an SVG, with no library and no network.
 
 ## Data sets
 

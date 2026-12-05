@@ -2,6 +2,18 @@
 
 All notable changes to `@psbailey/tidewater`. Versions follow [semver](https://semver.org); before 1.0, a minor version can change APIs.
 
+## 0.16.0 — 2026-12-05
+
+### Added
+- **Dev tools** (docs group "Dev tools").
+  - `JsonViewer`: collapsible tree, filter box, copy-path buttons, cycle-safe.
+  - `DiffViewer` and `diffLines`: text or JSON (keys sorted) diff, unified or split, folded unchanged lines, changed part of a line marked, signs and hidden labels beside colour.
+  - `LogViewer`: virtualised log with search, follow, and next/previous error with announcements.
+  - `ShortcutsDialog`: lists shortcuts registered through `useHotkey`, opens on `?`. `useHotkey` takes an optional third argument, a description. `useRegisteredHotkeys()` is exported.
+  - `QRCode`, `qrMatrix`, `qrCapacity`: QR encoder (byte mode, versions 1 to 10, levels L to H). Checked by decoding the output with Chrome's BarcodeDetector.
+- **Small parts**: `Countdown`, `Stopwatch`, `StarRating` (slider, half stars), `ColorPicker` (`hexToHsv`, `hsvToHex`), `SignaturePad` (`signatureToSvg`), `ImageGallery` (full-screen viewer).
+- About 40 new interface strings in `Strings`.
+
 ## 0.15.0 — 2026-12-05
 
 ### Added

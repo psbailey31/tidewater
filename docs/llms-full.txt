@@ -80,6 +80,16 @@ const live = useLiveData((signal) => fetch("/api/queue", { signal }).then((r) =>
 // Rearrangeable dashboard that remembers its layout
 const [layout, setLayout, reset] = useDashboardLayout("home", DEFAULT_LAYOUT);
 <DashboardGrid widgets={widgets} layout={layout} onLayoutChange={setLayout} editable={editing} />
+
+// Dev tools: describe a hotkey and it is listed in the shortcuts dialog (opens on ?)
+useHotkey("s", save, "Save the document");
+<ShortcutsDialog />
+<JsonViewer data={payload} />
+<DiffViewer before={oldConfig} after={newConfig} />   // strings: text diff; other values: JSON, keys sorted
+<LogViewer lines={lines} height={320} />              // lines: string[] or { text, level?, time? }[]
+<QRCode value={url} size={160} />                     // up to ~200 characters; throws when longer
+<StarRating value={n} onChange={setN} allowHalf />
+<SignaturePad onChange={setSignature} />              // offer a typed-name field as well
 ```
 
 ## Working on Tidewater itself
@@ -135,7 +145,7 @@ function ThemeSwitch() {
 | `font` | `string` | – | CSS font-family for body text, such as `"Atkinson Hyperlegible", system-ui, sans-serif`. Load the font yourself. |
 | `fullHeight` | `boolean` | – | Makes the wrapper at least the viewport height. |
 | `radius` | `"none" \| "small" \| "medium" \| "large"` | `medium` | Scales every corner radius together. |
-| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 90 more ...; dependsOn: (names: string) => string; }>` | – | Replaces some or all of the kit's interface text, for translation or rewording. |
+| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 133 more ...; galleryCount: (i: number, n: number) => string; }>` | – | Replaces some or all of the kit's interface text, for translation or rewording. |
 | `style` | `CSSProperties` | – | Inline styles for the wrapper. |
 | `theme` | `ThemeName \| "system"` | `dusk` | dusk (dark), sand (light) or system. |
 
@@ -2612,7 +2622,7 @@ export function StringsExample() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 90 more ...; dependsOn: (names: string) => string; }>` | – | Partial<Strings>. Only the keys you pass change; the rest fall back to the parent or to English. |
+| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 133 more ...; galleryCount: (i: number, n: number) => string; }>` | – | Partial<Strings>. Only the keys you pass change; the rest fall back to the parent or to English. |
 
 ## Hook
 
@@ -7352,3 +7362,537 @@ export function GanttExample() {
 
 - Each bar is a button named with the task, its dates, its progress and what it depends on. With onChange set, the left and right arrows move a focused bar by a day, and Shift with the arrows lengthens or shortens it.
 - The task names and dates in the left column are plain text, so the plan can be read without the bars.
+
+
+---
+
+# JsonViewer
+
+A collapsible tree for any JSON value, with a filter box and copy-path buttons.
+
+**Use it for:** Showing an API response, a config object or a webhook payload. Branches start open to defaultDepth levels. Typing in the filter box keeps only the keys and values that match, with their parents, and highlights them. The copy button on a row copies its path, such as $.customer.tags[0]. Circular references show as [circular] instead of looping.
+
+**Use something else:** CodeBlock for a fixed snippet that people only read. DataTable for a list of similar records.
+
+## Example
+
+```tsx
+import { JsonViewer, cx } from "@psbailey/tidewater";
+
+const ORDER = {
+  id: "ord_81723",
+  status: "paid",
+  total: 128.5,
+  currency: "EUR",
+  customer: { name: "Aoife Murphy", email: "aoife@example.ie", tags: ["trade", "newsletter"], address: { city: "Galway", county: "Galway", eircode: "H91 AB12" } },
+  lines: [
+    { sku: "TW-100", name: "Tidewater mug", qty: 2, price: 14.5 },
+    { sku: "TW-210", name: "Desk mat", qty: 1, price: 99.5 },
+  ],
+  refunded: false,
+  note: null,
+};
+const swatch = (hue: number, text: string) =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><rect width="640" height="480" fill="hsl(${hue} 45% 38%)"/><circle cx="470" cy="150" r="70" fill="hsl(${hue + 30} 60% 70%)"/><path d="M0 480 L200 250 L330 380 L450 290 L640 480Z" fill="hsl(${hue} 40% 22%)"/><text x="28" y="56" font-family="sans-serif" font-size="30" fill="white">${text}</text></svg>`,
+  )}`;
+
+export function JsonViewerExample() {
+  return <JsonViewer label="Order" data={ORDER} defaultDepth={1} />;
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `data` (required) | `unknown` | – | The value to show. Anything JSON.stringify accepts. |
+| `defaultDepth` | `number` | `1` | How many levels start open. The top level is level 0. Use `Infinity` to open everything. |
+| `filterable` | `boolean` | `true` | Shows the filter box. |
+| `label` | `string` | `JSON` | Accessible name of the viewer. |
+| `maxString` | `number` | `120` | Longer strings are cut after this many characters. The full text is in the tooltip. |
+
+## Keyboard and accessibility
+
+- Each branch toggle is a button with aria-expanded and a name that says the key, its type and how many entries it holds.
+- Copy buttons are hidden until the row is hovered or focused, and are always reachable by keyboard.
+- Colour is never the only cue: strings keep their quotes, null is written out, and brackets show arrays and objects.
+
+
+---
+
+# DiffViewer
+
+Two texts or two JSON values compared line by line, in one column or side by side.
+
+**Use it for:** Showing what changed in a config, a document or an API payload. Strings are compared as text. Any other value is compared as JSON with its keys sorted, so a reordered object is not reported as a change. Unchanged stretches fold into a button that shows them. When a line is replaced, the part that changed inside it is marked. The reader can switch between unified and split.
+
+**Use something else:** Timeline for a history of events. Two JsonViewers when the reader needs to browse rather than compare.
+
+## Example
+
+```tsx
+import { DiffViewer } from "@psbailey/tidewater";
+
+export function DiffViewerExample() {
+  const before = { name: "tidewater", version: "0.14.0", scripts: { dev: "vite", build: "tsc && vite build" }, license: "MIT" };
+  const after = { name: "tidewater", version: "0.15.0", scripts: { dev: "vite --host", build: "tsc && vite build", test: "vitest run" }, license: "MIT" };
+  const oldText = ["Dear Aoife,", "", "Your order has shipped.", "It should arrive on Tuesday.", "", "Thanks,", "The shop"].join("\n");
+  const newText = ["Dear Aoife,", "", "Your order has shipped.", "It should arrive on Wednesday.", "Track it with the link below.", "", "Thanks,", "The shop"].join("\n");
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
+      <DiffViewer before={before} after={after} beforeLabel="package.json (old)" afterLabel="package.json (new)" label="package.json changes" />
+      <DiffViewer before={oldText} after={newText} view="split" label="Email changes" />
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `after` (required) | `unknown` | – | The new text, or any value to compare as JSON. |
+| `before` (required) | `unknown` | – | The old text, or any value to compare as JSON. |
+| `afterLabel` | `string` | `After` |  |
+| `beforeLabel` | `string` | `Before` |  |
+| `context` | `number` | `3` | Unchanged lines kept around each change. The rest fold into a "show lines" button. |
+| `label` | `string` | `Differences` | Accessible name. |
+| `view` | `"unified" \| "split"` | `unified` | "unified" is one column; "split" puts old and new side by side. The reader can switch. |
+
+## Keyboard and accessibility
+
+- Added and removed lines carry a + or − sign and hidden text saying Added or Removed, so the change does not rely on colour.
+- Line numbers and signs cannot be selected, so copying a diff copies only the text.
+- The unified and split switch is a radio group.
+
+
+---
+
+# LogViewer
+
+A scrolling log with search, a follow switch and next and previous error buttons.
+
+**Use it for:** Build output, server logs and job runs. Pass lines as strings or as { text, level, time }. For strings the level is read from words such as ERROR, WARN, INFO and DEBUG. Search filters the list to matching lines and highlights the match. With Follow on, the view stays at the newest line as lines arrive and turns itself off when the reader scrolls up. Only the visible lines are drawn, so long logs stay fast. Lines never wrap.
+
+**Use something else:** Feed for a short list of events written for people. CodeBlock for a fixed snippet.
+
+## Example
+
+```tsx
+import { useState, useEffect } from "react";
+import { LogViewer } from "@psbailey/tidewater";
+
+export function LogViewerExample() {
+  const [lines, setLines] = useState<string[]>(() => [
+    "2026-12-05 09:00:01 INFO  server listening on :4000",
+    "2026-12-05 09:00:02 DEBUG loaded 14 routes",
+    "2026-12-05 09:00:09 WARN  slow query (812 ms) on orders",
+    "2026-12-05 09:00:15 ERROR payment webhook failed: 502 from gateway",
+    ...Array.from({ length: 40 }, (_, i) => `2026-12-05 09:01:${String(i).padStart(2, "0")} INFO  request GET /api/orders/${1000 + i} 200`),
+  ]);
+  useEffect(() => {
+    let n = 0;
+    const t = setInterval(() => {
+      n++;
+      setLines((l) => [...l, `2026-12-05 09:02:${String(n % 60).padStart(2, "0")} ${n % 9 === 0 ? "ERROR upstream timeout" : "INFO  heartbeat ok"}`]);
+    }, 1500);
+    return () => clearInterval(t);
+  }, []);
+  return <LogViewer lines={lines} height={260} label="Server log" />;
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `lines` (required) | `(string \| LogLine)[]` | – | The lines, oldest first. Add lines to the end as they arrive. |
+| `follow` | `boolean` | `true` | Starts scrolled to the newest line and stays there as lines arrive, until the reader scrolls up. |
+| `height` | `number` | `320` | Height of the viewer in pixels. |
+| `label` | `string` | `Log` | Accessible name. |
+| `showTime` | `boolean` | `true` | Shows each line's time when it has one. |
+
+## Keyboard and accessibility
+
+- The scroll area takes focus, so arrow keys, Page Up and Page Down and Home and End scroll it.
+- Level is shown by a symbol (✕ ▲ ● ·) and hidden text as well as colour.
+- Jumping to an error is announced, for example Next error: 2 / 5, 118.
+- Only the lines in view are in the page, so a screen reader reads those. Offer a download link for the full log if people need all of it.
+
+
+---
+
+# ShortcutsDialog
+
+A Keyboard shortcuts dialog that fills itself from the useHotkey calls in your app.
+
+**Use it for:** Add a third argument to useHotkey to describe the shortcut, and it appears in the dialog while its component is mounted. Shortcuts that your app handles itself are passed in shortcuts, grouped if you like. Write keys as Shift+? and write a sequence as G then I. The dialog opens and closes on the ? key unless the reader is typing in a field. Pass open and onOpenChange to control it yourself, for example from a Help menu.
+
+**Use something else:** CommandPalette when people should search for actions rather than learn keys.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { ShortcutsDialog, useHotkey } from "@psbailey/tidewater";
+
+export function ShortcutsDialogExample() {
+  const [saved, setSaved] = useState(0);
+  useHotkey("s", () => setSaved((n) => n + 1), "Save the document");
+  useHotkey("k", () => {}, "Open the command palette");
+  return (
+    <div style={{ display: "grid", gap: 8, justifyItems: "start" }}>
+      <p className="tw-sub">Press <kbd className="tw-kbd">?</kbd> anywhere outside a text box. Saved {saved} times with Ctrl or ⌘ + S.</p>
+      <ShortcutsDialog shortcuts={[
+        { keys: "G then I", description: "Go to the inbox", group: "Navigation" },
+        { keys: "Shift+?", description: "Show this list", group: "Navigation" },
+      ]} />
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `onOpenChange` | `((open: boolean) => void)` | – | Called when the dialog asks to open or close. |
+| `open` | `boolean` | – | Controls the dialog. Leave out to let it manage itself. |
+| `shortcuts` | `ShortcutItem[]` | `[]` | More shortcuts to list, for keys the app handles itself. |
+| `trigger` | `string \| false` | `?` | The key that toggles the dialog, or `false` for none. |
+
+## Hook
+
+```ts
+useHotkey(key, fn, description?) registers Cmd/Ctrl + key. useRegisteredHotkeys() returns the described ones, for your own help screen.
+```
+
+## Keyboard and accessibility
+
+- It is a modal dialog: focus moves in, Tab stays inside, Esc closes and focus returns to where it was.
+- Each key is a real kbd element inside a definition list, so a screen reader reads the action and then its keys.
+
+
+---
+
+# QRCode
+
+A QR code drawn as an SVG, with no library and no network.
+
+**Use it for:** Sharing a link to a phone, pairing a device, or a ticket or order code. It encodes UTF-8 text and picks the smallest version that fits. The limit is about 200 characters at level M and about 270 at level L; longer text throws an error that says so. The code is dark on light whatever the theme, because scanners need that. Keep fg much darker than bg and leave the margin at 4 or more.
+
+**Use something else:** A short link or a Copy button when the reader is already on the device they need it on.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { QRCode } from "@psbailey/tidewater";
+
+export function QRCodeExample() {
+  const [text, setText] = useState("https://example.ie/orders/81723");
+  return (
+    <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+      <QRCode value={text} size={170} label={`QR code for ${text}`} />
+      <label style={{ display: "grid", gap: 6, fontSize: 13 }}>
+        Text to encode
+        <input className="tw-input" value={text} onChange={(e) => setText(e.target.value.slice(0, 120))} style={{ width: 280 }} />
+      </label>
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `value` (required) | `string` | – | The text or URL to encode. |
+| `bg` | `string` | `#ffffff` | Colour of the light modules and the margin. |
+| `fg` | `string` | `#111111` | Colour of the dark modules. Keep it much darker than `bg`. |
+| `label` | `string` | – | Accessible name. Defaults to the encoded text. |
+| `level` | `QrLevel` | `M` | Error correction: L recovers about 7% damage, M 15%, Q 25%, H 30%. Higher levels hold less text. |
+| `margin` | `number` | `4` | Quiet zone around the code, in modules. Scanners want at least 4. |
+| `size` | `number` | `160` | Width and height in pixels. |
+
+## Keyboard and accessibility
+
+- The SVG has role img and a name. Defaults to the encoded text; pass label for something friendlier.
+- A QR code is not usable by everyone, so show the text or link beside it as well.
+
+
+---
+
+# Countdown
+
+Time left to a date, or a timer with Start, Pause and Reset.
+
+**Use it for:** Pass to for a sale or deadline: it shows days only while there are some. Pass seconds for a rest timer or a session limit; it then has buttons. onDone is called once at zero. The display updates four times a second but is not read out every second.
+
+**Use something else:** Freshness for how old some data is. AnimatedNumber for a value that changes.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { Countdown } from "@psbailey/tidewater";
+
+export function CountdownExample() {
+  const [done, setDone] = useState(false);
+  const [saleEnds] = useState(() => Date.now() + 3 * 86400_000 + 4 * 3600_000);
+  return (
+    <div style={{ display: "flex", gap: 32, flexWrap: "wrap", alignItems: "flex-start" }}>
+      <div style={{ display: "grid", gap: 6 }}>
+        <span className="tw-sub">Sale ends in</span>
+        <Countdown to={saleEnds} label="Sale ends" />
+      </div>
+      <div style={{ display: "grid", gap: 6 }}>
+        <span className="tw-sub">{done ? "Time's up." : "Rest timer"}</span>
+        <Countdown seconds={10} onDone={() => setDone(true)} label="Rest timer" />
+      </div>
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `autoStart` | `boolean` | `false` | Starts a timer with buttons straight away. |
+| `label` | `string` | – | Accessible name, for example "Sale ends". |
+| `onDone` | `(() => void)` | – | Called once when it reaches zero. |
+| `seconds` | `number` | `60` | Length of a timer with buttons, when `to` is not set. |
+| `to` | `string \| number \| Date` | – | A date to count down to. When set, the buttons are hidden. |
+
+## Keyboard and accessibility
+
+- The display has role timer, which screen readers do not announce on every tick. Its name holds the time left in words (3 d 4 h 0 min 12 s) and is read when someone moves to it.
+- Start, Pause and Reset are real buttons.
+
+
+---
+
+# Stopwatch
+
+A stopwatch with Start, Pause, Lap and Reset, and a list of laps.
+
+**Use it for:** Timing a task, a workout or a test run. Laps list the split and the total, newest first. onLap gives you both numbers in milliseconds. The clock runs from the system clock, so a busy page does not make it drift.
+
+**Use something else:** Countdown to count down instead of up.
+
+## Example
+
+```tsx
+import { Stopwatch } from "@psbailey/tidewater";
+
+export function StopwatchExample() {
+  return <Stopwatch />;
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `onLap` | `((split: number, total: number) => void)` | – | Called with the split time and total time in milliseconds when Lap is pressed. |
+| `showLaps` | `boolean` | `true` | Lists the laps under the display. |
+
+## Keyboard and accessibility
+
+- The time has role timer and is not announced on every tick.
+- The buttons say what they will do next: Start, Pause or Resume.
+
+
+---
+
+# StarRating
+
+Show a rating, or let people give one, with whole or half stars.
+
+**Use it for:** Reviews and feedback. With no onChange it is read-only and can show fractions of a star. With onChange it is a slider: click a star, or its left half when allowHalf is on, or use the arrow keys. Pressing the current rating again clears it unless clearable is false. Add name to post it with a form.
+
+**Use something else:** Segmented or RadioGroup for a scale with words, such as Poor to Excellent. Slider for a numeric range.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { StarRating } from "@psbailey/tidewater";
+
+export function StarRatingExample() {
+  const [rating, setRating] = useState(3.5);
+  return (
+    <div style={{ display: "grid", gap: 10 }}>
+      <StarRating label="Your rating" value={rating} onChange={setRating} allowHalf size={26} />
+      <span className="tw-sub" role="status">{rating ? `${rating} out of 5` : "No rating"}</span>
+      <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <StarRating label="Average rating" value={4.5} allowHalf size={16} />
+        <span className="tw-sub">4.5 from 212 reviews</span>
+      </div>
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `value` (required) | `number` | – | Current rating from 0 to max. |
+| `allowHalf` | `boolean` | `false` | Lets the reader pick halves: left half of a star, or the arrow keys, step by 0.5. |
+| `clearable` | `boolean` | `true` | Pressing the current rating again sets it to 0. |
+| `label` | `string` | `Rating` | Accessible name. |
+| `max` | `number` | `5` | Number of stars. |
+| `name` | `string` | – | Adds a hidden input with this name so the value posts with a form. |
+| `onChange` | `((value: number) => void)` | – | Called with the new rating. Without it the stars are read-only. |
+| `size` | `number` | `20` | Star size in pixels. |
+
+## Keyboard and accessibility
+
+- The interactive version is a slider with a value and text such as 3.5 of 5 stars. Arrow keys step, Home clears and End gives the top rating.
+- The read-only version has role img and a name that includes the rating.
+- Filled and empty stars differ by shape (a filled star against an outline), not just colour.
+
+
+---
+
+# ColorPicker
+
+A colour square, a hue slider, a hex box and swatches. The value is always #rrggbb.
+
+**Use it for:** Brand colours, labels and chart colours. Drag in the square for saturation and brightness, or focus it and use the arrow keys (Shift for bigger steps). Type a hex colour, three or six digits, to jump to it. Pass swatches to offer your own palette, or an empty list to hide them. hexToHsv and hsvToHex are exported for your own colour work.
+
+**Use something else:** An input type=color when the browser's own picker is enough.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { ColorPicker } from "@psbailey/tidewater";
+
+export function ColorPickerExample() {
+  const [color, setColor] = useState("#6f9bff");
+  return (
+    <div style={{ display: "flex", gap: 20, alignItems: "flex-start", flexWrap: "wrap" }}>
+      <ColorPicker value={color} onChange={setColor} label="Brand colour" />
+      <div style={{ width: 160, height: 100, borderRadius: 10, background: color, display: "grid", placeItems: "center", color: "#fff", textShadow: "0 0 3px #000" }}>{color}</div>
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `onChange` (required) | `(hex: string) => void` | – | Called with the new value. |
+| `value` (required) | `string` | – | Current colour as `#rrggbb`. |
+| `label` | `string` | `Colour` | Accessible name of the picker. |
+| `swatches` | `string[]` | `["#e5484d", "#f08c3a", "#e5b45a", "#6cc28e", "#3fa7a0", "#6f9bff", "#8e7cc3", "#d6409f", "#1c1b19", "#8a8780", "#edebe7", "#ffffff"]` | Colours to pick in one click. Pass an empty list to hide them. |
+
+## Keyboard and accessibility
+
+- The square is a labelled slider with text such as Saturation 80%, brightness 55%. The hue slider is a native range input.
+- The hex box shows an invalid state, and returns to the current colour when it loses focus with bad text.
+- Swatches are buttons named with their hex value.
+
+
+---
+
+# SignaturePad
+
+A box to sign in with a mouse, finger or pen, kept as vector strokes.
+
+**Use it for:** Delivery confirmations, consent forms and agreements. onChange is called after each stroke with { width, height, strokes }, or null when cleared. Convert it with signatureToSvg, and then svgToPng if you need a PNG. Pass value to control it, for example to show a saved one.
+
+**Use something else:** A text input for typing a name, as a second route for people who cannot draw.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { SignaturePad } from "@psbailey/tidewater";
+import type { Signature } from "@psbailey/tidewater";
+
+export function SignaturePadExample() {
+  const [sig, setSig] = useState<Signature | null>(null);
+  return (
+    <div style={{ display: "grid", gap: 8 }}>
+      <SignaturePad onChange={setSig} />
+      <span className="tw-sub" role="status">{sig ? `${sig.strokes.length} stroke${sig.strokes.length === 1 ? "" : "s"} captured.` : "Nothing signed yet."}</span>
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `aspect` | `number` | `3` | Width divided by height of the drawing box. |
+| `label` | `string` | – | Accessible name. |
+| `onChange` | `((sig: Signature \| null) => void)` | – | Called with the signature after each stroke, and with null when cleared. |
+| `value` | `Signature \| null` | – | The signature (controlled). Leave out to let the pad keep its own. |
+
+## Keyboard and accessibility
+
+- Drawing needs a pointer. Offer a typed-name field beside it for keyboard and switch users.
+- Undo and Clear are buttons, and are disabled while the pad is empty.
+
+
+---
+
+# ImageGallery
+
+A grid of thumbnails that open in a full-screen viewer.
+
+**Use it for:** Product photos, screenshots and albums. Each image needs alt text. Give thumb a smaller file for the grid and src the large one. The viewer has previous and next buttons, a counter and an optional caption. The arrow keys, Home and End move between pictures.
+
+**Use something else:** Carousel-style rotation is not offered: people miss content that moves on its own. Use MediaPlayer for video and audio.
+
+## Example
+
+```tsx
+import { Head, ImageGallery, cx } from "@psbailey/tidewater";
+
+const ORDER = {
+  id: "ord_81723",
+  status: "paid",
+  total: 128.5,
+  currency: "EUR",
+  customer: { name: "Aoife Murphy", email: "aoife@example.ie", tags: ["trade", "newsletter"], address: { city: "Galway", county: "Galway", eircode: "H91 AB12" } },
+  lines: [
+    { sku: "TW-100", name: "Tidewater mug", qty: 2, price: 14.5 },
+    { sku: "TW-210", name: "Desk mat", qty: 1, price: 99.5 },
+  ],
+  refunded: false,
+  note: null,
+};
+const swatch = (hue: number, text: string) =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><rect width="640" height="480" fill="hsl(${hue} 45% 38%)"/><circle cx="470" cy="150" r="70" fill="hsl(${hue + 30} 60% 70%)"/><path d="M0 480 L200 250 L330 380 L450 290 L640 480Z" fill="hsl(${hue} 40% 22%)"/><text x="28" y="56" font-family="sans-serif" font-size="30" fill="white">${text}</text></svg>`,
+  )}`;
+
+export function ImageGalleryExample() {
+  const images = ["Lough Corrib", "Connemara", "Slea Head", "Cliffs of Moher", "Giant's Causeway", "Glendalough"].map((name, i) => ({
+    src: swatch(i * 48, name), alt: name, caption: `${name}, photo ${i + 1}`,
+  }));
+  return <ImageGallery images={images} columns={3} />;
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `images` (required) | `GalleryImage[]` | – |  |
+| `aspect` | `string` | `4 / 3` | Shape of each thumbnail, as a CSS aspect-ratio. |
+| `columns` | `number` | `4` | Thumbnails per row on a wide screen. Narrower screens use fewer. |
+| `label` | `string` | `Images` | Accessible name of the gallery. |
+
+## Keyboard and accessibility
+
+- Thumbnails are buttons named Open <alt> full screen. The viewer is a modal dialog: Tab stays inside, Esc closes and focus returns to the thumbnail.
+- The counter is announced as people move between pictures.

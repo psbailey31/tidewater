@@ -701,5 +701,152 @@
       "zoom": "“day”, “week” or “month”.",
       "onTaskClick": "Called when a bar is clicked or Enter is pressed on it."
     }
+  },
+  "JsonViewer": {
+    "group": "Dev tools",
+    "file": "devtools",
+    "summary": "A collapsible tree for any JSON value, with a filter box and copy-path buttons.",
+    "when": "Showing an API response, a config object or a webhook payload. Branches start open to defaultDepth levels. Typing in the filter box keeps only the keys and values that match, with their parents, and highlights them. The copy button on a row copies its path, such as $.customer.tags[0]. Circular references show as [circular] instead of looping.",
+    "instead": "CodeBlock for a fixed snippet that people only read. DataTable for a list of similar records.",
+    "a11y": [
+      "Each branch toggle is a button with aria-expanded and a name that says the key, its type and how many entries it holds.",
+      "Copy buttons are hidden until the row is hovered or focused, and are always reachable by keyboard.",
+      "Colour is never the only cue: strings keep their quotes, null is written out, and brackets show arrays and objects."
+    ],
+    "props": {
+      "data": "The value to show. Anything JSON.stringify accepts."
+    }
+  },
+  "DiffViewer": {
+    "group": "Dev tools",
+    "file": "devtools",
+    "summary": "Two texts or two JSON values compared line by line, in one column or side by side.",
+    "when": "Showing what changed in a config, a document or an API payload. Strings are compared as text. Any other value is compared as JSON with its keys sorted, so a reordered object is not reported as a change. Unchanged stretches fold into a button that shows them. When a line is replaced, the part that changed inside it is marked. The reader can switch between unified and split.",
+    "instead": "Timeline for a history of events. Two JsonViewers when the reader needs to browse rather than compare.",
+    "a11y": [
+      "Added and removed lines carry a + or − sign and hidden text saying Added or Removed, so the change does not rely on colour.",
+      "Line numbers and signs cannot be selected, so copying a diff copies only the text.",
+      "The unified and split switch is a radio group."
+    ],
+    "props": {
+      "before": "The old text, or any value to compare as JSON.",
+      "after": "The new text, or any value to compare as JSON."
+    }
+  },
+  "LogViewer": {
+    "group": "Dev tools",
+    "file": "devtools",
+    "summary": "A scrolling log with search, a follow switch and next and previous error buttons.",
+    "when": "Build output, server logs and job runs. Pass lines as strings or as { text, level, time }. For strings the level is read from words such as ERROR, WARN, INFO and DEBUG. Search filters the list to matching lines and highlights the match. With Follow on, the view stays at the newest line as lines arrive and turns itself off when the reader scrolls up. Only the visible lines are drawn, so long logs stay fast. Lines never wrap.",
+    "instead": "Feed for a short list of events written for people. CodeBlock for a fixed snippet.",
+    "a11y": [
+      "The scroll area takes focus, so arrow keys, Page Up and Page Down and Home and End scroll it.",
+      "Level is shown by a symbol (✕ ▲ ● ·) and hidden text as well as colour.",
+      "Jumping to an error is announced, for example Next error: 2 / 5, 118.",
+      "Only the lines in view are in the page, so a screen reader reads those. Offer a download link for the full log if people need all of it."
+    ],
+    "props": {
+      "lines": "The lines, oldest first. Add lines to the end as they arrive."
+    }
+  },
+  "ShortcutsDialog": {
+    "group": "Dev tools",
+    "file": "devtools",
+    "summary": "A Keyboard shortcuts dialog that fills itself from the useHotkey calls in your app.",
+    "when": "Add a third argument to useHotkey to describe the shortcut, and it appears in the dialog while its component is mounted. Shortcuts that your app handles itself are passed in shortcuts, grouped if you like. Write keys as Shift+? and write a sequence as G then I. The dialog opens and closes on the ? key unless the reader is typing in a field. Pass open and onOpenChange to control it yourself, for example from a Help menu.",
+    "instead": "CommandPalette when people should search for actions rather than learn keys.",
+    "a11y": [
+      "It is a modal dialog: focus moves in, Tab stays inside, Esc closes and focus returns to where it was.",
+      "Each key is a real kbd element inside a definition list, so a screen reader reads the action and then its keys."
+    ],
+    "hooks": "useHotkey(key, fn, description?) registers Cmd/Ctrl + key. useRegisteredHotkeys() returns the described ones, for your own help screen."
+  },
+  "QRCode": {
+    "group": "Dev tools",
+    "file": "devtools",
+    "summary": "A QR code drawn as an SVG, with no library and no network.",
+    "when": "Sharing a link to a phone, pairing a device, or a ticket or order code. It encodes UTF-8 text and picks the smallest version that fits. The limit is about 200 characters at level M and about 270 at level L; longer text throws an error that says so. The code is dark on light whatever the theme, because scanners need that. Keep fg much darker than bg and leave the margin at 4 or more.",
+    "instead": "A short link or a Copy button when the reader is already on the device they need it on.",
+    "a11y": [
+      "The SVG has role img and a name. Defaults to the encoded text; pass label for something friendlier.",
+      "A QR code is not usable by everyone, so show the text or link beside it as well."
+    ],
+    "props": {
+      "value": "The text or URL to encode."
+    }
+  },
+  "Countdown": {
+    "group": "Display",
+    "file": "devtools",
+    "summary": "Time left to a date, or a timer with Start, Pause and Reset.",
+    "when": "Pass to for a sale or deadline: it shows days only while there are some. Pass seconds for a rest timer or a session limit; it then has buttons. onDone is called once at zero. The display updates four times a second but is not read out every second.",
+    "instead": "Freshness for how old some data is. AnimatedNumber for a value that changes.",
+    "a11y": [
+      "The display has role timer, which screen readers do not announce on every tick. Its name holds the time left in words (3 d 4 h 0 min 12 s) and is read when someone moves to it.",
+      "Start, Pause and Reset are real buttons."
+    ]
+  },
+  "Stopwatch": {
+    "group": "Display",
+    "file": "devtools",
+    "summary": "A stopwatch with Start, Pause, Lap and Reset, and a list of laps.",
+    "when": "Timing a task, a workout or a test run. Laps list the split and the total, newest first. onLap gives you both numbers in milliseconds. The clock runs from the system clock, so a busy page does not make it drift.",
+    "instead": "Countdown to count down instead of up.",
+    "a11y": [
+      "The time has role timer and is not announced on every tick.",
+      "The buttons say what they will do next: Start, Pause or Resume."
+    ]
+  },
+  "StarRating": {
+    "group": "Forms",
+    "file": "devtools",
+    "summary": "Show a rating, or let people give one, with whole or half stars.",
+    "when": "Reviews and feedback. With no onChange it is read-only and can show fractions of a star. With onChange it is a slider: click a star, or its left half when allowHalf is on, or use the arrow keys. Pressing the current rating again clears it unless clearable is false. Add name to post it with a form.",
+    "instead": "Segmented or RadioGroup for a scale with words, such as Poor to Excellent. Slider for a numeric range.",
+    "a11y": [
+      "The interactive version is a slider with a value and text such as 3.5 of 5 stars. Arrow keys step, Home clears and End gives the top rating.",
+      "The read-only version has role img and a name that includes the rating.",
+      "Filled and empty stars differ by shape (a filled star against an outline), not just colour."
+    ],
+    "props": {
+      "value": "Current rating from 0 to max."
+    }
+  },
+  "ColorPicker": {
+    "group": "Pickers",
+    "file": "devtools",
+    "summary": "A colour square, a hue slider, a hex box and swatches. The value is always #rrggbb.",
+    "when": "Brand colours, labels and chart colours. Drag in the square for saturation and brightness, or focus it and use the arrow keys (Shift for bigger steps). Type a hex colour, three or six digits, to jump to it. Pass swatches to offer your own palette, or an empty list to hide them. hexToHsv and hsvToHex are exported for your own colour work.",
+    "instead": "An input type=color when the browser's own picker is enough.",
+    "a11y": [
+      "The square is a labelled slider with text such as Saturation 80%, brightness 55%. The hue slider is a native range input.",
+      "The hex box shows an invalid state, and returns to the current colour when it loses focus with bad text.",
+      "Swatches are buttons named with their hex value."
+    ]
+  },
+  "SignaturePad": {
+    "group": "Forms",
+    "file": "devtools",
+    "summary": "A box to sign in with a mouse, finger or pen, kept as vector strokes.",
+    "when": "Delivery confirmations, consent forms and agreements. onChange is called after each stroke with { width, height, strokes }, or null when cleared. Convert it with signatureToSvg, and then svgToPng if you need a PNG. Pass value to control it, for example to show a saved one.",
+    "instead": "A text input for typing a name, as a second route for people who cannot draw.",
+    "a11y": [
+      "Drawing needs a pointer. Offer a typed-name field beside it for keyboard and switch users.",
+      "Undo and Clear are buttons, and are disabled while the pad is empty."
+    ],
+    "props": {
+      "aspect": "Width divided by height of the drawing box."
+    }
+  },
+  "ImageGallery": {
+    "group": "Display",
+    "file": "devtools",
+    "summary": "A grid of thumbnails that open in a full-screen viewer.",
+    "when": "Product photos, screenshots and albums. Each image needs alt text. Give thumb a smaller file for the grid and src the large one. The viewer has previous and next buttons, a counter and an optional caption. The arrow keys, Home and End move between pictures.",
+    "instead": "Carousel-style rotation is not offered: people miss content that moves on its own. Use MediaPlayer for video and audio.",
+    "a11y": [
+      "Thumbnails are buttons named Open <alt> full screen. The viewer is a modal dialog: Tab stays inside, Esc closes and focus returns to the thumbnail.",
+      "The counter is announced as people move between pictures."
+    ]
   }
 }

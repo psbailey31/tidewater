@@ -110,6 +110,8 @@ The library ships no web fonts. It uses the system UI face until you set `--font
 | Overlays | `Menu`, `Popover`, `Modal`, `Drawer`, `CommandPalette` |
 | Data | `DataTable` (sort, select, compact, loading, empty, expandable rows, inline edit, sticky first column, cards on phones, multi-column sort, resizable and reorderable columns, groups with subtotals and totals, bulk-action bar, `virtual` rows), `SavedViews` / `useSavedViews`, `toCSV`, `downloadCSV`, `TableHeader`, `Table`, `Feed` |
 | Planning | `KanbanBoard`, `SortableList`, `Checklist`, `Tour`, `EventCalendar`, `Gantt` (drag and keyboard moves, announced to screen readers) |
+| Dev tools | `JsonViewer`, `DiffViewer`, `LogViewer`, `ShortcutsDialog` (fills itself from `useHotkey(key, fn, description)`), `QRCode` (no dependencies) |
+| Small parts | `Countdown`, `Stopwatch`, `StarRating`, `ColorPicker`, `SignaturePad`, `ImageGallery` |
 | Formatting | `formatNumber`, `formatCompact`, `formatCurrency`, `formatPercent`, `formatDelta`, `formatBytes`, `formatDuration`, `formatRelative`, `formatDate`, `formatDateRange`, `formatList` |
 | Maps | `WorldMap` (with `night` shading), `CountryMap`, `RegionMap` with markers, bubbles, `lines` (great-circle routes with distances) and `zoomable`; `distanceKm`, `formatDistance`, `bearing`, `greatCircle`, `routeKm` |
 | Live data | `ChartGroup` (linked hover, shared markers, one date range) with `RangeSelect`, `useLiveData`, `Freshness`, `AnimatedNumber`; charts glide to new data |

@@ -12,7 +12,7 @@ import type { Meta, PropsJson } from "./snippet";
 const META = { ...metaA, ...metaB, ...metaC, ...metaD } as Record<string, Meta>;
 const PROPS = propsJson as PropsJson;
 const LIB_NAMES = libNamesFrom(PROPS);
-const GROUP_ORDER = ["Setup", "Actions", "Forms", "Pickers", "Display", "Feedback", "Navigation", "Layout", "Overlays", "Data", "Planning", "Data sets", "Maps", "Charts", "Templates"];
+const GROUP_ORDER = ["Setup", "Actions", "Forms", "Pickers", "Display", "Feedback", "Navigation", "Layout", "Overlays", "Data", "Planning", "Dev tools", "Data sets", "Maps", "Charts", "Templates"];
 
 // Example components and their raw source, loaded at build time by Vite.
 const MODULES = import.meta.glob<Record<string, ComponentType>>("./examples/*.tsx", { eager: true });

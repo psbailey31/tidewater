@@ -1,6 +1,6 @@
 {
  "package": "@psbailey/tidewater",
- "version": "0.15.0",
+ "version": "0.16.0",
  "components": [
   {
    "name": "ThemeProvider",
@@ -75,7 +75,7 @@
     {
      "component": "ThemeProvider",
      "name": "strings",
-     "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 90 more ...; dependsOn: (names: string) => string; }>",
+     "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 133 more ...; galleryCount: (i: number, n: number) => string; }>",
      "required": false,
      "default": null,
      "description": "Replaces some or all of the kit's interface text, for translation or rewording."
@@ -3882,7 +3882,7 @@
     {
      "component": "StringsProvider",
      "name": "strings",
-     "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 90 more ...; dependsOn: (names: string) => string; }>",
+     "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 133 more ...; galleryCount: (i: number, n: number) => string; }>",
      "required": false,
      "default": null,
      "description": "Partial<Strings>. Only the keys you pass change; the rest fall back to the parent or to English."
@@ -8769,6 +8769,656 @@
    "a11y": [
     "Each bar is a button named with the task, its dates, its progress and what it depends on. With onChange set, the left and right arrows move a focused bar by a day, and Shift with the arrows lengthens or shortens it.",
     "The task names and dates in the left column are plain text, so the plan can be read without the bars."
+   ]
+  },
+  {
+   "name": "JsonViewer",
+   "group": "Dev tools",
+   "summary": "A collapsible tree for any JSON value, with a filter box and copy-path buttons.",
+   "when": "Showing an API response, a config object or a webhook payload. Branches start open to defaultDepth levels. Typing in the filter box keeps only the keys and values that match, with their parents, and highlights them. The copy button on a row copies its path, such as $.customer.tags[0]. Circular references show as [circular] instead of looping.",
+   "instead": "CodeBlock for a fixed snippet that people only read. DataTable for a list of similar records.",
+   "doc": "components/JsonViewer.md",
+   "imports": [
+    "JsonViewer",
+    "cx"
+   ],
+   "example": "import { JsonViewer, cx } from \"@psbailey/tidewater\";\n\nconst ORDER = {\n  id: \"ord_81723\",\n  status: \"paid\",\n  total: 128.5,\n  currency: \"EUR\",\n  customer: { name: \"Aoife Murphy\", email: \"aoife@example.ie\", tags: [\"trade\", \"newsletter\"], address: { city: \"Galway\", county: \"Galway\", eircode: \"H91 AB12\" } },\n  lines: [\n    { sku: \"TW-100\", name: \"Tidewater mug\", qty: 2, price: 14.5 },\n    { sku: \"TW-210\", name: \"Desk mat\", qty: 1, price: 99.5 },\n  ],\n  refunded: false,\n  note: null,\n};\nconst swatch = (hue: number, text: string) =>\n  `data:image/svg+xml;utf8,${encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"640\" height=\"480\"><rect width=\"640\" height=\"480\" fill=\"hsl(${hue} 45% 38%)\"/><circle cx=\"470\" cy=\"150\" r=\"70\" fill=\"hsl(${hue + 30} 60% 70%)\"/><path d=\"M0 480 L200 250 L330 380 L450 290 L640 480Z\" fill=\"hsl(${hue} 40% 22%)\"/><text x=\"28\" y=\"56\" font-family=\"sans-serif\" font-size=\"30\" fill=\"white\">${text}</text></svg>`,\n  )}`;\n\nexport function JsonViewerExample() {\n  return <JsonViewer label=\"Order\" data={ORDER} defaultDepth={1} />;\n}",
+   "props": [
+    {
+     "component": "JsonViewer",
+     "name": "data",
+     "type": "unknown",
+     "required": true,
+     "default": null,
+     "description": "The value to show. Anything JSON.stringify accepts."
+    },
+    {
+     "component": "JsonViewer",
+     "name": "defaultDepth",
+     "type": "number",
+     "required": false,
+     "default": "1",
+     "description": "How many levels start open. The top level is level 0. Use `Infinity` to open everything."
+    },
+    {
+     "component": "JsonViewer",
+     "name": "filterable",
+     "type": "boolean",
+     "required": false,
+     "default": "true",
+     "description": "Shows the filter box."
+    },
+    {
+     "component": "JsonViewer",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "JSON",
+     "description": "Accessible name of the viewer."
+    },
+    {
+     "component": "JsonViewer",
+     "name": "maxString",
+     "type": "number",
+     "required": false,
+     "default": "120",
+     "description": "Longer strings are cut after this many characters. The full text is in the tooltip."
+    }
+   ],
+   "a11y": [
+    "Each branch toggle is a button with aria-expanded and a name that says the key, its type and how many entries it holds.",
+    "Copy buttons are hidden until the row is hovered or focused, and are always reachable by keyboard.",
+    "Colour is never the only cue: strings keep their quotes, null is written out, and brackets show arrays and objects."
+   ]
+  },
+  {
+   "name": "DiffViewer",
+   "group": "Dev tools",
+   "summary": "Two texts or two JSON values compared line by line, in one column or side by side.",
+   "when": "Showing what changed in a config, a document or an API payload. Strings are compared as text. Any other value is compared as JSON with its keys sorted, so a reordered object is not reported as a change. Unchanged stretches fold into a button that shows them. When a line is replaced, the part that changed inside it is marked. The reader can switch between unified and split.",
+   "instead": "Timeline for a history of events. Two JsonViewers when the reader needs to browse rather than compare.",
+   "doc": "components/DiffViewer.md",
+   "imports": [
+    "DiffViewer"
+   ],
+   "example": "import { DiffViewer } from \"@psbailey/tidewater\";\n\nexport function DiffViewerExample() {\n  const before = { name: \"tidewater\", version: \"0.14.0\", scripts: { dev: \"vite\", build: \"tsc && vite build\" }, license: \"MIT\" };\n  const after = { name: \"tidewater\", version: \"0.15.0\", scripts: { dev: \"vite --host\", build: \"tsc && vite build\", test: \"vitest run\" }, license: \"MIT\" };\n  const oldText = [\"Dear Aoife,\", \"\", \"Your order has shipped.\", \"It should arrive on Tuesday.\", \"\", \"Thanks,\", \"The shop\"].join(\"\\n\");\n  const newText = [\"Dear Aoife,\", \"\", \"Your order has shipped.\", \"It should arrive on Wednesday.\", \"Track it with the link below.\", \"\", \"Thanks,\", \"The shop\"].join(\"\\n\");\n  return (\n    <div style={{ display: \"grid\", gap: 16 }}>\n      <DiffViewer before={before} after={after} beforeLabel=\"package.json (old)\" afterLabel=\"package.json (new)\" label=\"package.json changes\" />\n      <DiffViewer before={oldText} after={newText} view=\"split\" label=\"Email changes\" />\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "DiffViewer",
+     "name": "after",
+     "type": "unknown",
+     "required": true,
+     "default": null,
+     "description": "The new text, or any value to compare as JSON."
+    },
+    {
+     "component": "DiffViewer",
+     "name": "before",
+     "type": "unknown",
+     "required": true,
+     "default": null,
+     "description": "The old text, or any value to compare as JSON."
+    },
+    {
+     "component": "DiffViewer",
+     "name": "afterLabel",
+     "type": "string",
+     "required": false,
+     "default": "After",
+     "description": ""
+    },
+    {
+     "component": "DiffViewer",
+     "name": "beforeLabel",
+     "type": "string",
+     "required": false,
+     "default": "Before",
+     "description": ""
+    },
+    {
+     "component": "DiffViewer",
+     "name": "context",
+     "type": "number",
+     "required": false,
+     "default": "3",
+     "description": "Unchanged lines kept around each change. The rest fold into a \"show lines\" button."
+    },
+    {
+     "component": "DiffViewer",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "Differences",
+     "description": "Accessible name."
+    },
+    {
+     "component": "DiffViewer",
+     "name": "view",
+     "type": "\"unified\" | \"split\"",
+     "required": false,
+     "default": "unified",
+     "description": "\"unified\" is one column; \"split\" puts old and new side by side. The reader can switch."
+    }
+   ],
+   "a11y": [
+    "Added and removed lines carry a + or − sign and hidden text saying Added or Removed, so the change does not rely on colour.",
+    "Line numbers and signs cannot be selected, so copying a diff copies only the text.",
+    "The unified and split switch is a radio group."
+   ]
+  },
+  {
+   "name": "LogViewer",
+   "group": "Dev tools",
+   "summary": "A scrolling log with search, a follow switch and next and previous error buttons.",
+   "when": "Build output, server logs and job runs. Pass lines as strings or as { text, level, time }. For strings the level is read from words such as ERROR, WARN, INFO and DEBUG. Search filters the list to matching lines and highlights the match. With Follow on, the view stays at the newest line as lines arrive and turns itself off when the reader scrolls up. Only the visible lines are drawn, so long logs stay fast. Lines never wrap.",
+   "instead": "Feed for a short list of events written for people. CodeBlock for a fixed snippet.",
+   "doc": "components/LogViewer.md",
+   "imports": [
+    "LogViewer"
+   ],
+   "example": "import { useState, useEffect } from \"react\";\nimport { LogViewer } from \"@psbailey/tidewater\";\n\nexport function LogViewerExample() {\n  const [lines, setLines] = useState<string[]>(() => [\n    \"2026-12-05 09:00:01 INFO  server listening on :4000\",\n    \"2026-12-05 09:00:02 DEBUG loaded 14 routes\",\n    \"2026-12-05 09:00:09 WARN  slow query (812 ms) on orders\",\n    \"2026-12-05 09:00:15 ERROR payment webhook failed: 502 from gateway\",\n    ...Array.from({ length: 40 }, (_, i) => `2026-12-05 09:01:${String(i).padStart(2, \"0\")} INFO  request GET /api/orders/${1000 + i} 200`),\n  ]);\n  useEffect(() => {\n    let n = 0;\n    const t = setInterval(() => {\n      n++;\n      setLines((l) => [...l, `2026-12-05 09:02:${String(n % 60).padStart(2, \"0\")} ${n % 9 === 0 ? \"ERROR upstream timeout\" : \"INFO  heartbeat ok\"}`]);\n    }, 1500);\n    return () => clearInterval(t);\n  }, []);\n  return <LogViewer lines={lines} height={260} label=\"Server log\" />;\n}",
+   "props": [
+    {
+     "component": "LogViewer",
+     "name": "lines",
+     "type": "(string | LogLine)[]",
+     "required": true,
+     "default": null,
+     "description": "The lines, oldest first. Add lines to the end as they arrive."
+    },
+    {
+     "component": "LogViewer",
+     "name": "follow",
+     "type": "boolean",
+     "required": false,
+     "default": "true",
+     "description": "Starts scrolled to the newest line and stays there as lines arrive, until the reader scrolls up."
+    },
+    {
+     "component": "LogViewer",
+     "name": "height",
+     "type": "number",
+     "required": false,
+     "default": "320",
+     "description": "Height of the viewer in pixels."
+    },
+    {
+     "component": "LogViewer",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "Log",
+     "description": "Accessible name."
+    },
+    {
+     "component": "LogViewer",
+     "name": "showTime",
+     "type": "boolean",
+     "required": false,
+     "default": "true",
+     "description": "Shows each line's time when it has one."
+    }
+   ],
+   "a11y": [
+    "The scroll area takes focus, so arrow keys, Page Up and Page Down and Home and End scroll it.",
+    "Level is shown by a symbol (✕ ▲ ● ·) and hidden text as well as colour.",
+    "Jumping to an error is announced, for example Next error: 2 / 5, 118.",
+    "Only the lines in view are in the page, so a screen reader reads those. Offer a download link for the full log if people need all of it."
+   ]
+  },
+  {
+   "name": "ShortcutsDialog",
+   "group": "Dev tools",
+   "summary": "A Keyboard shortcuts dialog that fills itself from the useHotkey calls in your app.",
+   "when": "Add a third argument to useHotkey to describe the shortcut, and it appears in the dialog while its component is mounted. Shortcuts that your app handles itself are passed in shortcuts, grouped if you like. Write keys as Shift+? and write a sequence as G then I. The dialog opens and closes on the ? key unless the reader is typing in a field. Pass open and onOpenChange to control it yourself, for example from a Help menu.",
+   "instead": "CommandPalette when people should search for actions rather than learn keys.",
+   "doc": "components/ShortcutsDialog.md",
+   "imports": [
+    "ShortcutsDialog",
+    "useHotkey"
+   ],
+   "example": "import { useState } from \"react\";\nimport { ShortcutsDialog, useHotkey } from \"@psbailey/tidewater\";\n\nexport function ShortcutsDialogExample() {\n  const [saved, setSaved] = useState(0);\n  useHotkey(\"s\", () => setSaved((n) => n + 1), \"Save the document\");\n  useHotkey(\"k\", () => {}, \"Open the command palette\");\n  return (\n    <div style={{ display: \"grid\", gap: 8, justifyItems: \"start\" }}>\n      <p className=\"tw-sub\">Press <kbd className=\"tw-kbd\">?</kbd> anywhere outside a text box. Saved {saved} times with Ctrl or ⌘ + S.</p>\n      <ShortcutsDialog shortcuts={[\n        { keys: \"G then I\", description: \"Go to the inbox\", group: \"Navigation\" },\n        { keys: \"Shift+?\", description: \"Show this list\", group: \"Navigation\" },\n      ]} />\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "ShortcutsDialog",
+     "name": "onOpenChange",
+     "type": "((open: boolean) => void)",
+     "required": false,
+     "default": null,
+     "description": "Called when the dialog asks to open or close."
+    },
+    {
+     "component": "ShortcutsDialog",
+     "name": "open",
+     "type": "boolean",
+     "required": false,
+     "default": null,
+     "description": "Controls the dialog. Leave out to let it manage itself."
+    },
+    {
+     "component": "ShortcutsDialog",
+     "name": "shortcuts",
+     "type": "ShortcutItem[]",
+     "required": false,
+     "default": "[]",
+     "description": "More shortcuts to list, for keys the app handles itself."
+    },
+    {
+     "component": "ShortcutsDialog",
+     "name": "trigger",
+     "type": "string | false",
+     "required": false,
+     "default": "?",
+     "description": "The key that toggles the dialog, or `false` for none."
+    }
+   ],
+   "hooks": "useHotkey(key, fn, description?) registers Cmd/Ctrl + key. useRegisteredHotkeys() returns the described ones, for your own help screen.",
+   "a11y": [
+    "It is a modal dialog: focus moves in, Tab stays inside, Esc closes and focus returns to where it was.",
+    "Each key is a real kbd element inside a definition list, so a screen reader reads the action and then its keys."
+   ]
+  },
+  {
+   "name": "QRCode",
+   "group": "Dev tools",
+   "summary": "A QR code drawn as an SVG, with no library and no network.",
+   "when": "Sharing a link to a phone, pairing a device, or a ticket or order code. It encodes UTF-8 text and picks the smallest version that fits. The limit is about 200 characters at level M and about 270 at level L; longer text throws an error that says so. The code is dark on light whatever the theme, because scanners need that. Keep fg much darker than bg and leave the margin at 4 or more.",
+   "instead": "A short link or a Copy button when the reader is already on the device they need it on.",
+   "doc": "components/QRCode.md",
+   "imports": [
+    "QRCode"
+   ],
+   "example": "import { useState } from \"react\";\nimport { QRCode } from \"@psbailey/tidewater\";\n\nexport function QRCodeExample() {\n  const [text, setText] = useState(\"https://example.ie/orders/81723\");\n  return (\n    <div style={{ display: \"flex\", gap: 16, alignItems: \"center\", flexWrap: \"wrap\" }}>\n      <QRCode value={text} size={170} label={`QR code for ${text}`} />\n      <label style={{ display: \"grid\", gap: 6, fontSize: 13 }}>\n        Text to encode\n        <input className=\"tw-input\" value={text} onChange={(e) => setText(e.target.value.slice(0, 120))} style={{ width: 280 }} />\n      </label>\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "QRCode",
+     "name": "value",
+     "type": "string",
+     "required": true,
+     "default": null,
+     "description": "The text or URL to encode."
+    },
+    {
+     "component": "QRCode",
+     "name": "bg",
+     "type": "string",
+     "required": false,
+     "default": "#ffffff",
+     "description": "Colour of the light modules and the margin."
+    },
+    {
+     "component": "QRCode",
+     "name": "fg",
+     "type": "string",
+     "required": false,
+     "default": "#111111",
+     "description": "Colour of the dark modules. Keep it much darker than `bg`."
+    },
+    {
+     "component": "QRCode",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "Accessible name. Defaults to the encoded text."
+    },
+    {
+     "component": "QRCode",
+     "name": "level",
+     "type": "QrLevel",
+     "required": false,
+     "default": "M",
+     "description": "Error correction: L recovers about 7% damage, M 15%, Q 25%, H 30%. Higher levels hold less text."
+    },
+    {
+     "component": "QRCode",
+     "name": "margin",
+     "type": "number",
+     "required": false,
+     "default": "4",
+     "description": "Quiet zone around the code, in modules. Scanners want at least 4."
+    },
+    {
+     "component": "QRCode",
+     "name": "size",
+     "type": "number",
+     "required": false,
+     "default": "160",
+     "description": "Width and height in pixels."
+    }
+   ],
+   "a11y": [
+    "The SVG has role img and a name. Defaults to the encoded text; pass label for something friendlier.",
+    "A QR code is not usable by everyone, so show the text or link beside it as well."
+   ]
+  },
+  {
+   "name": "Countdown",
+   "group": "Display",
+   "summary": "Time left to a date, or a timer with Start, Pause and Reset.",
+   "when": "Pass to for a sale or deadline: it shows days only while there are some. Pass seconds for a rest timer or a session limit; it then has buttons. onDone is called once at zero. The display updates four times a second but is not read out every second.",
+   "instead": "Freshness for how old some data is. AnimatedNumber for a value that changes.",
+   "doc": "components/Countdown.md",
+   "imports": [
+    "Countdown"
+   ],
+   "example": "import { useState } from \"react\";\nimport { Countdown } from \"@psbailey/tidewater\";\n\nexport function CountdownExample() {\n  const [done, setDone] = useState(false);\n  const [saleEnds] = useState(() => Date.now() + 3 * 86400_000 + 4 * 3600_000);\n  return (\n    <div style={{ display: \"flex\", gap: 32, flexWrap: \"wrap\", alignItems: \"flex-start\" }}>\n      <div style={{ display: \"grid\", gap: 6 }}>\n        <span className=\"tw-sub\">Sale ends in</span>\n        <Countdown to={saleEnds} label=\"Sale ends\" />\n      </div>\n      <div style={{ display: \"grid\", gap: 6 }}>\n        <span className=\"tw-sub\">{done ? \"Time's up.\" : \"Rest timer\"}</span>\n        <Countdown seconds={10} onDone={() => setDone(true)} label=\"Rest timer\" />\n      </div>\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "Countdown",
+     "name": "autoStart",
+     "type": "boolean",
+     "required": false,
+     "default": "false",
+     "description": "Starts a timer with buttons straight away."
+    },
+    {
+     "component": "Countdown",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "Accessible name, for example \"Sale ends\"."
+    },
+    {
+     "component": "Countdown",
+     "name": "onDone",
+     "type": "(() => void)",
+     "required": false,
+     "default": null,
+     "description": "Called once when it reaches zero."
+    },
+    {
+     "component": "Countdown",
+     "name": "seconds",
+     "type": "number",
+     "required": false,
+     "default": "60",
+     "description": "Length of a timer with buttons, when `to` is not set."
+    },
+    {
+     "component": "Countdown",
+     "name": "to",
+     "type": "string | number | Date",
+     "required": false,
+     "default": null,
+     "description": "A date to count down to. When set, the buttons are hidden."
+    }
+   ],
+   "a11y": [
+    "The display has role timer, which screen readers do not announce on every tick. Its name holds the time left in words (3 d 4 h 0 min 12 s) and is read when someone moves to it.",
+    "Start, Pause and Reset are real buttons."
+   ]
+  },
+  {
+   "name": "Stopwatch",
+   "group": "Display",
+   "summary": "A stopwatch with Start, Pause, Lap and Reset, and a list of laps.",
+   "when": "Timing a task, a workout or a test run. Laps list the split and the total, newest first. onLap gives you both numbers in milliseconds. The clock runs from the system clock, so a busy page does not make it drift.",
+   "instead": "Countdown to count down instead of up.",
+   "doc": "components/Stopwatch.md",
+   "imports": [
+    "Stopwatch"
+   ],
+   "example": "import { Stopwatch } from \"@psbailey/tidewater\";\n\nexport function StopwatchExample() {\n  return <Stopwatch />;\n}",
+   "props": [
+    {
+     "component": "Stopwatch",
+     "name": "onLap",
+     "type": "((split: number, total: number) => void)",
+     "required": false,
+     "default": null,
+     "description": "Called with the split time and total time in milliseconds when Lap is pressed."
+    },
+    {
+     "component": "Stopwatch",
+     "name": "showLaps",
+     "type": "boolean",
+     "required": false,
+     "default": "true",
+     "description": "Lists the laps under the display."
+    }
+   ],
+   "a11y": [
+    "The time has role timer and is not announced on every tick.",
+    "The buttons say what they will do next: Start, Pause or Resume."
+   ]
+  },
+  {
+   "name": "StarRating",
+   "group": "Forms",
+   "summary": "Show a rating, or let people give one, with whole or half stars.",
+   "when": "Reviews and feedback. With no onChange it is read-only and can show fractions of a star. With onChange it is a slider: click a star, or its left half when allowHalf is on, or use the arrow keys. Pressing the current rating again clears it unless clearable is false. Add name to post it with a form.",
+   "instead": "Segmented or RadioGroup for a scale with words, such as Poor to Excellent. Slider for a numeric range.",
+   "doc": "components/StarRating.md",
+   "imports": [
+    "StarRating"
+   ],
+   "example": "import { useState } from \"react\";\nimport { StarRating } from \"@psbailey/tidewater\";\n\nexport function StarRatingExample() {\n  const [rating, setRating] = useState(3.5);\n  return (\n    <div style={{ display: \"grid\", gap: 10 }}>\n      <StarRating label=\"Your rating\" value={rating} onChange={setRating} allowHalf size={26} />\n      <span className=\"tw-sub\" role=\"status\">{rating ? `${rating} out of 5` : \"No rating\"}</span>\n      <div style={{ display: \"flex\", gap: 8, alignItems: \"center\" }}>\n        <StarRating label=\"Average rating\" value={4.5} allowHalf size={16} />\n        <span className=\"tw-sub\">4.5 from 212 reviews</span>\n      </div>\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "StarRating",
+     "name": "value",
+     "type": "number",
+     "required": true,
+     "default": null,
+     "description": "Current rating from 0 to max."
+    },
+    {
+     "component": "StarRating",
+     "name": "allowHalf",
+     "type": "boolean",
+     "required": false,
+     "default": "false",
+     "description": "Lets the reader pick halves: left half of a star, or the arrow keys, step by 0.5."
+    },
+    {
+     "component": "StarRating",
+     "name": "clearable",
+     "type": "boolean",
+     "required": false,
+     "default": "true",
+     "description": "Pressing the current rating again sets it to 0."
+    },
+    {
+     "component": "StarRating",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "Rating",
+     "description": "Accessible name."
+    },
+    {
+     "component": "StarRating",
+     "name": "max",
+     "type": "number",
+     "required": false,
+     "default": "5",
+     "description": "Number of stars."
+    },
+    {
+     "component": "StarRating",
+     "name": "name",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "Adds a hidden input with this name so the value posts with a form."
+    },
+    {
+     "component": "StarRating",
+     "name": "onChange",
+     "type": "((value: number) => void)",
+     "required": false,
+     "default": null,
+     "description": "Called with the new rating. Without it the stars are read-only."
+    },
+    {
+     "component": "StarRating",
+     "name": "size",
+     "type": "number",
+     "required": false,
+     "default": "20",
+     "description": "Star size in pixels."
+    }
+   ],
+   "a11y": [
+    "The interactive version is a slider with a value and text such as 3.5 of 5 stars. Arrow keys step, Home clears and End gives the top rating.",
+    "The read-only version has role img and a name that includes the rating.",
+    "Filled and empty stars differ by shape (a filled star against an outline), not just colour."
+   ]
+  },
+  {
+   "name": "ColorPicker",
+   "group": "Pickers",
+   "summary": "A colour square, a hue slider, a hex box and swatches. The value is always #rrggbb.",
+   "when": "Brand colours, labels and chart colours. Drag in the square for saturation and brightness, or focus it and use the arrow keys (Shift for bigger steps). Type a hex colour, three or six digits, to jump to it. Pass swatches to offer your own palette, or an empty list to hide them. hexToHsv and hsvToHex are exported for your own colour work.",
+   "instead": "An input type=color when the browser's own picker is enough.",
+   "doc": "components/ColorPicker.md",
+   "imports": [
+    "ColorPicker"
+   ],
+   "example": "import { useState } from \"react\";\nimport { ColorPicker } from \"@psbailey/tidewater\";\n\nexport function ColorPickerExample() {\n  const [color, setColor] = useState(\"#6f9bff\");\n  return (\n    <div style={{ display: \"flex\", gap: 20, alignItems: \"flex-start\", flexWrap: \"wrap\" }}>\n      <ColorPicker value={color} onChange={setColor} label=\"Brand colour\" />\n      <div style={{ width: 160, height: 100, borderRadius: 10, background: color, display: \"grid\", placeItems: \"center\", color: \"#fff\", textShadow: \"0 0 3px #000\" }}>{color}</div>\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "ColorPicker",
+     "name": "onChange",
+     "type": "(hex: string) => void",
+     "required": true,
+     "default": null,
+     "description": "Called with the new value."
+    },
+    {
+     "component": "ColorPicker",
+     "name": "value",
+     "type": "string",
+     "required": true,
+     "default": null,
+     "description": "Current colour as `#rrggbb`."
+    },
+    {
+     "component": "ColorPicker",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "Colour",
+     "description": "Accessible name of the picker."
+    },
+    {
+     "component": "ColorPicker",
+     "name": "swatches",
+     "type": "string[]",
+     "required": false,
+     "default": "[\"#e5484d\", \"#f08c3a\", \"#e5b45a\", \"#6cc28e\", \"#3fa7a0\", \"#6f9bff\", \"#8e7cc3\", \"#d6409f\", \"#1c1b19\", \"#8a8780\", \"#edebe7\", \"#ffffff\"]",
+     "description": "Colours to pick in one click. Pass an empty list to hide them."
+    }
+   ],
+   "a11y": [
+    "The square is a labelled slider with text such as Saturation 80%, brightness 55%. The hue slider is a native range input.",
+    "The hex box shows an invalid state, and returns to the current colour when it loses focus with bad text.",
+    "Swatches are buttons named with their hex value."
+   ]
+  },
+  {
+   "name": "SignaturePad",
+   "group": "Forms",
+   "summary": "A box to sign in with a mouse, finger or pen, kept as vector strokes.",
+   "when": "Delivery confirmations, consent forms and agreements. onChange is called after each stroke with { width, height, strokes }, or null when cleared. Convert it with signatureToSvg, and then svgToPng if you need a PNG. Pass value to control it, for example to show a saved one.",
+   "instead": "A text input for typing a name, as a second route for people who cannot draw.",
+   "doc": "components/SignaturePad.md",
+   "imports": [
+    "SignaturePad",
+    "Signature"
+   ],
+   "example": "import { useState } from \"react\";\nimport { SignaturePad } from \"@psbailey/tidewater\";\nimport type { Signature } from \"@psbailey/tidewater\";\n\nexport function SignaturePadExample() {\n  const [sig, setSig] = useState<Signature | null>(null);\n  return (\n    <div style={{ display: \"grid\", gap: 8 }}>\n      <SignaturePad onChange={setSig} />\n      <span className=\"tw-sub\" role=\"status\">{sig ? `${sig.strokes.length} stroke${sig.strokes.length === 1 ? \"\" : \"s\"} captured.` : \"Nothing signed yet.\"}</span>\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "SignaturePad",
+     "name": "aspect",
+     "type": "number",
+     "required": false,
+     "default": "3",
+     "description": "Width divided by height of the drawing box."
+    },
+    {
+     "component": "SignaturePad",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "Accessible name."
+    },
+    {
+     "component": "SignaturePad",
+     "name": "onChange",
+     "type": "((sig: Signature | null) => void)",
+     "required": false,
+     "default": null,
+     "description": "Called with the signature after each stroke, and with null when cleared."
+    },
+    {
+     "component": "SignaturePad",
+     "name": "value",
+     "type": "Signature | null",
+     "required": false,
+     "default": null,
+     "description": "The signature (controlled). Leave out to let the pad keep its own."
+    }
+   ],
+   "a11y": [
+    "Drawing needs a pointer. Offer a typed-name field beside it for keyboard and switch users.",
+    "Undo and Clear are buttons, and are disabled while the pad is empty."
+   ]
+  },
+  {
+   "name": "ImageGallery",
+   "group": "Display",
+   "summary": "A grid of thumbnails that open in a full-screen viewer.",
+   "when": "Product photos, screenshots and albums. Each image needs alt text. Give thumb a smaller file for the grid and src the large one. The viewer has previous and next buttons, a counter and an optional caption. The arrow keys, Home and End move between pictures.",
+   "instead": "Carousel-style rotation is not offered: people miss content that moves on its own. Use MediaPlayer for video and audio.",
+   "doc": "components/ImageGallery.md",
+   "imports": [
+    "Head",
+    "ImageGallery",
+    "cx"
+   ],
+   "example": "import { Head, ImageGallery, cx } from \"@psbailey/tidewater\";\n\nconst ORDER = {\n  id: \"ord_81723\",\n  status: \"paid\",\n  total: 128.5,\n  currency: \"EUR\",\n  customer: { name: \"Aoife Murphy\", email: \"aoife@example.ie\", tags: [\"trade\", \"newsletter\"], address: { city: \"Galway\", county: \"Galway\", eircode: \"H91 AB12\" } },\n  lines: [\n    { sku: \"TW-100\", name: \"Tidewater mug\", qty: 2, price: 14.5 },\n    { sku: \"TW-210\", name: \"Desk mat\", qty: 1, price: 99.5 },\n  ],\n  refunded: false,\n  note: null,\n};\nconst swatch = (hue: number, text: string) =>\n  `data:image/svg+xml;utf8,${encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"640\" height=\"480\"><rect width=\"640\" height=\"480\" fill=\"hsl(${hue} 45% 38%)\"/><circle cx=\"470\" cy=\"150\" r=\"70\" fill=\"hsl(${hue + 30} 60% 70%)\"/><path d=\"M0 480 L200 250 L330 380 L450 290 L640 480Z\" fill=\"hsl(${hue} 40% 22%)\"/><text x=\"28\" y=\"56\" font-family=\"sans-serif\" font-size=\"30\" fill=\"white\">${text}</text></svg>`,\n  )}`;\n\nexport function ImageGalleryExample() {\n  const images = [\"Lough Corrib\", \"Connemara\", \"Slea Head\", \"Cliffs of Moher\", \"Giant's Causeway\", \"Glendalough\"].map((name, i) => ({\n    src: swatch(i * 48, name), alt: name, caption: `${name}, photo ${i + 1}`,\n  }));\n  return <ImageGallery images={images} columns={3} />;\n}",
+   "props": [
+    {
+     "component": "ImageGallery",
+     "name": "images",
+     "type": "GalleryImage[]",
+     "required": true,
+     "default": null,
+     "description": ""
+    },
+    {
+     "component": "ImageGallery",
+     "name": "aspect",
+     "type": "string",
+     "required": false,
+     "default": "4 / 3",
+     "description": "Shape of each thumbnail, as a CSS aspect-ratio."
+    },
+    {
+     "component": "ImageGallery",
+     "name": "columns",
+     "type": "number",
+     "required": false,
+     "default": "4",
+     "description": "Thumbnails per row on a wide screen. Narrower screens use fewer."
+    },
+    {
+     "component": "ImageGallery",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "Images",
+     "description": "Accessible name of the gallery."
+    }
+   ],
+   "a11y": [
+    "Thumbnails are buttons named Open <alt> full screen. The viewer is a modal dialog: Tab stays inside, Esc closes and focus returns to the thumbnail.",
+    "The counter is announced as people move between pictures."
    ]
   }
  ]
