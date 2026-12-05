@@ -12,7 +12,8 @@ All notable changes to `@psbailey/tidewater`. Versions follow [semver](https://s
 - **Layout:** `AppShell` (sidebar becomes a slide-in panel below 760px), `TopBar`, `BottomTabs`, `SplitPane`, `Stack`, `Grid`.
 - **Charts:** y-axis value labels (`yAxis={false}` to hide), `MultiLineChart`, `StackedBarChart`, `CalendarHeatmap`, `Gauge`, `Meter`, series colours `--chart-1` … `--chart-5`.
 - **Data sets:** `countryOptions`, `Flag`, `regionOptions` (US, CA, AU, IE, GB, DE, NZ, IN), `timeZoneOptions`, `currencyOptions`, `languageOptions`, month and weekday names. Names come from the browser's `Intl` data, so they follow the user's language.
-- **WorldMap:** a dot map from Natural Earth data; colour countries by value, add markers, pick a country, keyboard and screen-reader support.
+- **WorldMap:** dotted (built in) or filled with country outlines (`variant="filled"` with `shapes` from `@psbailey/tidewater/maps/world`). Colour countries by `values` (shaded), by `groups` (named sets, each its own colour, with a legend) or by exact `colors`; they combine. Markers, country picking, keyboard and screen-reader support.
+- **CountryMap:** any single country, filled or dotted, with markers by latitude and longitude. Each country is its own import, `@psbailey/tidewater/maps/IE`, so apps load only the shapes they use (Natural Earth 1:50m, 235 countries).
 - **Illustrations:** nine spot illustrations for empty, error and success states.
 - **Templates:** settings (general, notifications, members, billing), sign in, two-step check, reset and new password, 404 and error pages.
 - **Text strings:** every fixed piece of interface text can be replaced through `ThemeProvider strings={…}` or `StringsProvider`.

@@ -63,7 +63,9 @@ export {
   currencyOptions, languageOptions, monthNames, weekdayNames, monthOptions, weekdayOptions,
 } from "./presets";
 export { WorldMap, mapPoint } from "./worldmap";
-export type { MapMarker } from "./worldmap";
+export type { MapMarker, MapGroup, WorldShapes } from "./worldmap";
+export { CountryMap, projectPoint } from "./countrymap";
+export type { CountryShape } from "./countrymap";
 export { Illustration, illustrationNames } from "./illustrations";
 export type { IllustrationName } from "./illustrations";
 export { Floating } from "./a11y";

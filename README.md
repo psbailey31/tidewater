@@ -122,7 +122,17 @@ After changing a component or its notes, run `npm run docs` to regenerate `src/d
 
 Ready-made options for `Select`, `Combobox` and `MultiSelect`, with names in the user's language from the browser's `Intl` data:
 `countryOptions()`, `regionOptions("IE")`, `timeZoneOptions({ sort: "offset" })`, `currencyOptions()`, `languageOptions()`, `monthOptions()`, `weekdayOptions()`.
-`Flag` shows flag emoji, or images when given a URL template. `WorldMap` is a dot map generated from Natural Earth data (public domain); regenerate it with `npm run docs:geo`. `Illustration` has nine spot pictures for empty, error and success states.
+`Flag` shows flag emoji, or images when given a URL template.
+
+Maps use Natural Earth data (public domain); regenerate them with `npm run docs:geo`.
+
+```tsx
+import world from "@psbailey/tidewater/maps/world";   // only needed for variant="filled"
+import ie from "@psbailey/tidewater/maps/IE";         // any ISO alpha-2 code
+
+<WorldMap variant="filled" shapes={world} groups={[{ label: "Customers", countries: ["IE", "GB"] }]} colors={{ FR: "var(--warn)" }} />
+<CountryMap shape={ie} variant="dots" markers={[{ lat: 53.35, lon: -6.26, label: "Dublin" }]} />
+``` `Illustration` has nine spot pictures for empty, error and success states.
 
 ## Tests
 

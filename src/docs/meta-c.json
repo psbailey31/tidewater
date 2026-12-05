@@ -365,8 +365,8 @@
   "WorldMap": {
     "group": "Charts",
     "file": "datasets",
-    "summary": "A dot map of the world. Colour countries by value, mark places, let people pick a country.",
-    "when": "Where users, runs or sales come from. Use a table next to it when exact numbers matter.",
+    "summary": "A world map, dotted or filled with country outlines. Colour countries by value, by named group or by exact colour, mark places, let people pick a country.",
+    "when": "Where users, runs or sales come from. groups colours named sets (Customers, Trials) and adds a legend; colors sets any country's colour; values shades by amount. They combine: colors wins, then groups, then values. Use a table next to it when exact numbers matter.",
     "a11y": [
       "Focus the map and use the arrow keys to step through the countries with values, largest first. Enter picks.",
       "A hidden table lists every value for screen readers."
@@ -374,9 +374,30 @@
     "props": {
       "values": "Number per country code: { IE: 120, US: 940 }.",
       "markers": "{ lat, lon, label, tone? }[]",
-      "onSelect": "Called with the country code when a country is clicked or Enter is pressed."
+      "onSelect": "Called with the country code when a country is clicked or Enter is pressed.",
+      "variant": "dots (default, built in) or filled (real outlines; pass shapes).",
+      "shapes": "For filled: import world from \"@psbailey/tidewater/maps/world\" (100 KB, loaded only by apps that import it).",
+      "groups": "{ label, countries, color? }[]. Colours default to --chart-1 … --chart-5.",
+      "colors": "Record of country code to any CSS colour."
     },
     "hooks": "mapPoint(lat, lon) → { x, y } in the map's SVG coordinates, for drawing your own overlay."
+  },
+  "CountryMap": {
+    "group": "Charts",
+    "file": "datasets",
+    "summary": "One country on its own, filled or dotted, with markers by latitude and longitude.",
+    "when": "Store finders, regional offices, delivery areas. Each country is its own file, so an app downloads only the ones it imports.",
+    "hooks": "import ie from \"@psbailey/tidewater/maps/IE\"  // any ISO alpha-2 code\nprojectPoint(shape, lat, lon) → { x, y } in the shape's SVG units, for your own overlays.",
+    "a11y": [
+      "The map is an image named after the country. Markers are listed for screen readers."
+    ],
+    "props": {
+      "shape": "From @psbailey/tidewater/maps/<CODE>. Natural Earth 1:50m; far-off territories such as French Guiana and Hawaii are left out.",
+      "variant": "filled or dots. Dots are worked out in the browser from the outline.",
+      "color": "Fill or dot colour.",
+      "dotCount": "Dots across the long side.",
+      "maxHeight": "Tallest the map may be; the width follows the country's shape."
+    }
   },
   "Illustration": {
     "group": "Display",

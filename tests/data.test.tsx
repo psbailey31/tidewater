@@ -77,3 +77,40 @@ describe("docs", () => {
     expect(missing).toEqual([]);
   });
 });
+
+import world from "../src/maps/world";
+import ie from "../src/maps/IE";
+import { CountryMap, projectPoint } from "../src/lib";
+
+describe("WorldMap colouring and filled style", () => {
+  it("colours by exact colour, then group, and draws outlines when filled", () => {
+    const { container } = render(
+      <ThemeProvider>
+        <WorldMap variant="filled" shapes={world} colors={{ FR: "rgb(1, 2, 3)" }} locale="en"
+          groups={[{ label: "Customers", countries: ["IE", "FR"], color: "rgb(9, 9, 9)" }, { label: "Trials", countries: ["ES"] }]} />
+      </ThemeProvider>,
+    );
+    const paths = container.querySelectorAll("path.tw-map__shape");
+    expect(paths.length).toBeGreaterThan(150);
+    const fills = [...paths].map((p) => (p as SVGPathElement).style.fill).filter(Boolean);
+    expect(fills).toContain("rgb(1, 2, 3)"); // FR: colors wins over its group
+    expect(fills).toContain("rgb(9, 9, 9)"); // IE: group colour
+    const legend = container.querySelector(".tw-map__legends")?.textContent ?? "";
+    expect(legend).toContain("Customers");
+    expect(legend).toContain("Trials");
+  });
+});
+
+describe("CountryMap", () => {
+  it("places Dublin inside Ireland's outline box", () => {
+    const p = projectPoint(ie, 53.35, -6.26);
+    expect(p.x).toBeGreaterThan(0); expect(p.x).toBeLessThan(ie.width);
+    expect(p.y).toBeGreaterThan(0); expect(p.y).toBeLessThan(ie.height);
+    expect(p.x / ie.width).toBeGreaterThan(0.6); // Dublin is on the east coast
+  });
+  it("names the map after the country and lists markers", () => {
+    render(<ThemeProvider><CountryMap shape={ie} locale="en" markers={[{ lat: 53.35, lon: -6.26, label: "Dublin" }]} /></ThemeProvider>);
+    expect(screen.getByRole("img", { name: "Ireland" })).toBeTruthy();
+    expect(screen.getByText("Dublin")).toBeTruthy();
+  });
+});

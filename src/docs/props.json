@@ -1413,6 +1413,78 @@
     "description": "`toast(\"Saved\")` or `toast(\"Run failed\", { tone: \"bad\", action: { label: \"Retry\", onClick } })`.",
     "props": []
   },
+  "projectPoint": {
+    "description": "Position of a latitude and longitude on a country shape, in its SVG units.",
+    "props": []
+  },
+  "CountryMap": {
+    "description": "One country on its own, filled or dotted, with optional markers. Import its shape first:\n`import ie from \"@psbailey/tidewater/maps/IE\"` then `<CountryMap shape={ie} />`. Each shape loads only when imported.",
+    "props": [
+      {
+        "name": "shape",
+        "type": "CountryShape",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "color",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Fill or dot colour. Defaults to the accent at low strength."
+      },
+      {
+        "name": "dotCount",
+        "type": "number",
+        "required": false,
+        "default": "60",
+        "description": "Dots across the long side, for variant=\"dots\"."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "markers",
+        "type": "MapMarker[]",
+        "required": false,
+        "default": "[]",
+        "description": ""
+      },
+      {
+        "name": "maxHeight",
+        "type": "number",
+        "required": false,
+        "default": "420",
+        "description": "Tallest the map may be, in pixels. Width follows."
+      },
+      {
+        "name": "onMarkerSelect",
+        "type": "((m: MapMarker) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Accessible name. Defaults to the country's name."
+      },
+      {
+        "name": "variant",
+        "type": "\"filled\" | \"dots\"",
+        "required": false,
+        "default": "filled",
+        "description": ""
+      }
+    ]
+  },
   "TableToolbar": {
     "description": "The bar above a table: search on the left, filters beside it, actions on the right.",
     "props": [
@@ -3657,14 +3729,28 @@
     ]
   },
   "WorldMap": {
-    "description": "A dot map of the world. Colour countries by value, mark places by latitude and longitude, and let people pick a country.\nCountry names follow the locale. Antarctica is left out; very small countries show as one dot.",
+    "description": "A map of the world, dotted (default) or filled with real outlines. Colour countries three ways, which combine:\n`colors` per country wins, then `groups` (named sets, each its own colour, with a legend), then `values` (shaded by amount).",
     "props": [
+      {
+        "name": "colors",
+        "type": "Record<string, string>",
+        "required": false,
+        "default": null,
+        "description": "Exact colour per country, such as { IE: \"var(--ok)\", FR: \"#c26a1c\" }. Wins over groups and values."
+      },
       {
         "name": "format",
         "type": "((v: number) => string)",
         "required": false,
         "default": "(v: number) => v.toLocaleString()",
         "description": ""
+      },
+      {
+        "name": "groups",
+        "type": "MapGroup[]",
+        "required": false,
+        "default": null,
+        "description": "Named sets of countries, each in its own colour: [{ label: \"Customers\", countries: [\"IE\", \"GB\"] }]."
       },
       {
         "name": "legend",
@@ -3702,6 +3788,13 @@
         "description": ""
       },
       {
+        "name": "shapes",
+        "type": "WorldShapes",
+        "required": false,
+        "default": null,
+        "description": "Required for variant=\"filled\": `import world from \"@psbailey/tidewater/maps/world\"`. Kept separate so dot maps stay small."
+      },
+      {
         "name": "title",
         "type": "string",
         "required": false,
@@ -3713,12 +3806,19 @@
         "type": "Record<string, number>",
         "required": false,
         "default": null,
-        "description": "Number per ISO 3166-1 alpha-2 code, such as { IE: 120, US: 940 }."
+        "description": "Number per ISO 3166-1 alpha-2 code, such as { IE: 120, US: 940 }. Shaded from light to strong accent."
+      },
+      {
+        "name": "variant",
+        "type": "\"filled\" | \"dots\"",
+        "required": false,
+        "default": "dots",
+        "description": ""
       }
     ]
   },
   "mapPoint": {
-    "description": "Grid position of a latitude and longitude, for placing your own SVG on the map.",
+    "description": "Grid position of a latitude and longitude on the dot map, for placing your own SVG.",
     "props": []
   }
 }

@@ -5,7 +5,10 @@
     "declaration": true,
     "emitDeclarationOnly": true,
     "outDir": "dist/types",
-    "rootDir": "src/lib"
+    "rootDir": "src"
   },
-  "include": ["src/lib"]
+  "include": [
+    "src/lib",
+    "src/maps"
+  ]
 }

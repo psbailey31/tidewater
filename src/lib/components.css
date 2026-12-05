@@ -642,3 +642,21 @@ img.tw-flag { object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
 .tw-ill .tw-ill__accent-fill { fill: var(--accent); stroke: none; }
 .tw-ill .tw-ill__on-accent { stroke: var(--accent-ink); stroke-width: 2; }
 .tw-empty__icon:has(.tw-ill) { display: grid; }
+
+/* ---------- 0.7: filled maps, groups, country maps ---------- */
+.tw-map__shape { fill: var(--line-strong); stroke: var(--surface); stroke-width: .25; stroke-linejoin: round; transition: fill .12s; }
+.tw-map--filled .tw-map__svg { cursor: default; }
+.tw-map--filled .tw-map__svg.is-clickable .tw-map__shape { cursor: pointer; }
+.tw-map__shape.is-on { stroke: var(--text); stroke-width: .5; }
+.tw-map__shape.tw-heatmap__cell--0 { fill: var(--line-strong); }
+.tw-map__dot.is-on { fill: var(--text) !important; }
+.tw-map__legends { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
+.tw-legend__item { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.tw-legend__item i { width: 9px; height: 9px; border-radius: 2px; }
+.tw-cmap { margin: 0; display: grid; gap: 6px; width: 100%; }
+.tw-cmap__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tw-cmap__shape { stroke: color-mix(in srgb, var(--accent) 55%, var(--surface)); stroke-width: 1.5; stroke-linejoin: round; }
+.tw-cmap .tw-map__marker.is-clickable { cursor: pointer; }
+
+/* A segmented control keeps its own width inside grid and flex-column parents. */
+.tw-seg { justify-self: start; align-self: start; }

@@ -139,7 +139,8 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [CalendarHeatmap](components/CalendarHeatmap.md): One square per day, darker for higher values. Shows patterns across weeks.
 - [Gauge](components/Gauge.md): A half-circle dial for one value against a limit.
 - [Meter](components/Meter.md): A value against a range with marked thresholds, such as seats or storage.
-- [WorldMap](components/WorldMap.md): A dot map of the world. Colour countries by value, mark places, let people pick a country.
+- [WorldMap](components/WorldMap.md): A world map, dotted or filled with country outlines. Colour countries by value, by named group or by exact colour, mark places, let people pick a country.
+- [CountryMap](components/CountryMap.md): One country on its own, filled or dotted, with markers by latitude and longitude.
 
 ## Templates
 
