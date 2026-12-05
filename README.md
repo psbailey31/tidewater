@@ -112,6 +112,7 @@ The library ships no web fonts. It uses the system UI face until you set `--font
 | Planning | `KanbanBoard`, `SortableList`, `Checklist`, `Tour`, `EventCalendar`, `Gantt` (drag and keyboard moves, announced to screen readers) |
 | Dev tools | `JsonViewer`, `DiffViewer`, `LogViewer`, `ShortcutsDialog` (fills itself from `useHotkey(key, fn, description)`), `QRCode` (no dependencies) |
 | Small parts | `Countdown`, `Stopwatch`, `StarRating`, `ColorPicker`, `SignaturePad`, `ImageGallery` |
+| Extensions | `cluster` and `legend="numbers"` on maps, `PlaceSearch`, `MapBreadcrumbs`, `WidgetPicker`, `LayoutTabs`, `AvatarUpload`, `useBrowserNotifications`; `MediaPlayer` waveform, thumbnails and transcript; `CommandPalette` sources and recents |
 | Forms and local | `FormWizard`, `RepeatableRows`, `AutosaveIndicator`, `EircodeInput`, `IbanInput`, `BicInput`, `VatInput`, `PhoneInput`, `AddressForm`, `stringsGA` |
 | Formatting | `formatNumber`, `formatCompact`, `formatCurrency`, `formatPercent`, `formatDelta`, `formatBytes`, `formatDuration`, `formatRelative`, `formatDate`, `formatDateRange`, `formatList` |
 | Maps | `WorldMap` (with `night` shading), `CountryMap`, `RegionMap` with markers, bubbles, `lines` (great-circle routes with distances) and `zoomable`; `distanceKm`, `formatDistance`, `bearing`, `greatCircle`, `routeKm` |

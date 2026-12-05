@@ -1055,5 +1055,162 @@
       "Set lang=\"ga\" on the page or on the section that uses it, so screen readers pick the right voice."
     ],
     "propsOf": []
+  },
+  "MapClusters": {
+    "group": "Maps",
+    "file": "extensions",
+    "propsOf": [],
+    "summary": "Nearby markers merge into numbered circles that split apart as the map zooms in.",
+    "when": "Dozens or hundreds of places on one map: offices, stores, devices. Add cluster to WorldMap, CountryMap or RegionMap. A cluster's size is measured on screen, so zooming in separates places that were merged. With zoomable, clicking a cluster zooms to it; onClusterSelect gives you its markers, for a list or a side panel.",
+    "instead": "Bubbles sized by value (MapBubbles) when the amounts matter more than the count of places.",
+    "a11y": [
+      "Hovering a cluster names the first few places in the map's caption. Every marker stays in the hidden table, clustered or not.",
+      "Clusters are not reachable by keyboard on their own: give keyboard users the same list through onClusterSelect or a separate table."
+    ],
+    "hooks": "cluster: true (4 marker widths) or a number\nonClusterSelect(markers)\nclusterMarkers(items, project, radius): the grouping on its own"
+  },
+  "MapScale": {
+    "group": "Maps",
+    "file": "extensions",
+    "propsOf": [],
+    "summary": "A colour key that states the number range of each shade on a map shaded by value.",
+    "when": "Maps where readers need to read amounts, not just compare. Pass legend=\"numbers\" to WorldMap or RegionMap. Shades split at the quartiles of your values, so each shade holds about a quarter of the places. MapScale is also exported to put the key elsewhere.",
+    "a11y": [
+      "The ranges are real text, not an image, so screen readers read them. The default Less to More key is hidden from screen readers because it carries no numbers."
+    ],
+    "hooks": "<WorldMap values legend=\"numbers\" />\n<MapScale values format numbers? />\nvalueBreaks(values): { min, cuts, max }"
+  },
+  "PlaceSearch": {
+    "group": "Maps",
+    "file": "extensions",
+    "propsOf": [
+      "PlaceSearch"
+    ],
+    "summary": "A search box for places, filled from the cities data set.",
+    "when": "\"Add a location\" on a map or form. Matches names and other spellings (München finds Munich), largest places first. Type \"Cork, IE\" or pass country to narrow it. onSelect gives the whole city: latitude, longitude, region and time zone.",
+    "instead": "Combobox with cityOptions when the list is short and you want a plain select.",
+    "a11y": [
+      "A combobox with a listbox: arrows move, Enter picks, Esc closes. The number of results is announced.",
+      "Needs the cities file: import cities from \"@psbailey/tidewater/maps/cities\"."
+    ]
+  },
+  "MapDrillBreadcrumbs": {
+    "group": "Maps",
+    "file": "extensions",
+    "propsOf": [
+      "MapBreadcrumbs"
+    ],
+    "summary": "A trail for drill-down maps: World, then a country, then a region, with each step a button back up.",
+    "when": "Where a click on a map opens a more detailed map. useMapDrill keeps the path, MapBreadcrumbs shows it. The hook does not load anything: you decide what each step shows.",
+    "a11y": [
+      "A nav landmark with an ordered list; the current step is marked aria-current=\"page\"."
+    ],
+    "hooks": "const drill = useMapDrill({ id: \"world\", label: \"World\" });\ndrill.push({ id, label }) · drill.popTo(index) · drill.up() · drill.reset()\ndrill.path · drill.current · drill.depth"
+  },
+  "RouteFlow": {
+    "group": "Maps",
+    "file": "extensions",
+    "propsOf": [],
+    "summary": "Routes with animated dashes that run from the start to the end of the line.",
+    "when": "Traffic, replication and shipments, where direction matters. Set flow on a line; weight still sets its thickness.",
+    "a11y": [
+      "Motion stops when the person has asked their system for reduced motion, and the line is still drawn.",
+      "Direction is not available to screen readers; state it in the line's label, such as \"Dublin → New York\"."
+    ],
+    "hooks": "lines: { from, to, flow?: boolean, … }[]"
+  },
+  "MediaTranscript": {
+    "group": "Display",
+    "file": "extensions",
+    "propsOf": [
+      "TranscriptPanel"
+    ],
+    "summary": "MediaPlayer extras: a waveform for audio, preview frames on the seek bar, and a transcript that follows playback.",
+    "when": "waveform decodes the audio in the browser, which suits clips of a few minutes. For long recordings compute peaks on the server (0 to 1 values) and pass peaks. thumbnails takes one sprite sheet with a frame every interval seconds. transcript shows lines under the player; the current one is highlighted and kept in view, and choosing a line seeks there. TranscriptPanel is exported for putting the transcript elsewhere.",
+    "a11y": [
+      "The waveform is decoration; the seek bar is still a slider with the time as its value.",
+      "Transcript lines are buttons, so keyboard users can jump to any line. The current line has aria-current. After the person scrolls the list themselves, it stops following for 4 seconds.",
+      "Preview frames are decoration; the time still shows as text."
+    ],
+    "hooks": "<MediaPlayer waveform | peaks={number[]} thumbnails={{ src, width, height, columns, interval }} transcript={[{ start, text, speaker? }]} />\ncomputePeaks(src, count?) · activeCue(cues, time)"
+  },
+  "WidgetPicker": {
+    "group": "Layout",
+    "file": "extensions",
+    "propsOf": [
+      "WidgetPicker"
+    ],
+    "summary": "An \"Add widget\" button that opens a list of widgets to put on a dashboard.",
+    "when": "With DashboardGrid when people choose their own widgets. You hold the list of shown ids; onAdd gives the id chosen, and DashboardGrid places a widget it has no position for below the others. Already-added widgets are shown as Added unless allowDuplicates is set.",
+    "a11y": [
+      "Opens in a dialog with focus trapped and Esc to close. Each button says which widget it adds."
+    ]
+  },
+  "LayoutTabs": {
+    "group": "Layout",
+    "file": "extensions",
+    "propsOf": [
+      "LayoutTabs"
+    ],
+    "summary": "Several saved dashboard layouts as tabs, kept in localStorage.",
+    "when": "People who want an overview and a few focused views. useLayoutTabs(key, defaults) holds the tabs; pass current.layout and setLayout to DashboardGrid. The + button saves a copy of the current layout as a new tab. Double-click or F2 renames, Delete removes (the last tab stays). Use setWidgets to give each tab its own set of widget ids.",
+    "a11y": [
+      "A tablist: arrow keys, Home and End move between tabs. Adding and removing are announced."
+    ],
+    "hooks": "const lt = useLayoutTabs(\"ops\", [{ id, name, layout }]);\nlt.tabs · lt.active · lt.current · lt.select(id) · lt.setLayout(layout) · lt.add(name) · lt.rename(id, name) · lt.remove(id) · lt.reset()"
+  },
+  "DashboardFullScreen": {
+    "group": "Layout",
+    "file": "extensions",
+    "propsOf": [],
+    "summary": "Any DashboardGrid widget can open over the whole page.",
+    "when": "Charts and maps that need room. Every widget menu has Full screen; pass fullscreen={false} to hide it. The widget's content is rendered a second time inside the full-screen view, so give charts a height from their container rather than fixed pixels.",
+    "a11y": [
+      "A dialog named by the widget's title, with focus trapped. Esc or the Close button returns to the grid."
+    ]
+  },
+  "CommandPaletteSources": {
+    "group": "Overlays",
+    "file": "extensions",
+    "propsOf": [
+      "CommandPalette"
+    ],
+    "summary": "CommandPalette with searches that run on the server and a list of recent commands.",
+    "when": "sources: { id, group?, search(query, signal), minLength?, debounce? }[]. Results appear under the local commands once the person pauses typing (250 ms; 2 characters). Keep the array stable (useMemo), since a new array restarts the search. recentKey saves the ids of commands people run and lists them under Recent while the box is empty; only commands still in commands, or returned by a source in this visit, can be listed.",
+    "a11y": [
+      "\"Searching…\" is announced while a source loads, and a failed source says some results could not be loaded rather than failing silently."
+    ]
+  },
+  "NotificationGroups": {
+    "group": "Overlays",
+    "file": "extensions",
+    "propsOf": [],
+    "summary": "NotificationCenter with headings: by day, or by each item's group.",
+    "when": "groupBy=\"day\" gives Today, Yesterday and Earlier. groupBy=\"group\" uses each item's group, such as Deployments or Mentions, in order of first appearance. Each heading shows how many are unread.",
+    "hooks": "<NotificationCenter groupBy=\"day\" | \"group\" | \"none\" />\ngroupNotifications(items, by, now?) · dayGroup(time, now?)"
+  },
+  "BrowserNotifications": {
+    "group": "Overlays",
+    "file": "extensions",
+    "propsOf": [],
+    "summary": "Desktop notifications from the browser, for things that matter when the tab is in the background.",
+    "when": "Ask from a button click, since browsers ignore requests made on load. notify does nothing until permission is granted, and by default nothing shows while the tab is visible (onlyWhenHidden: false changes that). Keep the in-app NotificationCenter as the record: people block these.",
+    "a11y": [
+      "Say what the alerts are for before asking. If permission is denied, explain where to change it."
+    ],
+    "hooks": "const bn = useBrowserNotifications();\nbn.supported · bn.permission · bn.request() · bn.notify(title, { body?, tag?, icon?, onClick?, onlyWhenHidden? })"
+  },
+  "AvatarUpload": {
+    "group": "Forms",
+    "file": "extensions",
+    "propsOf": [
+      "AvatarUpload"
+    ],
+    "summary": "Choose a photo, move and zoom it inside a square window, and get back a cropped and resized image.",
+    "when": "Profile photos. onChange gives a Blob at outputSize (256 px by default) to send to your server, plus an object URL to show it now. Nothing leaves the browser until you upload. Files that are not images, or are larger than maxBytes (8 MB), are refused with a message.",
+    "a11y": [
+      "The crop window is focusable: arrow keys move the photo (Shift for bigger steps), + and - zoom, and a labelled slider zooms too.",
+      "Messages for a bad file are announced."
+    ]
   }
 }

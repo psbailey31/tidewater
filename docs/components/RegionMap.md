@@ -47,16 +47,18 @@ export function RegionMapExample() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `shape` (required) | `RegionShape` | – | From @psbailey/tidewater/maps/regions/<CODE> or loadRegionShape(). Natural Earth 1:10m admin-1, simplified with shared borders. |
+| `cluster` | `number \| boolean` | – | Merge nearby markers into numbered circles that split as people zoom in. |
 | `colors` | `Record<string, string>` | – | Exact colour per region code. |
 | `distanceUnit` | `"km" \| "mi"` | – |  |
 | `dotCount` | `number` | `70` |  |
 | `format` | `((v: number) => string)` | `(v: number) => v.toLocaleString()` |  |
 | `groups` | `MapGroup[]` | – | { label, countries, color? }[]; countries holds region codes here. |
-| `legend` | `boolean` | `true` |  |
+| `legend` | `boolean \| "numbers"` | `true` | Show the colour key. `"numbers"` writes the value range of each shade. |
 | `lines` | `MapLine[]` | `[]` | Routes between points, with optional distance labels. |
 | `locale` | `string` | – | BCP 47 tag, for example en-IE. Defaults to the browser's. |
 | `markers` | `MapMarker[]` | `[]` | Pins, or sized bubbles when given a `value`. |
 | `maxHeight` | `number` | `460` |  |
+| `onClusterSelect` | `((members: MapMarker[]) => void)` | – |  |
 | `onMarkerSelect` | `((m: MapMarker) => void)` | – |  |
 | `onSelect` | `((regionCode: string) => void)` | – | Called with the region code. |
 | `selected` | `string \| null` | – | Id of the selected entry. |

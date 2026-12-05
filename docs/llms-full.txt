@@ -90,6 +90,11 @@ useHotkey("s", save, "Save the document");
 <QRCode value={url} size={160} />                     // up to ~200 characters; throws when longer
 <StarRating value={n} onChange={setN} allowHalf />
 <SignaturePad onChange={setSignature} />              // offer a typed-name field as well
+// Maps: <WorldMap markers={many} cluster zoomable />; keep CommandPalette `sources` in useMemo (a new array restarts the search).
+// MediaPlayer `waveform` decodes the whole file in the browser: use `peaks` from the server for long audio. DashboardGrid widget content renders twice when opened full screen.
+// Forms: give every input in a FormWizard step name={key} matching the key its validate returns, or focus cannot find it.
+// EircodeInput, IbanInput and the other local inputs check format only; confirm VAT registration server-side (VIES).
+<StringsProvider strings={stringsGA}>...</StringsProvider> // Irish text; also set locale="ga-IE" on date components
 ```
 
 ## Working on Tidewater itself
@@ -1178,7 +1183,7 @@ export function AvatarExample() {
 | `name` (required) | `string` | – | The person's or team's name. Used for the initials, the colour and the accessible name. |
 | `className` | `string` | – | Extra class names. |
 | `shape` | `"circle" \| "square"` | `circle` | circle (default) for people, square for teams and organisations. |
-| `size` | `"sm" \| "md" \| "lg" \| "xs" \| "xl"` | `md` | xs 16, sm 20, md 28, lg 40 or xl 56 pixels. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl"` | `md` | xs 16, sm 20, md 28, lg 40 or xl 56 pixels. |
 | `src` | `string` | – | Photo URL. Initials show while it loads, and stay if it fails to load. |
 | `status` | `Presence` | – | online, away, busy or offline. |
 | `statusLabel` | `string` | – | Replaces the status in the accessible name and shows as a tooltip. |
@@ -1192,7 +1197,7 @@ export function AvatarExample() {
 | `names` | `string[]` | – | Names only. Use `people` for photos and presence. |
 | `people` | `Pick<AvatarProps, "status" \| "name" \| "src" \| "statusLabel">[]` | – | AvatarGroup: { name, src?, status?, statusLabel? }[]. Use names for plain names. |
 | `shape` | `"circle" \| "square"` | `circle` | circle (default) for people, square for teams and organisations. |
-| `size` | `"sm" \| "md" \| "lg" \| "xs" \| "xl"` | `md` | xs 16, sm 20, md 28, lg 40 or xl 56 pixels. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl"` | `md` | xs 16, sm 20, md 28, lg 40 or xl 56 pixels. |
 
 ## Hook
 
@@ -2113,7 +2118,10 @@ export function CommandPaletteExample() {
 | `commands` (required) | `Command[]` | – | { id, label, run, group?, hint?, keywords?, icon? }[] |
 | `onClose` (required) | `() => void` | – | Called on Esc, outside click or the close button. |
 | `open` (required) | `boolean` | – | Whether it is shown. |
+| `maxRecent` | `number` | `5` | How many recent commands to show. Default 5. |
 | `placeholder` | `string` | – | Text shown while empty. |
+| `recentKey` | `string` | – | localStorage key. When set, the commands people run are remembered and shown under "Recent" while the box is empty. Only commands still present in `commands` (or returned by a source in this visit) can be shown. |
+| `sources` | `CommandSource[]` | `[]` | Searches that run on the server (people, documents, tickets) as the person types. Results appear under the local commands. |
 
 ## Keyboard and accessibility
 
@@ -3931,15 +3939,17 @@ export function WorldMapExample() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
+| `cluster` | `number \| boolean` | – | Merge nearby markers into numbered circles that split as people zoom in. Clicking one zooms to it (when `zoomable`). |
 | `colors` | `Record<string, string>` | – | Record of country code to any CSS colour. |
 | `distanceUnit` | `"km" \| "mi"` | – | Distance labels in kilometres (default) or miles. |
 | `format` | `((v: number) => string)` | `(v: number) => v.toLocaleString()` |  |
 | `groups` | `MapGroup[]` | – | { label, countries, color? }[]. Colours default to --chart-1 … --chart-5. |
-| `legend` | `boolean` | `true` |  |
+| `legend` | `boolean \| "numbers"` | `true` | Show the colour key. `"numbers"` writes the value range of each shade instead of "Less … More". |
 | `lines` | `MapLine[]` | `[]` | Routes between two points, drawn along the shortest path over the globe, with optional distance labels. |
 | `locale` | `string` | – | BCP 47 tag, for example en-IE. Defaults to the browser's. |
 | `markers` | `MapMarker[]` | `[]` | { lat, lon, label, tone?, value?, detail? }[]. With value they become sized bubbles. |
 | `night` | `number \| boolean \| Date` | – | Shades the half of the world where it is night: true for now (kept up to date), or a date. |
+| `onClusterSelect` | `((members: MapMarker[]) => void)` | – | Called with the markers inside a clicked cluster. |
 | `onMarkerSelect` | `((m: MapMarker) => void)` | – |  |
 | `onSelect` | `((code: string) => void)` | – | Called with the country code when a country is clicked or Enter is pressed. |
 | `selected` | `string \| null` | – | Id of the selected entry. |
@@ -4002,6 +4012,7 @@ export function CountryMapExample() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `shape` (required) | `CountryShape` | – | From @psbailey/tidewater/maps/<CODE>. Natural Earth 1:50m; far-off territories such as French Guiana and Hawaii are left out. |
+| `cluster` | `number \| boolean` | – | Merge nearby markers into numbered circles that split as people zoom in. |
 | `color` | `string` | – | Fill or dot colour. |
 | `distanceUnit` | `"km" \| "mi"` | – |  |
 | `dotCount` | `number` | `60` | Dots across the long side. |
@@ -4009,6 +4020,7 @@ export function CountryMapExample() {
 | `locale` | `string` | – | BCP 47 tag, for example en-IE. Defaults to the browser's. |
 | `markers` | `MapMarker[]` | `[]` | Pins, or sized bubbles when given a `value`. |
 | `maxHeight` | `number` | `420` | Tallest the map may be; the width follows the country's shape. |
+| `onClusterSelect` | `((members: MapMarker[]) => void)` | – |  |
 | `onMarkerSelect` | `((m: MapMarker) => void)` | – |  |
 | `title` | `string` | – | Accessible name. Defaults to the country's name. |
 | `variant` | `"filled" \| "dots"` | `filled` | filled or dots. Dots are worked out in the browser from the outline. |
@@ -4077,16 +4089,18 @@ export function RegionMapExample() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `shape` (required) | `RegionShape` | – | From @psbailey/tidewater/maps/regions/<CODE> or loadRegionShape(). Natural Earth 1:10m admin-1, simplified with shared borders. |
+| `cluster` | `number \| boolean` | – | Merge nearby markers into numbered circles that split as people zoom in. |
 | `colors` | `Record<string, string>` | – | Exact colour per region code. |
 | `distanceUnit` | `"km" \| "mi"` | – |  |
 | `dotCount` | `number` | `70` |  |
 | `format` | `((v: number) => string)` | `(v: number) => v.toLocaleString()` |  |
 | `groups` | `MapGroup[]` | – | { label, countries, color? }[]; countries holds region codes here. |
-| `legend` | `boolean` | `true` |  |
+| `legend` | `boolean \| "numbers"` | `true` | Show the colour key. `"numbers"` writes the value range of each shade. |
 | `lines` | `MapLine[]` | `[]` | Routes between points, with optional distance labels. |
 | `locale` | `string` | – | BCP 47 tag, for example en-IE. Defaults to the browser's. |
 | `markers` | `MapMarker[]` | `[]` | Pins, or sized bubbles when given a `value`. |
 | `maxHeight` | `number` | `460` |  |
+| `onClusterSelect` | `((members: MapMarker[]) => void)` | – |  |
 | `onMarkerSelect` | `((m: MapMarker) => void)` | – |  |
 | `onSelect` | `((regionCode: string) => void)` | – | Called with the region code. |
 | `selected` | `string \| null` | – | Id of the selected entry. |
@@ -4802,6 +4816,7 @@ export function NotificationCenterExample() {
 | `items` (required) | `NotificationItem[]` | – | { id, title, body?, time, read?, tone?, icon?, href? }[]. You own the list. |
 | `empty` | `ReactNode` | `You're all caught up.` | Shown instead of rows when there are none. |
 | `footer` | `ReactNode` | – | Content pinned to the bottom. |
+| `groupBy` | `"none" \| "group" \| "day"` | `none` | List under headings: "day" (Today, Yesterday, Earlier) or "group" (each item's `group`). Default "none". |
 | `locale` | `string` | – | BCP 47 tag, for example en-IE. Defaults to the browser's. |
 | `onDismiss` | `((id: string) => void)` | – | Shows a remove button on each item when given. |
 | `onOpen` | `((item: NotificationItem) => void)` | – | Called with the item after it is marked read, to navigate. |
@@ -4910,8 +4925,12 @@ export function MediaPlayerExample() {
 | `muted` | `boolean` | – |  |
 | `onEnded` | `(() => void)` | – |  |
 | `onTimeUpdate` | `((seconds: number) => void)` | – |  |
+| `peaks` | `number[]` | – | Loudness values from 0 to 1 drawn as the seek bar of an audio player. Computed on the server for long files. |
 | `poster` | `string` | – |  |
+| `thumbnails` | `MediaThumbnails` | – | A sprite sheet of preview frames shown above the pointer when hovering the seek bar. |
 | `tracks` | `MediaTrack[]` | `[]` | WebVTT caption files: { src, label, srclang, kind?, default? }[]. Cross-origin files need CORS. |
+| `transcript` | `TranscriptCue[]` | – | Lines of text synced to playback, shown under the player. The current line is highlighted and choosing one seeks to it. |
+| `waveform` | `boolean` | – | Audio only: decode the file in the browser and draw its waveform. Fine for clips of a few minutes; use `peaks` for long ones. |
 
 ## Keyboard and accessibility
 
@@ -5642,6 +5661,7 @@ export function DashboardGridExample() {
 | `widgets` (required) | `DashboardWidget[]` | – | { id, title, subtitle?, content, actions?, csv?, png?, updatedAt?, staleAfter?, onRefresh?, refreshing?, error?, defaultSize?, minW?, minH?, maxW?, maxH? }[]. updatedAt shows freshness in the header; stale widgets dim. |
 | `columns` | `number` | `12` | Grid columns, default 12. |
 | `editable` | `boolean` | `false` | Turns on dragging, resizing and the keyboard controls. |
+| `fullscreen` | `boolean` | `true` | Adds "Full screen" to each widget menu, which shows that widget over the whole page. Set false to hide it. |
 | `gap` | `number` | `12` |  |
 | `label` | `string` | `Dashboard` | Accessible name. |
 | `layout` | `GridItem[]` | – | { id, x, y, w, h }[] in grid cells. Widgets missing from it are placed below the rest. |
@@ -8385,3 +8405,600 @@ export function IrishStringsExample() {
 ## Keyboard and accessibility
 
 - Set lang="ga" on the page or on the section that uses it, so screen readers pick the right voice.
+
+
+---
+
+# MapClusters
+
+Nearby markers merge into numbered circles that split apart as the map zooms in.
+
+**Use it for:** Dozens or hundreds of places on one map: offices, stores, devices. Add cluster to WorldMap, CountryMap or RegionMap. A cluster's size is measured on screen, so zooming in separates places that were merged. With zoomable, clicking a cluster zooms to it; onClusterSelect gives you its markers, for a list or a side panel.
+
+**Use something else:** Bubbles sized by value (MapBubbles) when the amounts matter more than the count of places.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { WorldMap, cityMarkers } from "@psbailey/tidewater";
+
+import cities from "@psbailey/tidewater/maps/cities";
+
+export function MapClustersExample() {
+  // 30 places: zoomed out they merge into numbered circles; zoom in (buttons, Ctrl/⌘ + wheel, double-click) and they split.
+  const names = ["Dublin", "Cork", "Galway", "Limerick", "Belfast", "London", "Manchester", "Birmingham", "Paris", "Lyon", "Berlin", "Munich", "Hamburg", "Madrid", "Barcelona", "Rome", "Milan",
+    "Amsterdam", "Brussels", "Vienna", "Zurich", "Lisbon", "Oslo", "Stockholm", "Helsinki", "Warsaw", "Prague", "New York", "Boston", "Chicago"];
+  const { markers } = cityMarkers(cities, names);
+  const [picked, setPicked] = useState("");
+  return (
+    <div style={{ display: "grid", gap: 8 }}>
+      <WorldMap markers={markers} cluster zoomable title="Offices" onClusterSelect={(m) => setPicked(`${m.length} offices: ${m.map((x) => x.label).join(", ")}`)} />
+      <span className="tw-sub" aria-live="polite">{picked || "Click a numbered circle to zoom to it."}</span>
+    </div>
+  );
+}
+```
+
+## Hook
+
+```ts
+cluster: true (4 marker widths) or a number
+onClusterSelect(markers)
+clusterMarkers(items, project, radius): the grouping on its own
+```
+
+## Keyboard and accessibility
+
+- Hovering a cluster names the first few places in the map's caption. Every marker stays in the hidden table, clustered or not.
+- Clusters are not reachable by keyboard on their own: give keyboard users the same list through onClusterSelect or a separate table.
+
+
+---
+
+# MapScale
+
+A colour key that states the number range of each shade on a map shaded by value.
+
+**Use it for:** Maps where readers need to read amounts, not just compare. Pass legend="numbers" to WorldMap or RegionMap. Shades split at the quartiles of your values, so each shade holds about a quarter of the places. MapScale is also exported to put the key elsewhere.
+
+## Example
+
+```tsx
+import { WorldMap } from "@psbailey/tidewater";
+
+export function MapScaleExample() {
+  const values = { US: 940, CA: 310, GB: 420, IE: 120, FR: 260, DE: 380, ES: 150, BR: 90, IN: 510, AU: 70, JP: 230, ZA: 40 };
+  // legend="numbers" writes the range each shade stands for. The default is "Less … More".
+  return <WorldMap values={values} legend="numbers" format={(v) => `${v} runs`} title="Runs by country" />;
+}
+```
+
+## Hook
+
+```ts
+<WorldMap values legend="numbers" />
+<MapScale values format numbers? />
+valueBreaks(values): { min, cuts, max }
+```
+
+## Keyboard and accessibility
+
+- The ranges are real text, not an image, so screen readers read them. The default Less to More key is hidden from screen readers because it carries no numbers.
+
+
+---
+
+# PlaceSearch
+
+A search box for places, filled from the cities data set.
+
+**Use it for:** "Add a location" on a map or form. Matches names and other spellings (München finds Munich), largest places first. Type "Cork, IE" or pass country to narrow it. onSelect gives the whole city: latitude, longitude, region and time zone.
+
+**Use something else:** Combobox with cityOptions when the list is short and you want a plain select.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { PlaceSearch, WorldMap } from "@psbailey/tidewater";
+import type { MapMarker } from "@psbailey/tidewater";
+
+import cities from "@psbailey/tidewater/maps/cities";
+
+export function PlaceSearchExample() {
+  const [markers, setMarkers] = useState<MapMarker[]>([]);
+  return (
+    <div style={{ display: "grid", gap: 10 }}>
+      <PlaceSearch data={cities} clearOnSelect minPopulation={20000}
+        onSelect={(c) => setMarkers((m) => (m.some((x) => x.label === c.name) ? m : [...m, { lat: c.lat, lon: c.lon, label: c.name, detail: c.region }]))} />
+      <WorldMap markers={markers} title="Places you added" />
+      <span className="tw-sub">{markers.length ? markers.map((m) => m.label).join(", ") : "Search for a city to pin it."}</span>
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `data` (required) | `CityData` | – | `import cities from "@psbailey/tidewater/maps/cities"`. |
+| `onSelect` (required) | `(city: City) => void` | – | Called with the chosen id. |
+| `clearOnSelect` | `boolean` | `false` | Empty the box after a pick, for "add a place" boxes. |
+| `country` | `string` | – | Only places in this country (ISO code). Typing "Cork, IE" also works. |
+| `label` | `string` | `Search for a place` | Accessible name of the box. |
+| `limit` | `number` | `8` |  |
+| `locale` | `string` | – | BCP 47 tag, for example en-IE. Defaults to the browser's. |
+| `minPopulation` | `number` | `0` |  |
+| `placeholder` | `string` | `Search for a place` | Text shown while empty. |
+
+## Keyboard and accessibility
+
+- A combobox with a listbox: arrows move, Enter picks, Esc closes. The number of results is announced.
+- Needs the cities file: import cities from "@psbailey/tidewater/maps/cities".
+
+
+---
+
+# MapDrillBreadcrumbs
+
+A trail for drill-down maps: World, then a country, then a region, with each step a button back up.
+
+**Use it for:** Where a click on a map opens a more detailed map. useMapDrill keeps the path, MapBreadcrumbs shows it. The hook does not load anything: you decide what each step shows.
+
+## Example
+
+```tsx
+import { useState, useEffect } from "react";
+import { MapBreadcrumbs, RegionMap, WorldMap, countryName, hasRegions, loadRegionShape, useMapDrill } from "@psbailey/tidewater";
+import type { RegionShape } from "@psbailey/tidewater";
+
+export function MapDrillBreadcrumbsExample() {
+  const drill = useMapDrill({ id: "world", label: "World" });
+  const [shape, setShape] = useState<RegionShape | null>(null);
+  const code = drill.depth ? drill.current.id : null;
+  useEffect(() => {
+    let live = true;
+    setShape(null);
+    if (code) loadRegionShape(code).then((s) => { if (live) setShape(s); });
+    return () => { live = false; };
+  }, [code]);
+  return (
+    <div style={{ display: "grid", gap: 10 }}>
+      <MapBreadcrumbs path={drill.path} onNavigate={drill.popTo} />
+      {!code && <WorldMap values={{ IE: 30, GB: 40, US: 90, FR: 25, DE: 35 }} onSelect={(c) => { if (hasRegions(c)) drill.push({ id: c, label: countryName(c) }); }} />}
+      {code && shape && <div style={{ maxWidth: 520 }}><RegionMap shape={shape} /></div>}
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `onNavigate` (required) | `(index: number) => void` | – |  |
+| `path` (required) | `DrillStep[]` | – |  |
+| `label` | `string` | `Map level` | Accessible name. |
+
+## Hook
+
+```ts
+const drill = useMapDrill({ id: "world", label: "World" });
+drill.push({ id, label }) · drill.popTo(index) · drill.up() · drill.reset()
+drill.path · drill.current · drill.depth
+```
+
+## Keyboard and accessibility
+
+- A nav landmark with an ordered list; the current step is marked aria-current="page".
+
+
+---
+
+# RouteFlow
+
+Routes with animated dashes that run from the start to the end of the line.
+
+**Use it for:** Traffic, replication and shipments, where direction matters. Set flow on a line; weight still sets its thickness.
+
+## Example
+
+```tsx
+import { WorldMap } from "@psbailey/tidewater";
+
+export function RouteFlowExample() {
+  const DUBLIN = { lat: 53.35, lon: -6.26 }, NEW_YORK = { lat: 40.71, lon: -74.01 }, FRANKFURT = { lat: 50.11, lon: 8.68 };
+  // flow animates dashes from `from` to `to`. It stands still for people who ask for reduced motion.
+  return (
+    <WorldMap title="Replication" lines={[
+      { from: DUBLIN, to: NEW_YORK, flow: true, weight: 1.6, label: "Dublin → New York" },
+      { from: DUBLIN, to: FRANKFURT, flow: true, tone: "ok", label: "Dublin → Frankfurt" },
+    ]} markers={[{ ...DUBLIN, label: "Dublin" }, { ...NEW_YORK, label: "New York" }, { ...FRANKFURT, label: "Frankfurt", tone: "ok" }]} />
+  );
+}
+```
+
+## Hook
+
+```ts
+lines: { from, to, flow?: boolean, … }[]
+```
+
+## Keyboard and accessibility
+
+- Motion stops when the person has asked their system for reduced motion, and the line is still drawn.
+- Direction is not available to screen readers; state it in the line's label, such as "Dublin → New York".
+
+
+---
+
+# MediaTranscript
+
+MediaPlayer extras: a waveform for audio, preview frames on the seek bar, and a transcript that follows playback.
+
+**Use it for:** waveform decodes the audio in the browser, which suits clips of a few minutes. For long recordings compute peaks on the server (0 to 1 values) and pass peaks. thumbnails takes one sprite sheet with a frame every interval seconds. transcript shows lines under the player; the current one is highlighted and kept in view, and choosing a line seeks there. TranscriptPanel is exported for putting the transcript elsewhere.
+
+## Example
+
+```tsx
+import { useMemo } from "react";
+import { MediaPlayer } from "@psbailey/tidewater";
+
+export function MediaTranscriptExample() {
+  const cues = [
+    { start: 0, speaker: "Aoife", text: "Welcome to the weekly operations call." },
+    { start: 4, speaker: "Cian", text: "Two incidents this week. Both were resolved inside the hour." },
+    { start: 9, speaker: "Aoife", text: "Good. Let's talk releases." },
+    { start: 14, speaker: "Niamh", text: "Version two ships on Thursday, behind a flag." },
+    { start: 20, speaker: "Aoife", text: "Thanks, everyone." },
+  ];
+  // Fake a preview sprite: five labelled frames, one every 5 seconds.
+  const sprite = useMemo(() => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="90">${[0, 1, 2, 3, 4].map((i) =>
+    `<rect x="${i * 160}" width="160" height="90" fill="hsl(${200 + i * 30} 40% 30%)"/><text x="${i * 160 + 80}" y="52" fill="#fff" font-size="22" text-anchor="middle" font-family="sans-serif">${i * 5}s</text>`).join("")}</svg>`)}`, []);
+  return (
+    <div style={{ display: "grid", gap: 16, maxWidth: 640 }}>
+      <MediaPlayer src="/media/tide.mp4" title="Walkthrough with previews" thumbnails={{ src: sprite, width: 160, height: 90, columns: 5, interval: 5 }} />
+      <MediaPlayer kind="audio" src="/media/tide.mp3" title="Weekly ops call" waveform transcript={cues} />
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `cues` (required) | `TranscriptCue[]` | – |  |
+| `onSeek` (required) | `(seconds: number) => void` | – |  |
+| `time` (required) | `number` | – |  |
+| `height` | `number` | `240` | Pixels. |
+| `label` | `string` | `Transcript` | Accessible name. |
+
+## Hook
+
+```ts
+<MediaPlayer waveform | peaks={number[]} thumbnails={{ src, width, height, columns, interval }} transcript={[{ start, text, speaker? }]} />
+computePeaks(src, count?) · activeCue(cues, time)
+```
+
+## Keyboard and accessibility
+
+- The waveform is decoration; the seek bar is still a slider with the time as its value.
+- Transcript lines are buttons, so keyboard users can jump to any line. The current line has aria-current. After the person scrolls the list themselves, it stops following for 4 seconds.
+- Preview frames are decoration; the time still shows as text.
+
+
+---
+
+# WidgetPicker
+
+An "Add widget" button that opens a list of widgets to put on a dashboard.
+
+**Use it for:** With DashboardGrid when people choose their own widgets. You hold the list of shown ids; onAdd gives the id chosen, and DashboardGrid places a widget it has no position for below the others. Already-added widgets are shown as Added unless allowDuplicates is set.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { DashboardGrid, Sparkline, WidgetPicker } from "@psbailey/tidewater";
+
+export function WidgetPickerExample() {
+  const catalog = [
+    { id: "runs", title: "Runs", description: "Runs per day", preview: <Sparkline data={[3, 5, 4, 8, 6, 9, 12]} /> },
+    { id: "errors", title: "Errors", description: "Failures in the last week", preview: <Sparkline data={[4, 3, 6, 2, 1, 2, 1]} /> },
+    { id: "latency", title: "Latency", description: "p95 response time", preview: <Sparkline data={[9, 8, 8, 9, 7, 7, 6]} /> },
+  ];
+  const [ids, setIds] = useState(["runs"]);
+  const widgets = ids.map((id) => ({ id, title: catalog.find((c) => c.id === id)!.title, content: <div style={{ padding: 12 }}>{catalog.find((c) => c.id === id)!.preview}</div>, defaultSize: { w: 6, h: 2 } }));
+  return (
+    <div style={{ display: "grid", gap: 10 }}>
+      <div><WidgetPicker catalog={catalog} added={ids} onAdd={(id) => setIds((l) => [...l, id])} /></div>
+      <DashboardGrid widgets={widgets} editable onRemove={(id) => setIds((l) => l.filter((x) => x !== id))} />
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `catalog` (required) | `WidgetChoice[]` | – |  |
+| `onAdd` (required) | `(id: string) => void` | – |  |
+| `added` | `string[]` | `[]` | Ids of the widgets already shown. |
+| `allowDuplicates` | `boolean` | `false` |  |
+| `label` | `string` | `Add widget` | Accessible name. |
+| `title` | `string` | `Add a widget` | Heading text. |
+
+## Keyboard and accessibility
+
+- Opens in a dialog with focus trapped and Esc to close. Each button says which widget it adds.
+
+
+---
+
+# LayoutTabs
+
+Several saved dashboard layouts as tabs, kept in localStorage.
+
+**Use it for:** People who want an overview and a few focused views. useLayoutTabs(key, defaults) holds the tabs; pass current.layout and setLayout to DashboardGrid. The + button saves a copy of the current layout as a new tab. Double-click or F2 renames, Delete removes (the last tab stays). Use setWidgets to give each tab its own set of widget ids.
+
+## Example
+
+```tsx
+import { Button, DashboardGrid, LayoutTabs, useLayoutTabs } from "@psbailey/tidewater";
+import type { GridItem } from "@psbailey/tidewater";
+
+export function LayoutTabsExample() {
+  const start: GridItem[] = [{ id: "a", x: 0, y: 0, w: 6, h: 2 }, { id: "b", x: 6, y: 0, w: 6, h: 2 }];
+  const lt = useLayoutTabs("docs-layout-tabs", [{ id: "main", name: "Overview", layout: start }]);
+  // The + button saves a copy of the current layout as a new tab. Double-click or press F2 on a tab to rename it.
+  return (
+    <div>
+      <LayoutTabs {...lt} />
+      <DashboardGrid editable layout={lt.current.layout} onLayoutChange={lt.setLayout} label={lt.current.name}
+        widgets={[{ id: "a", title: "Orders", content: <div style={{ padding: 12 }}>Orders</div> }, { id: "b", title: "Revenue", content: <div style={{ padding: 12 }}>Revenue</div> }]} />
+      <Button size="sm" variant="ghost" onClick={lt.reset}>Reset layouts</Button>
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `active` (required) | `string` | – | Marks the current page. |
+| `select` (required) | `(id: string) => void` | – |  |
+| `tabs` (required) | `LayoutTab[]` | – |  |
+| `add` | `((name: string) => void)` | – |  |
+| `editable` | `boolean` | `true` | Show the add, rename and remove controls. |
+| `label` | `string` | `Dashboard layouts` | Accessible name. |
+| `remove` | `((id: string) => void)` | – |  |
+| `rename` | `((id: string, name: string) => void)` | – |  |
+
+## Hook
+
+```ts
+const lt = useLayoutTabs("ops", [{ id, name, layout }]);
+lt.tabs · lt.active · lt.current · lt.select(id) · lt.setLayout(layout) · lt.add(name) · lt.rename(id, name) · lt.remove(id) · lt.reset()
+```
+
+## Keyboard and accessibility
+
+- A tablist: arrow keys, Home and End move between tabs. Adding and removing are announced.
+
+
+---
+
+# DashboardFullScreen
+
+Any DashboardGrid widget can open over the whole page.
+
+**Use it for:** Charts and maps that need room. Every widget menu has Full screen; pass fullscreen={false} to hide it. The widget's content is rendered a second time inside the full-screen view, so give charts a height from their container rather than fixed pixels.
+
+## Example
+
+```tsx
+import { DashboardGrid, Sparkline } from "@psbailey/tidewater";
+import type { GridItem } from "@psbailey/tidewater";
+
+export function DashboardFullScreenExample() {
+  // Every widget menu has "Full screen". Pass fullscreen={false} to hide it.
+  const layout: GridItem[] = [{ id: "trend", x: 0, y: 0, w: 12, h: 3 }];
+  return <DashboardGrid layout={layout} widgets={[{ id: "trend", title: "Weekly trend", subtitle: "Open the menu and choose Full screen", content: <div style={{ padding: 16, height: "100%" }}><Sparkline data={[3, 5, 4, 8, 6, 9, 12, 10, 14]} /></div> }]} />;
+}
+```
+
+## Keyboard and accessibility
+
+- A dialog named by the widget's title, with focus trapped. Esc or the Close button returns to the grid.
+
+
+---
+
+# CommandPaletteSources
+
+CommandPalette with searches that run on the server and a list of recent commands.
+
+**Use it for:** sources: { id, group?, search(query, signal), minLength?, debounce? }[]. Results appear under the local commands once the person pauses typing (250 ms; 2 characters). Keep the array stable (useMemo), since a new array restarts the search. recentKey saves the ids of commands people run and lists them under Recent while the box is empty; only commands still in commands, or returned by a source in this visit, can be listed.
+
+## Example
+
+```tsx
+import { useState, useMemo } from "react";
+import { Button, CommandPalette, useHotkey } from "@psbailey/tidewater";
+import type { Command } from "@psbailey/tidewater";
+
+export function CommandPaletteSourcesExample() {
+  const [open, setOpen] = useState(false);
+  useHotkey("u", () => setOpen(true)); // Cmd/Ctrl+U here, to keep clear of the other palette example
+  const commands: Command[] = [{ id: "new", label: "New workflow", group: "Actions", run: () => {} }, { id: "settings", label: "Open settings", group: "Actions", run: () => {} }];
+  // A source runs after the person stops typing. `signal` cancels it when they keep typing.
+  const sources = useMemo(() => [{
+    id: "people", group: "People",
+    search: async (q: string, signal: AbortSignal) => {
+      await new Promise((r) => setTimeout(r, 300));
+      if (signal.aborted) return [];
+      return ["Aoife Byrne", "Cian Murphy", "Niamh Kelly", "Oisín Walsh"].filter((n) => n.toLowerCase().includes(q.toLowerCase())).map((n) => ({ id: `person-${n}`, label: n, hint: "Profile", run: () => {} }));
+    },
+  }], []);
+  return (
+    <div>
+      <Button onClick={() => setOpen(true)}>Open palette (Ctrl/⌘ U)</Button>
+      <CommandPalette open={open} onClose={() => setOpen(false)} commands={commands} sources={sources} recentKey="docs-palette-recent" />
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `commands` (required) | `Command[]` | – | { id, label, run, group?, hint?, keywords?, icon? }[] |
+| `onClose` (required) | `() => void` | – | Called on Esc, outside click or the close button. |
+| `open` (required) | `boolean` | – | Whether it is shown. |
+| `maxRecent` | `number` | `5` | How many recent commands to show. Default 5. |
+| `placeholder` | `string` | – | Text shown while empty. |
+| `recentKey` | `string` | – | localStorage key. When set, the commands people run are remembered and shown under "Recent" while the box is empty. Only commands still present in `commands` (or returned by a source in this visit) can be shown. |
+| `sources` | `CommandSource[]` | `[]` | Searches that run on the server (people, documents, tickets) as the person types. Results appear under the local commands. |
+
+## Keyboard and accessibility
+
+- "Searching…" is announced while a source loads, and a failed source says some results could not be loaded rather than failing silently.
+
+
+---
+
+# NotificationGroups
+
+NotificationCenter with headings: by day, or by each item's group.
+
+**Use it for:** groupBy="day" gives Today, Yesterday and Earlier. groupBy="group" uses each item's group, such as Deployments or Mentions, in order of first appearance. Each heading shows how many are unread.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { Button, NotificationCenter } from "@psbailey/tidewater";
+import type { NotificationItem } from "@psbailey/tidewater";
+
+export function NotificationGroupsExample() {
+  const now = Date.now();
+  const [items, setItems] = useState<NotificationItem[]>([
+    { id: "1", title: "Deploy finished", body: "api-gateway · production", time: now - 120000, tone: "ok", group: "Deployments" },
+    { id: "2", title: "Aoife mentioned you", body: "In #ops", time: now - 3600000, group: "Mentions" },
+    { id: "3", title: "Build failed", body: "web · main", time: now - 30 * 3600000, tone: "bad", group: "Deployments" },
+    { id: "4", title: "Weekly report ready", time: now - 4 * 86400000, read: true, group: "Reports" },
+  ]);
+  const [by, setBy] = useState<"day" | "group">("day");
+  return (
+    <div className="row">
+      <NotificationCenter items={items} groupBy={by} onRead={(id) => setItems((l) => l.map((n) => (n.id === id ? { ...n, read: true } : n)))} onReadAll={() => setItems((l) => l.map((n) => ({ ...n, read: true })))} />
+      <Button size="sm" variant="ghost" onClick={() => setBy((b) => (b === "day" ? "group" : "day"))}>Grouped by {by}</Button>
+    </div>
+  );
+}
+```
+
+## Hook
+
+```ts
+<NotificationCenter groupBy="day" | "group" | "none" />
+groupNotifications(items, by, now?) · dayGroup(time, now?)
+```
+
+
+---
+
+# BrowserNotifications
+
+Desktop notifications from the browser, for things that matter when the tab is in the background.
+
+**Use it for:** Ask from a button click, since browsers ignore requests made on load. notify does nothing until permission is granted, and by default nothing shows while the tab is visible (onlyWhenHidden: false changes that). Keep the in-app NotificationCenter as the record: people block these.
+
+## Example
+
+```tsx
+import { Button, useBrowserNotifications } from "@psbailey/tidewater";
+
+export function BrowserNotificationsExample() {
+  const bn = useBrowserNotifications();
+  if (!bn.supported) return <p className="tw-sub">This browser does not support desktop notifications.</p>;
+  return (
+    <div className="row">
+      {bn.permission === "default" && <Button onClick={() => void bn.request()}>Turn on desktop alerts</Button>}
+      {bn.permission === "denied" && <span className="tw-sub">Alerts are blocked in the browser's site settings.</span>}
+      {bn.permission === "granted" && (
+        // By default nothing shows while the tab is in view; switch tabs within 3 seconds to see one.
+        <Button onClick={() => setTimeout(() => bn.notify("Deploy failed", { body: "api-gateway · production", tag: "deploy" }), 3000)}>Send a test in 3 seconds</Button>
+      )}
+    </div>
+  );
+}
+```
+
+## Hook
+
+```ts
+const bn = useBrowserNotifications();
+bn.supported · bn.permission · bn.request() · bn.notify(title, { body?, tag?, icon?, onClick?, onlyWhenHidden? })
+```
+
+## Keyboard and accessibility
+
+- Say what the alerts are for before asking. If permission is denied, explain where to change it.
+
+
+---
+
+# AvatarUpload
+
+Choose a photo, move and zoom it inside a square window, and get back a cropped and resized image.
+
+**Use it for:** Profile photos. onChange gives a Blob at outputSize (256 px by default) to send to your server, plus an object URL to show it now. Nothing leaves the browser until you upload. Files that are not images, or are larger than maxBytes (8 MB), are refused with a message.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { AvatarUpload } from "@psbailey/tidewater";
+
+export function AvatarUploadExample() {
+  const [url, setUrl] = useState<string | undefined>();
+  const [info, setInfo] = useState("");
+  // onChange gives a cropped Blob. Upload it with fetch or FormData; the url is only for showing it now.
+  return (
+    <div style={{ display: "grid", gap: 8 }}>
+      <AvatarUpload name="Aoife Byrne" value={url} outputSize={256}
+        onChange={({ blob, url: u }) => { setUrl(u); setInfo(`${Math.round(blob.size / 1024)} KB, ${blob.type}`); }} onRemove={() => { setUrl(undefined); setInfo(""); }} />
+      {info && <span className="tw-sub">Saved {info}</span>}
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `name` (required) | `string` | – | Form field name, or the person's name for Avatar. |
+| `onChange` (required) | `(result: { blob: Blob; url: string; width: number; height: number; }) => void` | – | Called with the cropped image. `url` is an object URL you can show straight away; revoke it when done. |
+| `cropTitle` | `string` | `Crop your photo` |  |
+| `format` | `"jpeg" \| "png" \| "webp"` | `jpeg` |  |
+| `label` | `string` | `Change photo` | Accessible name. |
+| `maxBytes` | `number` | `8 * 1024 * 1024` | Largest file accepted. Default 8 MB. |
+| `onRemove` | `(() => void)` | – | Adds a Remove button while there is a photo. |
+| `outputSize` | `number` | `256` | Width and height of the saved image in px. Default 256. |
+| `quality` | `number` | `0.9` | 0 to 1, for jpeg and webp. |
+| `shape` | `"circle" \| "square"` | `circle` |  |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl"` | `xl` | Size of the component. |
+| `value` | `string` | – | URL of the current photo. |
+
+## Keyboard and accessibility
+
+- The crop window is focusable: arrow keys move the photo (Shift for bigger steps), + and - zoom, and a labelled slider zooms too.
+- Messages for a bad file are announced.

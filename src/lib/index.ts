@@ -135,3 +135,14 @@ export {
   isVatNumber, formatVat, splitVat, VAT_COUNTRIES, CALLING_CODES, toE164, parsePhone, isPhoneNumber,
 } from "./irish";
 export { stringsGA } from "./strings-ga";
+export { clusterMarkers, MapScale, valueBreaks } from "./mapkit";
+export type { MapCluster } from "./mapkit";
+export { PlaceSearch, useMapDrill, MapBreadcrumbs } from "./mapextras";
+export type { DrillStep } from "./mapextras";
+export { TranscriptPanel, computePeaks, activeCue } from "./media";
+export type { TranscriptCue, MediaThumbnails } from "./media";
+export { WidgetPicker, useLayoutTabs, LayoutTabs, FullScreenPanel } from "./gridextras";
+export type { WidgetChoice, LayoutTab } from "./gridextras";
+export type { CommandSource } from "./overlays";
+export { useBrowserNotifications, groupNotifications, dayGroup } from "./notifications";
+export { AvatarUpload, cropScale, clampCrop, centreCrop, zoomCrop, cropSource } from "./avatarupload";

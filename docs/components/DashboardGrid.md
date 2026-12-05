@@ -65,6 +65,7 @@ export function DashboardGridExample() {
 | `widgets` (required) | `DashboardWidget[]` | – | { id, title, subtitle?, content, actions?, csv?, png?, updatedAt?, staleAfter?, onRefresh?, refreshing?, error?, defaultSize?, minW?, minH?, maxW?, maxH? }[]. updatedAt shows freshness in the header; stale widgets dim. |
 | `columns` | `number` | `12` | Grid columns, default 12. |
 | `editable` | `boolean` | `false` | Turns on dragging, resizing and the keyboard controls. |
+| `fullscreen` | `boolean` | `true` | Adds "Full screen" to each widget menu, which shows that widget over the whole page. Set false to hide it. |
 | `gap` | `number` | `12` |  |
 | `label` | `string` | `Dashboard` | Accessible name. |
 | `layout` | `GridItem[]` | – | { id, x, y, w, h }[] in grid cells. Widgets missing from it are placed below the rest. |

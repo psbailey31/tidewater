@@ -2,6 +2,20 @@
 
 All notable changes to `@psbailey/tidewater`. Versions follow [semver](https://semver.org); before 1.0, a minor version can change APIs.
 
+## 0.18.0 — 2026-12-05
+
+### Added
+- **Maps.** `cluster` on `WorldMap`, `CountryMap` and `RegionMap` merges nearby markers into numbered circles that split as the map zooms (`onClusterSelect`, `clusterMarkers`). `legend="numbers"` and `MapScale` write the number range of each shade. `PlaceSearch` searches the `cities` data set. `useMapDrill` and `MapBreadcrumbs` give drill-down maps a trail. `flow` on a map line animates its direction.
+- **MediaPlayer.** `waveform` / `peaks` for audio, `thumbnails` (sprite sheet) on the seek bar, and `transcript` that follows playback and seeks on click. `TranscriptPanel`, `computePeaks` and `activeCue` are exported.
+- **DashboardGrid.** `WidgetPicker` ("Add widget"), `useLayoutTabs` with `LayoutTabs` (saved layouts as tabs), and a "Full screen" item in each widget menu (`fullscreen={false}` hides it).
+- **CommandPalette.** `sources` for async searches (debounced, cancelled with an `AbortSignal`) and `recentKey` for a Recent group.
+- **NotificationCenter.** `groupBy="day" | "group"` with an item `group` field. `useBrowserNotifications` for desktop alerts.
+- **AvatarUpload.** Choose, move, zoom and crop a photo to a Blob. The crop maths (`clampCrop`, `zoomCrop`, `cropSource`) is exported.
+- 13 new docs pages, 24 new tests.
+
+### Changed
+- The numbered `MapScale` key replaces the "Less … More" key only when `legend="numbers"`; the default is unchanged.
+
 ## 0.17.0 — 2026-12-05
 
 ### Added

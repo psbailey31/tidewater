@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import type { CSSProperties, KeyboardEvent, MouseEvent } from "react";
 import { GRID_COLS, GRID_COUNTRIES, GRID_LAT_BOTTOM, GRID_LAT_TOP, GRID_ROWS, GRID_ROWS_RLE } from "./geo.gen";
 import { countryName } from "./presets";
-import { MapControls, MapOverlay, useZoomPan } from "./mapkit";
+import { MapControls, MapOverlay, MapScale, useZoomPan } from "./mapkit";
 import { distanceKm, formatDistance } from "./geo";
 import { nightPolygon } from "./clock";
 
@@ -58,7 +58,11 @@ const GROUP_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var
  * A map of the world, dotted (default) or filled with real outlines. Colour countries three ways, which combine:
  * `colors` per country wins, then `groups` (named sets, each its own colour, with a legend), then `values` (shaded by amount).
  */
-export function WorldMap({ variant = "dots", shapes, values, groups, colors, markers = [], lines = [], zoomable = false, onMarkerSelect, distanceUnit, night, selected, onSelect, format = (v: number) => v.toLocaleString(), locale, title = "World map", legend = true }: {
+export function WorldMap({ variant = "dots", shapes, values, groups, colors, markers = [], lines = [], zoomable = false, onMarkerSelect, distanceUnit, night, selected, onSelect, format = (v: number) => v.toLocaleString(), locale, title = "World map", legend = true, cluster, onClusterSelect }: {
+  /** Merge nearby markers into numbered circles that split as people zoom in. Clicking one zooms to it (when `zoomable`). */
+  cluster?: boolean | number;
+  /** Called with the markers inside a clicked cluster. */
+  onClusterSelect?: (members: MapMarker[]) => void;
   variant?: "dots" | "filled";
   /** Required for variant="filled": `import world from "@psbailey/tidewater/maps/world"`. Kept separate so dot maps stay small. */
   shapes?: WorldShapes;
@@ -84,7 +88,8 @@ export function WorldMap({ variant = "dots", shapes, values, groups, colors, mar
   format?: (v: number) => string;
   locale?: string;
   title?: string;
-  legend?: boolean;
+  /** Show the colour key. `"numbers"` writes the value range of each shade instead of "Less … More". */
+  legend?: boolean | "numbers";
 }) {
   const id = useId();
   const filled = variant === "filled" && !!shapes;
@@ -159,7 +164,8 @@ export function WorldMap({ variant = "dots", shapes, values, groups, colors, mar
               return <circle key={`${d.r}-${d.c}`} cx={d.c + 0.5} cy={d.r + 0.5} r={0.36} className={`tw-map__dot ${p.className}${d.code === shown ? " is-on" : ""}`} style={p.style} />;
             })}
           {nightD && <path d={nightD} className="tw-map__night" />}
-          <MapOverlay markers={markers} lines={lines} project={toXY} unit={unit} k={zoom.k} wrapWidth={W} onMarkerSelect={onMarkerSelect} onHover={setOverText} locale={locale} format={format} distanceUnit={distanceUnit} />
+          <MapOverlay markers={markers} lines={lines} project={toXY} unit={unit} k={zoom.k} wrapWidth={W} onMarkerSelect={onMarkerSelect} onHover={setOverText} locale={locale} format={format} distanceUnit={distanceUnit}
+            cluster={cluster} onClusterSelect={(m, at) => { if (zoomable) zoom.zoomAt(2.5, at.x, at.y); onClusterSelect?.(m); }} />
         </svg>
         <MapControls zoom={zoom} />
       </div>
@@ -169,7 +175,7 @@ export function WorldMap({ variant = "dots", shapes, values, groups, colors, mar
         {legend && (
           <span className="tw-map__legends">
             {groups?.map((g, i) => <span key={g.label} className="tw-legend__item"><i style={{ background: g.color ?? GROUP_COLORS[i % 5] }} />{g.label}</span>)}
-            {values && <span className="tw-heatmap__legend" aria-hidden="true">Less {[0, 1, 2, 3, 4].map((l) => <i key={l} className={`tw-heatmap__cell--${l}`} />)} More</span>}
+            {values && <MapScale values={values} format={format} numbers={legend === "numbers"} />}
           </span>
         )}
       </figcaption>

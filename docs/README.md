@@ -48,6 +48,7 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [PhoneInput](components/PhoneInput.md): A phone field with a country code menu that gives you the international form.
 - [AddressForm](components/AddressForm.md): A postal address form that adapts to the country: county and Eircode for Ireland, region and postcode elsewhere.
 - [IrishStrings](components/IrishStrings.md): Irish (ga-IE) interface text, ready to pass to StringsProvider or ThemeProvider.
+- [AvatarUpload](components/AvatarUpload.md): Choose a photo, move and zoom it inside a square window, and get back a cropped and resized image.
 
 ## Pickers
 
@@ -79,6 +80,7 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [Countdown](components/Countdown.md): Time left to a date, or a timer with Start, Pause and Reset.
 - [Stopwatch](components/Stopwatch.md): A stopwatch with Start, Pause, Lap and Reset, and a list of laps.
 - [ImageGallery](components/ImageGallery.md): A grid of thumbnails that open in a full-screen viewer.
+- [MediaTranscript](components/MediaTranscript.md): MediaPlayer extras: a waveform for audio, preview frames on the seek bar, and a transcript that follows playback.
 
 ## Feedback
 
@@ -116,6 +118,9 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [Stack](components/Stack.md): A flex row or column with a gap. Spacing steps are 4px: gap={3} is 12px.
 - [Grid](components/Grid.md): A CSS grid with a fixed column count or as many columns as fit.
 - [DashboardGrid](components/DashboardGrid.md): Widgets on a grid that people can rearrange: drag by the header, resize from the corner, or use the keyboard. Each widget can copy its data as CSV and save its chart as a PNG.
+- [WidgetPicker](components/WidgetPicker.md): An "Add widget" button that opens a list of widgets to put on a dashboard.
+- [LayoutTabs](components/LayoutTabs.md): Several saved dashboard layouts as tabs, kept in localStorage.
+- [DashboardFullScreen](components/DashboardFullScreen.md): Any DashboardGrid widget can open over the whole page.
 
 ## Overlays
 
@@ -127,6 +132,9 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [Confirm](components/Confirm.md): An "Are you sure?" dialog you can await.
 - [ContextMenu](components/ContextMenu.md): A menu on right-click inside an area.
 - [HoverCard](components/HoverCard.md): A preview card after hovering or focusing a link.
+- [CommandPaletteSources](components/CommandPaletteSources.md): CommandPalette with searches that run on the server and a list of recent commands.
+- [NotificationGroups](components/NotificationGroups.md): NotificationCenter with headings: by day, or by each item's group.
+- [BrowserNotifications](components/BrowserNotifications.md): Desktop notifications from the browser, for things that matter when the tab is in the background.
 
 ## Data
 
@@ -190,6 +198,11 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [Distances](components/Distances.md): Distance, heading and route length between latitudes and longitudes. Pure maths, no map needed.
 - [CityLookup](components/CityLookup.md): Place names instead of latitude and longitude: about 7,300 cities and towns with region, population and time zone.
 - [DayNightMap](components/DayNightMap.md): WorldMap with the night side of the earth shaded, live or for any date.
+- [MapClusters](components/MapClusters.md): Nearby markers merge into numbered circles that split apart as the map zooms in.
+- [MapScale](components/MapScale.md): A colour key that states the number range of each shade on a map shaded by value.
+- [PlaceSearch](components/PlaceSearch.md): A search box for places, filled from the cities data set.
+- [MapDrillBreadcrumbs](components/MapDrillBreadcrumbs.md): A trail for drill-down maps: World, then a country, then a region, with each step a button back up.
+- [RouteFlow](components/RouteFlow.md): Routes with animated dashes that run from the start to the end of the line.
 
 ## Charts
 

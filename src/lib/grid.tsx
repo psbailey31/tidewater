@@ -6,6 +6,7 @@ import type { MenuItem } from "./overlays";
 import { useToast } from "./core";
 import { downloadElementPng } from "./export";
 import { Freshness } from "./live";
+import { FullScreenPanel } from "./gridextras";
 
 /** Where a widget sits, in grid columns and rows. */
 export type GridItem = { id: string; x: number; y: number; w: number; h: number };
@@ -130,7 +131,9 @@ type Drag = { id: string; mode: "move" | "resize"; px: number; py: number; start
  * or use the keyboard. Each widget gets a menu to copy or download its data as CSV and save its chart as a PNG.
  * Below `stackBelow` pixels wide the widgets stack in one column.
  */
-export function DashboardGrid({ widgets, layout: layoutProp, onLayoutChange, editable = false, columns = 12, rowHeight = 72, gap = 12, stackBelow = 640, onRemove, label = "Dashboard" }: {
+export function DashboardGrid({ widgets, layout: layoutProp, onLayoutChange, editable = false, columns = 12, rowHeight = 72, gap = 12, stackBelow = 640, onRemove, label = "Dashboard", fullscreen = true }: {
+  /** Adds "Full screen" to each widget menu, which shows that widget over the whole page. Set false to hide it. */
+  fullscreen?: boolean;
   widgets: DashboardWidget[];
   /** Positions by widget id. Widgets without one are placed below the rest. Use useDashboardLayout to save it. */
   layout?: GridItem[];
@@ -156,6 +159,8 @@ export function DashboardGrid({ widgets, layout: layoutProp, onLayoutChange, edi
   const [drag, setDrag] = useState<Drag | null>(null);
   const [preview, setPreview] = useState<GridItem[] | null>(null);
   const [announce, setAnnounce] = useState("");
+  const [full, setFull] = useState<string | null>(null);
+  const fullWidget = full ? widgets.find((w) => w.id === full) : undefined;
 
   useLayoutEffect(() => {
     const el = box.current;
@@ -227,6 +232,7 @@ export function DashboardGrid({ widgets, layout: layoutProp, onLayoutChange, edi
 
   const menuFor = (w: DashboardWidget, el: () => HTMLElement | null): MenuItem[] => {
     const items: MenuItem[] = [];
+    if (fullscreen) items.push({ label: "Full screen", icon: <Icon name="maximize" size={14} />, onSelect: () => setFull(w.id) });
     if (w.csv) {
       items.push({ label: "Copy as CSV", icon: <Icon name="copy" size={14} />, onSelect: async () => {
         try { await navigator.clipboard.writeText(w.csv!()); toast(`Copied ${w.title} as CSV`, { tone: "ok" }); }
@@ -311,6 +317,7 @@ export function DashboardGrid({ widgets, layout: layoutProp, onLayoutChange, edi
       })}
       <span id={helpId} className="tw-sr">Arrow keys move the widget. Shift with the arrow keys resizes it.</span>
       <span className="tw-sr" aria-live="polite">{announce}</span>
+      {fullWidget && <FullScreenPanel title={fullWidget.title} subtitle={fullWidget.subtitle} onClose={() => setFull(null)}>{fullWidget.content}</FullScreenPanel>}
     </div>
   );
 }

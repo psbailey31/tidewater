@@ -1,6 +1,6 @@
 {
  "package": "@psbailey/tidewater",
- "version": "0.17.0",
+ "version": "0.18.0",
  "components": [
   {
    "name": "ThemeProvider",
@@ -1551,7 +1551,7 @@
     {
      "component": "Avatar",
      "name": "size",
-     "type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\"",
+     "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
      "required": false,
      "default": "md",
      "description": "xs 16, sm 20, md 28, lg 40 or xl 56 pixels."
@@ -1623,7 +1623,7 @@
     {
      "component": "AvatarGroup",
      "name": "size",
-     "type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\"",
+     "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
      "required": false,
      "default": "md",
      "description": "xs 16, sm 20, md 28, lg 40 or xl 56 pixels."
@@ -2764,11 +2764,35 @@
     },
     {
      "component": "CommandPalette",
+     "name": "maxRecent",
+     "type": "number",
+     "required": false,
+     "default": "5",
+     "description": "How many recent commands to show. Default 5."
+    },
+    {
+     "component": "CommandPalette",
      "name": "placeholder",
      "type": "string",
      "required": false,
      "default": null,
      "description": "Text shown while empty."
+    },
+    {
+     "component": "CommandPalette",
+     "name": "recentKey",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "localStorage key. When set, the commands people run are remembered and shown under \"Recent\" while the box is empty. Only commands still present in `commands` (or returned by a source in this visit) can be shown."
+    },
+    {
+     "component": "CommandPalette",
+     "name": "sources",
+     "type": "CommandSource[]",
+     "required": false,
+     "default": "[]",
+     "description": "Searches that run on the server (people, documents, tickets) as the person types. Results appear under the local commands."
     }
    ],
    "a11y": [
@@ -5498,6 +5522,14 @@
    "props": [
     {
      "component": "WorldMap",
+     "name": "cluster",
+     "type": "number | boolean",
+     "required": false,
+     "default": null,
+     "description": "Merge nearby markers into numbered circles that split as people zoom in. Clicking one zooms to it (when `zoomable`)."
+    },
+    {
+     "component": "WorldMap",
      "name": "colors",
      "type": "Record<string, string>",
      "required": false,
@@ -5531,10 +5563,10 @@
     {
      "component": "WorldMap",
      "name": "legend",
-     "type": "boolean",
+     "type": "boolean | \"numbers\"",
      "required": false,
      "default": "true",
-     "description": ""
+     "description": "Show the colour key. `\"numbers\"` writes the value range of each shade instead of \"Less … More\"."
     },
     {
      "component": "WorldMap",
@@ -5567,6 +5599,14 @@
      "required": false,
      "default": null,
      "description": "Shades the half of the world where it is night: true for now (kept up to date), or a date."
+    },
+    {
+     "component": "WorldMap",
+     "name": "onClusterSelect",
+     "type": "((members: MapMarker[]) => void)",
+     "required": false,
+     "default": null,
+     "description": "Called with the markers inside a clicked cluster."
     },
     {
      "component": "WorldMap",
@@ -5661,6 +5701,14 @@
     },
     {
      "component": "CountryMap",
+     "name": "cluster",
+     "type": "number | boolean",
+     "required": false,
+     "default": null,
+     "description": "Merge nearby markers into numbered circles that split as people zoom in."
+    },
+    {
+     "component": "CountryMap",
      "name": "color",
      "type": "string",
      "required": false,
@@ -5714,6 +5762,14 @@
      "required": false,
      "default": "420",
      "description": "Tallest the map may be; the width follows the country's shape."
+    },
+    {
+     "component": "CountryMap",
+     "name": "onClusterSelect",
+     "type": "((members: MapMarker[]) => void)",
+     "required": false,
+     "default": null,
+     "description": ""
     },
     {
      "component": "CountryMap",
@@ -5777,6 +5833,14 @@
     },
     {
      "component": "RegionMap",
+     "name": "cluster",
+     "type": "number | boolean",
+     "required": false,
+     "default": null,
+     "description": "Merge nearby markers into numbered circles that split as people zoom in."
+    },
+    {
+     "component": "RegionMap",
      "name": "colors",
      "type": "Record<string, string>",
      "required": false,
@@ -5818,10 +5882,10 @@
     {
      "component": "RegionMap",
      "name": "legend",
-     "type": "boolean",
+     "type": "boolean | \"numbers\"",
      "required": false,
      "default": "true",
-     "description": ""
+     "description": "Show the colour key. `\"numbers\"` writes the value range of each shade."
     },
     {
      "component": "RegionMap",
@@ -5853,6 +5917,14 @@
      "type": "number",
      "required": false,
      "default": "460",
+     "description": ""
+    },
+    {
+     "component": "RegionMap",
+     "name": "onClusterSelect",
+     "type": "((members: MapMarker[]) => void)",
+     "required": false,
+     "default": null,
      "description": ""
     },
     {
@@ -6313,6 +6385,14 @@
     },
     {
      "component": "NotificationCenter",
+     "name": "groupBy",
+     "type": "\"none\" | \"group\" | \"day\"",
+     "required": false,
+     "default": "none",
+     "description": "List under headings: \"day\" (Today, Yesterday, Earlier) or \"group\" (each item's `group`). Default \"none\"."
+    },
+    {
+     "component": "NotificationCenter",
      "name": "locale",
      "type": "string",
      "required": false,
@@ -6476,6 +6556,14 @@
     },
     {
      "component": "MediaPlayer",
+     "name": "peaks",
+     "type": "number[]",
+     "required": false,
+     "default": null,
+     "description": "Loudness values from 0 to 1 drawn as the seek bar of an audio player. Computed on the server for long files."
+    },
+    {
+     "component": "MediaPlayer",
      "name": "poster",
      "type": "string",
      "required": false,
@@ -6484,11 +6572,35 @@
     },
     {
      "component": "MediaPlayer",
+     "name": "thumbnails",
+     "type": "MediaThumbnails",
+     "required": false,
+     "default": null,
+     "description": "A sprite sheet of preview frames shown above the pointer when hovering the seek bar."
+    },
+    {
+     "component": "MediaPlayer",
      "name": "tracks",
      "type": "MediaTrack[]",
      "required": false,
      "default": "[]",
      "description": "WebVTT caption files: { src, label, srclang, kind?, default? }[]. Cross-origin files need CORS."
+    },
+    {
+     "component": "MediaPlayer",
+     "name": "transcript",
+     "type": "TranscriptCue[]",
+     "required": false,
+     "default": null,
+     "description": "Lines of text synced to playback, shown under the player. The current line is highlighted and choosing one seeks to it."
+    },
+    {
+     "component": "MediaPlayer",
+     "name": "waveform",
+     "type": "boolean",
+     "required": false,
+     "default": null,
+     "description": "Audio only: decode the file in the browser and draw its waveform. Fine for clips of a few minutes; use `peaks` for long ones."
     }
    ],
    "a11y": [
@@ -6878,6 +6990,14 @@
      "required": false,
      "default": "false",
      "description": "Turns on dragging, resizing and the keyboard controls."
+    },
+    {
+     "component": "DashboardGrid",
+     "name": "fullscreen",
+     "type": "boolean",
+     "required": false,
+     "default": "true",
+     "description": "Adds \"Full screen\" to each widget menu, which shows that widget over the whole page. Set false to hide it."
     },
     {
      "component": "DashboardGrid",
@@ -10265,6 +10385,645 @@
    "props": [],
    "a11y": [
     "Set lang=\"ga\" on the page or on the section that uses it, so screen readers pick the right voice."
+   ]
+  },
+  {
+   "name": "MapClusters",
+   "group": "Maps",
+   "summary": "Nearby markers merge into numbered circles that split apart as the map zooms in.",
+   "when": "Dozens or hundreds of places on one map: offices, stores, devices. Add cluster to WorldMap, CountryMap or RegionMap. A cluster's size is measured on screen, so zooming in separates places that were merged. With zoomable, clicking a cluster zooms to it; onClusterSelect gives you its markers, for a list or a side panel.",
+   "instead": "Bubbles sized by value (MapBubbles) when the amounts matter more than the count of places.",
+   "doc": "components/MapClusters.md",
+   "imports": [
+    "WorldMap",
+    "cityMarkers"
+   ],
+   "example": "import { useState } from \"react\";\nimport { WorldMap, cityMarkers } from \"@psbailey/tidewater\";\n\nimport cities from \"@psbailey/tidewater/maps/cities\";\n\nexport function MapClustersExample() {\n  // 30 places: zoomed out they merge into numbered circles; zoom in (buttons, Ctrl/⌘ + wheel, double-click) and they split.\n  const names = [\"Dublin\", \"Cork\", \"Galway\", \"Limerick\", \"Belfast\", \"London\", \"Manchester\", \"Birmingham\", \"Paris\", \"Lyon\", \"Berlin\", \"Munich\", \"Hamburg\", \"Madrid\", \"Barcelona\", \"Rome\", \"Milan\",\n    \"Amsterdam\", \"Brussels\", \"Vienna\", \"Zurich\", \"Lisbon\", \"Oslo\", \"Stockholm\", \"Helsinki\", \"Warsaw\", \"Prague\", \"New York\", \"Boston\", \"Chicago\"];\n  const { markers } = cityMarkers(cities, names);\n  const [picked, setPicked] = useState(\"\");\n  return (\n    <div style={{ display: \"grid\", gap: 8 }}>\n      <WorldMap markers={markers} cluster zoomable title=\"Offices\" onClusterSelect={(m) => setPicked(`${m.length} offices: ${m.map((x) => x.label).join(\", \")}`)} />\n      <span className=\"tw-sub\" aria-live=\"polite\">{picked || \"Click a numbered circle to zoom to it.\"}</span>\n    </div>\n  );\n}",
+   "props": [],
+   "hooks": "cluster: true (4 marker widths) or a number\nonClusterSelect(markers)\nclusterMarkers(items, project, radius): the grouping on its own",
+   "a11y": [
+    "Hovering a cluster names the first few places in the map's caption. Every marker stays in the hidden table, clustered or not.",
+    "Clusters are not reachable by keyboard on their own: give keyboard users the same list through onClusterSelect or a separate table."
+   ]
+  },
+  {
+   "name": "MapScale",
+   "group": "Maps",
+   "summary": "A colour key that states the number range of each shade on a map shaded by value.",
+   "when": "Maps where readers need to read amounts, not just compare. Pass legend=\"numbers\" to WorldMap or RegionMap. Shades split at the quartiles of your values, so each shade holds about a quarter of the places. MapScale is also exported to put the key elsewhere.",
+   "doc": "components/MapScale.md",
+   "imports": [
+    "WorldMap"
+   ],
+   "example": "import { WorldMap } from \"@psbailey/tidewater\";\n\nexport function MapScaleExample() {\n  const values = { US: 940, CA: 310, GB: 420, IE: 120, FR: 260, DE: 380, ES: 150, BR: 90, IN: 510, AU: 70, JP: 230, ZA: 40 };\n  // legend=\"numbers\" writes the range each shade stands for. The default is \"Less … More\".\n  return <WorldMap values={values} legend=\"numbers\" format={(v) => `${v} runs`} title=\"Runs by country\" />;\n}",
+   "props": [],
+   "hooks": "<WorldMap values legend=\"numbers\" />\n<MapScale values format numbers? />\nvalueBreaks(values): { min, cuts, max }",
+   "a11y": [
+    "The ranges are real text, not an image, so screen readers read them. The default Less to More key is hidden from screen readers because it carries no numbers."
+   ]
+  },
+  {
+   "name": "PlaceSearch",
+   "group": "Maps",
+   "summary": "A search box for places, filled from the cities data set.",
+   "when": "\"Add a location\" on a map or form. Matches names and other spellings (München finds Munich), largest places first. Type \"Cork, IE\" or pass country to narrow it. onSelect gives the whole city: latitude, longitude, region and time zone.",
+   "instead": "Combobox with cityOptions when the list is short and you want a plain select.",
+   "doc": "components/PlaceSearch.md",
+   "imports": [
+    "PlaceSearch",
+    "WorldMap",
+    "MapMarker"
+   ],
+   "example": "import { useState } from \"react\";\nimport { PlaceSearch, WorldMap } from \"@psbailey/tidewater\";\nimport type { MapMarker } from \"@psbailey/tidewater\";\n\nimport cities from \"@psbailey/tidewater/maps/cities\";\n\nexport function PlaceSearchExample() {\n  const [markers, setMarkers] = useState<MapMarker[]>([]);\n  return (\n    <div style={{ display: \"grid\", gap: 10 }}>\n      <PlaceSearch data={cities} clearOnSelect minPopulation={20000}\n        onSelect={(c) => setMarkers((m) => (m.some((x) => x.label === c.name) ? m : [...m, { lat: c.lat, lon: c.lon, label: c.name, detail: c.region }]))} />\n      <WorldMap markers={markers} title=\"Places you added\" />\n      <span className=\"tw-sub\">{markers.length ? markers.map((m) => m.label).join(\", \") : \"Search for a city to pin it.\"}</span>\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "PlaceSearch",
+     "name": "data",
+     "type": "CityData",
+     "required": true,
+     "default": null,
+     "description": "`import cities from \"@psbailey/tidewater/maps/cities\"`."
+    },
+    {
+     "component": "PlaceSearch",
+     "name": "onSelect",
+     "type": "(city: City) => void",
+     "required": true,
+     "default": null,
+     "description": "Called with the chosen id."
+    },
+    {
+     "component": "PlaceSearch",
+     "name": "clearOnSelect",
+     "type": "boolean",
+     "required": false,
+     "default": "false",
+     "description": "Empty the box after a pick, for \"add a place\" boxes."
+    },
+    {
+     "component": "PlaceSearch",
+     "name": "country",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "Only places in this country (ISO code). Typing \"Cork, IE\" also works."
+    },
+    {
+     "component": "PlaceSearch",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "Search for a place",
+     "description": "Accessible name of the box."
+    },
+    {
+     "component": "PlaceSearch",
+     "name": "limit",
+     "type": "number",
+     "required": false,
+     "default": "8",
+     "description": ""
+    },
+    {
+     "component": "PlaceSearch",
+     "name": "locale",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "BCP 47 tag, for example en-IE. Defaults to the browser's."
+    },
+    {
+     "component": "PlaceSearch",
+     "name": "minPopulation",
+     "type": "number",
+     "required": false,
+     "default": "0",
+     "description": ""
+    },
+    {
+     "component": "PlaceSearch",
+     "name": "placeholder",
+     "type": "string",
+     "required": false,
+     "default": "Search for a place",
+     "description": "Text shown while empty."
+    }
+   ],
+   "a11y": [
+    "A combobox with a listbox: arrows move, Enter picks, Esc closes. The number of results is announced.",
+    "Needs the cities file: import cities from \"@psbailey/tidewater/maps/cities\"."
+   ]
+  },
+  {
+   "name": "MapDrillBreadcrumbs",
+   "group": "Maps",
+   "summary": "A trail for drill-down maps: World, then a country, then a region, with each step a button back up.",
+   "when": "Where a click on a map opens a more detailed map. useMapDrill keeps the path, MapBreadcrumbs shows it. The hook does not load anything: you decide what each step shows.",
+   "doc": "components/MapDrillBreadcrumbs.md",
+   "imports": [
+    "MapBreadcrumbs",
+    "RegionMap",
+    "WorldMap",
+    "countryName",
+    "hasRegions",
+    "loadRegionShape",
+    "useMapDrill",
+    "RegionShape"
+   ],
+   "example": "import { useState, useEffect } from \"react\";\nimport { MapBreadcrumbs, RegionMap, WorldMap, countryName, hasRegions, loadRegionShape, useMapDrill } from \"@psbailey/tidewater\";\nimport type { RegionShape } from \"@psbailey/tidewater\";\n\nexport function MapDrillBreadcrumbsExample() {\n  const drill = useMapDrill({ id: \"world\", label: \"World\" });\n  const [shape, setShape] = useState<RegionShape | null>(null);\n  const code = drill.depth ? drill.current.id : null;\n  useEffect(() => {\n    let live = true;\n    setShape(null);\n    if (code) loadRegionShape(code).then((s) => { if (live) setShape(s); });\n    return () => { live = false; };\n  }, [code]);\n  return (\n    <div style={{ display: \"grid\", gap: 10 }}>\n      <MapBreadcrumbs path={drill.path} onNavigate={drill.popTo} />\n      {!code && <WorldMap values={{ IE: 30, GB: 40, US: 90, FR: 25, DE: 35 }} onSelect={(c) => { if (hasRegions(c)) drill.push({ id: c, label: countryName(c) }); }} />}\n      {code && shape && <div style={{ maxWidth: 520 }}><RegionMap shape={shape} /></div>}\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "MapBreadcrumbs",
+     "name": "onNavigate",
+     "type": "(index: number) => void",
+     "required": true,
+     "default": null,
+     "description": ""
+    },
+    {
+     "component": "MapBreadcrumbs",
+     "name": "path",
+     "type": "DrillStep[]",
+     "required": true,
+     "default": null,
+     "description": ""
+    },
+    {
+     "component": "MapBreadcrumbs",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "Map level",
+     "description": "Accessible name."
+    }
+   ],
+   "hooks": "const drill = useMapDrill({ id: \"world\", label: \"World\" });\ndrill.push({ id, label }) · drill.popTo(index) · drill.up() · drill.reset()\ndrill.path · drill.current · drill.depth",
+   "a11y": [
+    "A nav landmark with an ordered list; the current step is marked aria-current=\"page\"."
+   ]
+  },
+  {
+   "name": "RouteFlow",
+   "group": "Maps",
+   "summary": "Routes with animated dashes that run from the start to the end of the line.",
+   "when": "Traffic, replication and shipments, where direction matters. Set flow on a line; weight still sets its thickness.",
+   "doc": "components/RouteFlow.md",
+   "imports": [
+    "WorldMap"
+   ],
+   "example": "import { WorldMap } from \"@psbailey/tidewater\";\n\nexport function RouteFlowExample() {\n  const DUBLIN = { lat: 53.35, lon: -6.26 }, NEW_YORK = { lat: 40.71, lon: -74.01 }, FRANKFURT = { lat: 50.11, lon: 8.68 };\n  // flow animates dashes from `from` to `to`. It stands still for people who ask for reduced motion.\n  return (\n    <WorldMap title=\"Replication\" lines={[\n      { from: DUBLIN, to: NEW_YORK, flow: true, weight: 1.6, label: \"Dublin → New York\" },\n      { from: DUBLIN, to: FRANKFURT, flow: true, tone: \"ok\", label: \"Dublin → Frankfurt\" },\n    ]} markers={[{ ...DUBLIN, label: \"Dublin\" }, { ...NEW_YORK, label: \"New York\" }, { ...FRANKFURT, label: \"Frankfurt\", tone: \"ok\" }]} />\n  );\n}",
+   "props": [],
+   "hooks": "lines: { from, to, flow?: boolean, … }[]",
+   "a11y": [
+    "Motion stops when the person has asked their system for reduced motion, and the line is still drawn.",
+    "Direction is not available to screen readers; state it in the line's label, such as \"Dublin → New York\"."
+   ]
+  },
+  {
+   "name": "MediaTranscript",
+   "group": "Display",
+   "summary": "MediaPlayer extras: a waveform for audio, preview frames on the seek bar, and a transcript that follows playback.",
+   "when": "waveform decodes the audio in the browser, which suits clips of a few minutes. For long recordings compute peaks on the server (0 to 1 values) and pass peaks. thumbnails takes one sprite sheet with a frame every interval seconds. transcript shows lines under the player; the current one is highlighted and kept in view, and choosing a line seeks there. TranscriptPanel is exported for putting the transcript elsewhere.",
+   "doc": "components/MediaTranscript.md",
+   "imports": [
+    "MediaPlayer"
+   ],
+   "example": "import { useMemo } from \"react\";\nimport { MediaPlayer } from \"@psbailey/tidewater\";\n\nexport function MediaTranscriptExample() {\n  const cues = [\n    { start: 0, speaker: \"Aoife\", text: \"Welcome to the weekly operations call.\" },\n    { start: 4, speaker: \"Cian\", text: \"Two incidents this week. Both were resolved inside the hour.\" },\n    { start: 9, speaker: \"Aoife\", text: \"Good. Let's talk releases.\" },\n    { start: 14, speaker: \"Niamh\", text: \"Version two ships on Thursday, behind a flag.\" },\n    { start: 20, speaker: \"Aoife\", text: \"Thanks, everyone.\" },\n  ];\n  // Fake a preview sprite: five labelled frames, one every 5 seconds.\n  const sprite = useMemo(() => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"800\" height=\"90\">${[0, 1, 2, 3, 4].map((i) =>\n    `<rect x=\"${i * 160}\" width=\"160\" height=\"90\" fill=\"hsl(${200 + i * 30} 40% 30%)\"/><text x=\"${i * 160 + 80}\" y=\"52\" fill=\"#fff\" font-size=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\">${i * 5}s</text>`).join(\"\")}</svg>`)}`, []);\n  return (\n    <div style={{ display: \"grid\", gap: 16, maxWidth: 640 }}>\n      <MediaPlayer src=\"/media/tide.mp4\" title=\"Walkthrough with previews\" thumbnails={{ src: sprite, width: 160, height: 90, columns: 5, interval: 5 }} />\n      <MediaPlayer kind=\"audio\" src=\"/media/tide.mp3\" title=\"Weekly ops call\" waveform transcript={cues} />\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "TranscriptPanel",
+     "name": "cues",
+     "type": "TranscriptCue[]",
+     "required": true,
+     "default": null,
+     "description": ""
+    },
+    {
+     "component": "TranscriptPanel",
+     "name": "onSeek",
+     "type": "(seconds: number) => void",
+     "required": true,
+     "default": null,
+     "description": ""
+    },
+    {
+     "component": "TranscriptPanel",
+     "name": "time",
+     "type": "number",
+     "required": true,
+     "default": null,
+     "description": ""
+    },
+    {
+     "component": "TranscriptPanel",
+     "name": "height",
+     "type": "number",
+     "required": false,
+     "default": "240",
+     "description": "Pixels."
+    },
+    {
+     "component": "TranscriptPanel",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "Transcript",
+     "description": "Accessible name."
+    }
+   ],
+   "hooks": "<MediaPlayer waveform | peaks={number[]} thumbnails={{ src, width, height, columns, interval }} transcript={[{ start, text, speaker? }]} />\ncomputePeaks(src, count?) · activeCue(cues, time)",
+   "a11y": [
+    "The waveform is decoration; the seek bar is still a slider with the time as its value.",
+    "Transcript lines are buttons, so keyboard users can jump to any line. The current line has aria-current. After the person scrolls the list themselves, it stops following for 4 seconds.",
+    "Preview frames are decoration; the time still shows as text."
+   ]
+  },
+  {
+   "name": "WidgetPicker",
+   "group": "Layout",
+   "summary": "An \"Add widget\" button that opens a list of widgets to put on a dashboard.",
+   "when": "With DashboardGrid when people choose their own widgets. You hold the list of shown ids; onAdd gives the id chosen, and DashboardGrid places a widget it has no position for below the others. Already-added widgets are shown as Added unless allowDuplicates is set.",
+   "doc": "components/WidgetPicker.md",
+   "imports": [
+    "DashboardGrid",
+    "Sparkline",
+    "WidgetPicker"
+   ],
+   "example": "import { useState } from \"react\";\nimport { DashboardGrid, Sparkline, WidgetPicker } from \"@psbailey/tidewater\";\n\nexport function WidgetPickerExample() {\n  const catalog = [\n    { id: \"runs\", title: \"Runs\", description: \"Runs per day\", preview: <Sparkline data={[3, 5, 4, 8, 6, 9, 12]} /> },\n    { id: \"errors\", title: \"Errors\", description: \"Failures in the last week\", preview: <Sparkline data={[4, 3, 6, 2, 1, 2, 1]} /> },\n    { id: \"latency\", title: \"Latency\", description: \"p95 response time\", preview: <Sparkline data={[9, 8, 8, 9, 7, 7, 6]} /> },\n  ];\n  const [ids, setIds] = useState([\"runs\"]);\n  const widgets = ids.map((id) => ({ id, title: catalog.find((c) => c.id === id)!.title, content: <div style={{ padding: 12 }}>{catalog.find((c) => c.id === id)!.preview}</div>, defaultSize: { w: 6, h: 2 } }));\n  return (\n    <div style={{ display: \"grid\", gap: 10 }}>\n      <div><WidgetPicker catalog={catalog} added={ids} onAdd={(id) => setIds((l) => [...l, id])} /></div>\n      <DashboardGrid widgets={widgets} editable onRemove={(id) => setIds((l) => l.filter((x) => x !== id))} />\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "WidgetPicker",
+     "name": "catalog",
+     "type": "WidgetChoice[]",
+     "required": true,
+     "default": null,
+     "description": ""
+    },
+    {
+     "component": "WidgetPicker",
+     "name": "onAdd",
+     "type": "(id: string) => void",
+     "required": true,
+     "default": null,
+     "description": ""
+    },
+    {
+     "component": "WidgetPicker",
+     "name": "added",
+     "type": "string[]",
+     "required": false,
+     "default": "[]",
+     "description": "Ids of the widgets already shown."
+    },
+    {
+     "component": "WidgetPicker",
+     "name": "allowDuplicates",
+     "type": "boolean",
+     "required": false,
+     "default": "false",
+     "description": ""
+    },
+    {
+     "component": "WidgetPicker",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "Add widget",
+     "description": "Accessible name."
+    },
+    {
+     "component": "WidgetPicker",
+     "name": "title",
+     "type": "string",
+     "required": false,
+     "default": "Add a widget",
+     "description": "Heading text."
+    }
+   ],
+   "a11y": [
+    "Opens in a dialog with focus trapped and Esc to close. Each button says which widget it adds."
+   ]
+  },
+  {
+   "name": "LayoutTabs",
+   "group": "Layout",
+   "summary": "Several saved dashboard layouts as tabs, kept in localStorage.",
+   "when": "People who want an overview and a few focused views. useLayoutTabs(key, defaults) holds the tabs; pass current.layout and setLayout to DashboardGrid. The + button saves a copy of the current layout as a new tab. Double-click or F2 renames, Delete removes (the last tab stays). Use setWidgets to give each tab its own set of widget ids.",
+   "doc": "components/LayoutTabs.md",
+   "imports": [
+    "Button",
+    "DashboardGrid",
+    "LayoutTabs",
+    "useLayoutTabs",
+    "GridItem"
+   ],
+   "example": "import { Button, DashboardGrid, LayoutTabs, useLayoutTabs } from \"@psbailey/tidewater\";\nimport type { GridItem } from \"@psbailey/tidewater\";\n\nexport function LayoutTabsExample() {\n  const start: GridItem[] = [{ id: \"a\", x: 0, y: 0, w: 6, h: 2 }, { id: \"b\", x: 6, y: 0, w: 6, h: 2 }];\n  const lt = useLayoutTabs(\"docs-layout-tabs\", [{ id: \"main\", name: \"Overview\", layout: start }]);\n  // The + button saves a copy of the current layout as a new tab. Double-click or press F2 on a tab to rename it.\n  return (\n    <div>\n      <LayoutTabs {...lt} />\n      <DashboardGrid editable layout={lt.current.layout} onLayoutChange={lt.setLayout} label={lt.current.name}\n        widgets={[{ id: \"a\", title: \"Orders\", content: <div style={{ padding: 12 }}>Orders</div> }, { id: \"b\", title: \"Revenue\", content: <div style={{ padding: 12 }}>Revenue</div> }]} />\n      <Button size=\"sm\" variant=\"ghost\" onClick={lt.reset}>Reset layouts</Button>\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "LayoutTabs",
+     "name": "active",
+     "type": "string",
+     "required": true,
+     "default": null,
+     "description": "Marks the current page."
+    },
+    {
+     "component": "LayoutTabs",
+     "name": "select",
+     "type": "(id: string) => void",
+     "required": true,
+     "default": null,
+     "description": ""
+    },
+    {
+     "component": "LayoutTabs",
+     "name": "tabs",
+     "type": "LayoutTab[]",
+     "required": true,
+     "default": null,
+     "description": ""
+    },
+    {
+     "component": "LayoutTabs",
+     "name": "add",
+     "type": "((name: string) => void)",
+     "required": false,
+     "default": null,
+     "description": ""
+    },
+    {
+     "component": "LayoutTabs",
+     "name": "editable",
+     "type": "boolean",
+     "required": false,
+     "default": "true",
+     "description": "Show the add, rename and remove controls."
+    },
+    {
+     "component": "LayoutTabs",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "Dashboard layouts",
+     "description": "Accessible name."
+    },
+    {
+     "component": "LayoutTabs",
+     "name": "remove",
+     "type": "((id: string) => void)",
+     "required": false,
+     "default": null,
+     "description": ""
+    },
+    {
+     "component": "LayoutTabs",
+     "name": "rename",
+     "type": "((id: string, name: string) => void)",
+     "required": false,
+     "default": null,
+     "description": ""
+    }
+   ],
+   "hooks": "const lt = useLayoutTabs(\"ops\", [{ id, name, layout }]);\nlt.tabs · lt.active · lt.current · lt.select(id) · lt.setLayout(layout) · lt.add(name) · lt.rename(id, name) · lt.remove(id) · lt.reset()",
+   "a11y": [
+    "A tablist: arrow keys, Home and End move between tabs. Adding and removing are announced."
+   ]
+  },
+  {
+   "name": "DashboardFullScreen",
+   "group": "Layout",
+   "summary": "Any DashboardGrid widget can open over the whole page.",
+   "when": "Charts and maps that need room. Every widget menu has Full screen; pass fullscreen={false} to hide it. The widget's content is rendered a second time inside the full-screen view, so give charts a height from their container rather than fixed pixels.",
+   "doc": "components/DashboardFullScreen.md",
+   "imports": [
+    "DashboardGrid",
+    "Sparkline",
+    "GridItem"
+   ],
+   "example": "import { DashboardGrid, Sparkline } from \"@psbailey/tidewater\";\nimport type { GridItem } from \"@psbailey/tidewater\";\n\nexport function DashboardFullScreenExample() {\n  // Every widget menu has \"Full screen\". Pass fullscreen={false} to hide it.\n  const layout: GridItem[] = [{ id: \"trend\", x: 0, y: 0, w: 12, h: 3 }];\n  return <DashboardGrid layout={layout} widgets={[{ id: \"trend\", title: \"Weekly trend\", subtitle: \"Open the menu and choose Full screen\", content: <div style={{ padding: 16, height: \"100%\" }}><Sparkline data={[3, 5, 4, 8, 6, 9, 12, 10, 14]} /></div> }]} />;\n}",
+   "props": [],
+   "a11y": [
+    "A dialog named by the widget's title, with focus trapped. Esc or the Close button returns to the grid."
+   ]
+  },
+  {
+   "name": "CommandPaletteSources",
+   "group": "Overlays",
+   "summary": "CommandPalette with searches that run on the server and a list of recent commands.",
+   "when": "sources: { id, group?, search(query, signal), minLength?, debounce? }[]. Results appear under the local commands once the person pauses typing (250 ms; 2 characters). Keep the array stable (useMemo), since a new array restarts the search. recentKey saves the ids of commands people run and lists them under Recent while the box is empty; only commands still in commands, or returned by a source in this visit, can be listed.",
+   "doc": "components/CommandPaletteSources.md",
+   "imports": [
+    "Button",
+    "CommandPalette",
+    "useHotkey",
+    "Command"
+   ],
+   "example": "import { useState, useMemo } from \"react\";\nimport { Button, CommandPalette, useHotkey } from \"@psbailey/tidewater\";\nimport type { Command } from \"@psbailey/tidewater\";\n\nexport function CommandPaletteSourcesExample() {\n  const [open, setOpen] = useState(false);\n  useHotkey(\"u\", () => setOpen(true)); // Cmd/Ctrl+U here, to keep clear of the other palette example\n  const commands: Command[] = [{ id: \"new\", label: \"New workflow\", group: \"Actions\", run: () => {} }, { id: \"settings\", label: \"Open settings\", group: \"Actions\", run: () => {} }];\n  // A source runs after the person stops typing. `signal` cancels it when they keep typing.\n  const sources = useMemo(() => [{\n    id: \"people\", group: \"People\",\n    search: async (q: string, signal: AbortSignal) => {\n      await new Promise((r) => setTimeout(r, 300));\n      if (signal.aborted) return [];\n      return [\"Aoife Byrne\", \"Cian Murphy\", \"Niamh Kelly\", \"Oisín Walsh\"].filter((n) => n.toLowerCase().includes(q.toLowerCase())).map((n) => ({ id: `person-${n}`, label: n, hint: \"Profile\", run: () => {} }));\n    },\n  }], []);\n  return (\n    <div>\n      <Button onClick={() => setOpen(true)}>Open palette (Ctrl/⌘ U)</Button>\n      <CommandPalette open={open} onClose={() => setOpen(false)} commands={commands} sources={sources} recentKey=\"docs-palette-recent\" />\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "CommandPalette",
+     "name": "commands",
+     "type": "Command[]",
+     "required": true,
+     "default": null,
+     "description": "{ id, label, run, group?, hint?, keywords?, icon? }[]"
+    },
+    {
+     "component": "CommandPalette",
+     "name": "onClose",
+     "type": "() => void",
+     "required": true,
+     "default": null,
+     "description": "Called on Esc, outside click or the close button."
+    },
+    {
+     "component": "CommandPalette",
+     "name": "open",
+     "type": "boolean",
+     "required": true,
+     "default": null,
+     "description": "Whether it is shown."
+    },
+    {
+     "component": "CommandPalette",
+     "name": "maxRecent",
+     "type": "number",
+     "required": false,
+     "default": "5",
+     "description": "How many recent commands to show. Default 5."
+    },
+    {
+     "component": "CommandPalette",
+     "name": "placeholder",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "Text shown while empty."
+    },
+    {
+     "component": "CommandPalette",
+     "name": "recentKey",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "localStorage key. When set, the commands people run are remembered and shown under \"Recent\" while the box is empty. Only commands still present in `commands` (or returned by a source in this visit) can be shown."
+    },
+    {
+     "component": "CommandPalette",
+     "name": "sources",
+     "type": "CommandSource[]",
+     "required": false,
+     "default": "[]",
+     "description": "Searches that run on the server (people, documents, tickets) as the person types. Results appear under the local commands."
+    }
+   ],
+   "a11y": [
+    "\"Searching…\" is announced while a source loads, and a failed source says some results could not be loaded rather than failing silently."
+   ]
+  },
+  {
+   "name": "NotificationGroups",
+   "group": "Overlays",
+   "summary": "NotificationCenter with headings: by day, or by each item's group.",
+   "when": "groupBy=\"day\" gives Today, Yesterday and Earlier. groupBy=\"group\" uses each item's group, such as Deployments or Mentions, in order of first appearance. Each heading shows how many are unread.",
+   "doc": "components/NotificationGroups.md",
+   "imports": [
+    "Button",
+    "NotificationCenter",
+    "NotificationItem"
+   ],
+   "example": "import { useState } from \"react\";\nimport { Button, NotificationCenter } from \"@psbailey/tidewater\";\nimport type { NotificationItem } from \"@psbailey/tidewater\";\n\nexport function NotificationGroupsExample() {\n  const now = Date.now();\n  const [items, setItems] = useState<NotificationItem[]>([\n    { id: \"1\", title: \"Deploy finished\", body: \"api-gateway · production\", time: now - 120000, tone: \"ok\", group: \"Deployments\" },\n    { id: \"2\", title: \"Aoife mentioned you\", body: \"In #ops\", time: now - 3600000, group: \"Mentions\" },\n    { id: \"3\", title: \"Build failed\", body: \"web · main\", time: now - 30 * 3600000, tone: \"bad\", group: \"Deployments\" },\n    { id: \"4\", title: \"Weekly report ready\", time: now - 4 * 86400000, read: true, group: \"Reports\" },\n  ]);\n  const [by, setBy] = useState<\"day\" | \"group\">(\"day\");\n  return (\n    <div className=\"row\">\n      <NotificationCenter items={items} groupBy={by} onRead={(id) => setItems((l) => l.map((n) => (n.id === id ? { ...n, read: true } : n)))} onReadAll={() => setItems((l) => l.map((n) => ({ ...n, read: true })))} />\n      <Button size=\"sm\" variant=\"ghost\" onClick={() => setBy((b) => (b === \"day\" ? \"group\" : \"day\"))}>Grouped by {by}</Button>\n    </div>\n  );\n}",
+   "props": [],
+   "hooks": "<NotificationCenter groupBy=\"day\" | \"group\" | \"none\" />\ngroupNotifications(items, by, now?) · dayGroup(time, now?)"
+  },
+  {
+   "name": "BrowserNotifications",
+   "group": "Overlays",
+   "summary": "Desktop notifications from the browser, for things that matter when the tab is in the background.",
+   "when": "Ask from a button click, since browsers ignore requests made on load. notify does nothing until permission is granted, and by default nothing shows while the tab is visible (onlyWhenHidden: false changes that). Keep the in-app NotificationCenter as the record: people block these.",
+   "doc": "components/BrowserNotifications.md",
+   "imports": [
+    "Button",
+    "useBrowserNotifications"
+   ],
+   "example": "import { Button, useBrowserNotifications } from \"@psbailey/tidewater\";\n\nexport function BrowserNotificationsExample() {\n  const bn = useBrowserNotifications();\n  if (!bn.supported) return <p className=\"tw-sub\">This browser does not support desktop notifications.</p>;\n  return (\n    <div className=\"row\">\n      {bn.permission === \"default\" && <Button onClick={() => void bn.request()}>Turn on desktop alerts</Button>}\n      {bn.permission === \"denied\" && <span className=\"tw-sub\">Alerts are blocked in the browser's site settings.</span>}\n      {bn.permission === \"granted\" && (\n        // By default nothing shows while the tab is in view; switch tabs within 3 seconds to see one.\n        <Button onClick={() => setTimeout(() => bn.notify(\"Deploy failed\", { body: \"api-gateway · production\", tag: \"deploy\" }), 3000)}>Send a test in 3 seconds</Button>\n      )}\n    </div>\n  );\n}",
+   "props": [],
+   "hooks": "const bn = useBrowserNotifications();\nbn.supported · bn.permission · bn.request() · bn.notify(title, { body?, tag?, icon?, onClick?, onlyWhenHidden? })",
+   "a11y": [
+    "Say what the alerts are for before asking. If permission is denied, explain where to change it."
+   ]
+  },
+  {
+   "name": "AvatarUpload",
+   "group": "Forms",
+   "summary": "Choose a photo, move and zoom it inside a square window, and get back a cropped and resized image.",
+   "when": "Profile photos. onChange gives a Blob at outputSize (256 px by default) to send to your server, plus an object URL to show it now. Nothing leaves the browser until you upload. Files that are not images, or are larger than maxBytes (8 MB), are refused with a message.",
+   "doc": "components/AvatarUpload.md",
+   "imports": [
+    "AvatarUpload"
+   ],
+   "example": "import { useState } from \"react\";\nimport { AvatarUpload } from \"@psbailey/tidewater\";\n\nexport function AvatarUploadExample() {\n  const [url, setUrl] = useState<string | undefined>();\n  const [info, setInfo] = useState(\"\");\n  // onChange gives a cropped Blob. Upload it with fetch or FormData; the url is only for showing it now.\n  return (\n    <div style={{ display: \"grid\", gap: 8 }}>\n      <AvatarUpload name=\"Aoife Byrne\" value={url} outputSize={256}\n        onChange={({ blob, url: u }) => { setUrl(u); setInfo(`${Math.round(blob.size / 1024)} KB, ${blob.type}`); }} onRemove={() => { setUrl(undefined); setInfo(\"\"); }} />\n      {info && <span className=\"tw-sub\">Saved {info}</span>}\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "AvatarUpload",
+     "name": "name",
+     "type": "string",
+     "required": true,
+     "default": null,
+     "description": "Form field name, or the person's name for Avatar."
+    },
+    {
+     "component": "AvatarUpload",
+     "name": "onChange",
+     "type": "(result: { blob: Blob; url: string; width: number; height: number; }) => void",
+     "required": true,
+     "default": null,
+     "description": "Called with the cropped image. `url` is an object URL you can show straight away; revoke it when done."
+    },
+    {
+     "component": "AvatarUpload",
+     "name": "cropTitle",
+     "type": "string",
+     "required": false,
+     "default": "Crop your photo",
+     "description": ""
+    },
+    {
+     "component": "AvatarUpload",
+     "name": "format",
+     "type": "\"jpeg\" | \"png\" | \"webp\"",
+     "required": false,
+     "default": "jpeg",
+     "description": ""
+    },
+    {
+     "component": "AvatarUpload",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "Change photo",
+     "description": "Accessible name."
+    },
+    {
+     "component": "AvatarUpload",
+     "name": "maxBytes",
+     "type": "number",
+     "required": false,
+     "default": "8 * 1024 * 1024",
+     "description": "Largest file accepted. Default 8 MB."
+    },
+    {
+     "component": "AvatarUpload",
+     "name": "onRemove",
+     "type": "(() => void)",
+     "required": false,
+     "default": null,
+     "description": "Adds a Remove button while there is a photo."
+    },
+    {
+     "component": "AvatarUpload",
+     "name": "outputSize",
+     "type": "number",
+     "required": false,
+     "default": "256",
+     "description": "Width and height of the saved image in px. Default 256."
+    },
+    {
+     "component": "AvatarUpload",
+     "name": "quality",
+     "type": "number",
+     "required": false,
+     "default": "0.9",
+     "description": "0 to 1, for jpeg and webp."
+    },
+    {
+     "component": "AvatarUpload",
+     "name": "shape",
+     "type": "\"circle\" | \"square\"",
+     "required": false,
+     "default": "circle",
+     "description": ""
+    },
+    {
+     "component": "AvatarUpload",
+     "name": "size",
+     "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
+     "required": false,
+     "default": "xl",
+     "description": "Size of the component."
+    },
+    {
+     "component": "AvatarUpload",
+     "name": "value",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "URL of the current photo."
+    }
+   ],
+   "a11y": [
+    "The crop window is focusable: arrow keys move the photo (Shift for bigger steps), + and - zoom, and a labelled slider zooms too.",
+    "Messages for a bad file are announced."
    ]
   }
  ]

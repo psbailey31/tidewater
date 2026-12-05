@@ -109,6 +109,22 @@ export function Drawer({ open, title, description, onClose, children, footer, si
 
 export type Command = { id: string; label: string; group?: string; hint?: string; keywords?: string; icon?: ReactNode; run: () => void };
 
+/** A search that runs elsewhere, such as an API. Return commands; their `run` decides what happens when chosen. */
+export type CommandSource = {
+  id: string;
+  /** Heading for results that have no group of their own. */
+  label?: string;
+  group?: string;
+  /** Called after the person stops typing. Pass `signal` to fetch so stale requests are cancelled. */
+  search: (query: string, signal: AbortSignal) => Promise<Command[]>;
+  /** Fewest characters before searching. Default 2. */
+  minLength?: number;
+  /** Wait in ms after the last key press. Default 250. */
+  debounce?: number;
+};
+
+const NO_SOURCES: CommandSource[] = [];
+
 /* Simple fuzzy score: all query characters in order. Earlier and contiguous matches score higher. */
 function score(text: string, q: string) {
   if (!q) return 1;
@@ -126,10 +142,45 @@ function score(text: string, q: string) {
 }
 
 /** Command palette with fuzzy search. Arrows move, Enter runs, Esc closes. Open it with `useHotkey("k", ...)`. */
-export function CommandPalette({ open, onClose, commands, placeholder }: { open: boolean; onClose: () => void; commands: Command[]; placeholder?: string }) {
+export function CommandPalette({ open, onClose, commands, placeholder, sources = NO_SOURCES, recentKey, maxRecent = 5 }: {
+  open: boolean; onClose: () => void; commands: Command[]; placeholder?: string;
+  /** Searches that run on the server (people, documents, tickets) as the person types. Results appear under the local commands. */
+  sources?: CommandSource[];
+  /** localStorage key. When set, the commands people run are remembered and shown under "Recent" while the box is empty. Only commands still present in `commands` (or returned by a source in this visit) can be shown. */
+  recentKey?: string;
+  /** How many recent commands to show. Default 5. */
+  maxRecent?: number;
+}) {
   const str = useStrings();
   placeholder = placeholder ?? str.commandPlaceholder;
   const [q, setQ] = useState("");
+  const [remote, setRemote] = useState<Command[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const known = useRef(new Map<string, Command>());
+  const [recent, setRecent] = useState<string[]>([]);
+  useEffect(() => {
+    if (!open || !recentKey) return;
+    try { const v = JSON.parse(window.localStorage.getItem(recentKey) ?? "[]"); setRecent(Array.isArray(v) ? v.filter((x) => typeof x === "string") : []); } catch { setRecent([]); }
+  }, [open, recentKey]);
+  useEffect(() => {
+    const query = q.trim();
+    const active = sources.filter((s) => query.length >= (s.minLength ?? 2));
+    if (!open || active.length === 0) { setRemote([]); setLoading(false); setFailed(false); return; }
+    const ac = new AbortController();
+    setLoading(true);
+    const t = window.setTimeout(() => {
+      Promise.allSettled(active.map((s) => s.search(query, ac.signal).then((r) => r.map((c) => ({ ...c, group: c.group ?? s.group ?? s.label })))))
+        .then((res) => {
+          if (ac.signal.aborted) return;
+          const ok = res.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
+          ok.forEach((c) => known.current.set(c.id, c));
+          setRemote(ok); setFailed(res.some((r) => r.status === "rejected")); setLoading(false);
+        });
+    }, Math.max(...active.map((s) => s.debounce ?? 250)));
+    return () => { window.clearTimeout(t); ac.abort(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, open, sources]);
   const [active, setActive] = useState(0);
   const { mounted, state } = usePresence(open);
   const ref = useRef<HTMLDivElement>(null);
@@ -141,12 +192,28 @@ export function CommandPalette({ open, onClose, commands, placeholder }: { open:
   useEffect(() => { if (open) { setQ(""); setActive(0); } }, [open]);
   const hits = useMemo(() => {
     const query = q.trim().toLowerCase();
-    return commands.map((c) => ({ c, s: score(`${c.label} ${c.keywords ?? ""} ${c.group ?? ""}`, query) }))
+    commands.forEach((c) => known.current.set(c.id, c));
+    const local = commands.map((c) => ({ c, s: score(`${c.label} ${c.keywords ?? ""} ${c.group ?? ""}`, query) }))
       .filter((h) => h.s > 0).sort((a, b) => (query ? b.s - a.s : 0)).map((h) => h.c);
-  }, [commands, q]);
+    if (query) {
+      const ids = new Set(local.map((c) => c.id));
+      return [...local, ...remote.filter((c) => !ids.has(c.id))];
+    }
+    const recents = recentKey ? recent.map((id) => known.current.get(id)).filter((c): c is Command => !!c).slice(0, maxRecent) : [];
+    const rid = new Set(recents.map((c) => c.id));
+    return [...recents.map((c) => ({ ...c, group: "Recent" })), ...local.filter((c) => !rid.has(c.id))];
+  }, [commands, q, remote, recent, recentKey, maxRecent]);
   useEffect(() => { listRef.current?.querySelector(`[data-i="${active}"]`)?.scrollIntoView({ block: "nearest" }); }, [active]);
   if (!mounted) return null;
-  const run = (c?: Command) => { if (c) { onClose(); c.run(); } };
+  const run = (c?: Command) => {
+    if (!c) return;
+    if (recentKey) {
+      const next = [c.id, ...recent.filter((x) => x !== c.id)].slice(0, 20);
+      try { window.localStorage.setItem(recentKey, JSON.stringify(next)); } catch { /* storage blocked */ }
+      setRecent(next);
+    }
+    onClose(); c.run();
+  };
   const groups = q ? [""] : [...new Set(hits.map((h) => h.group ?? ""))];
   return (
     <Portal>
@@ -165,7 +232,9 @@ export function CommandPalette({ open, onClose, commands, placeholder }: { open:
             <kbd className="tw-kbd">Esc</kbd>
           </div>
           <div className="tw-palette__list" role="listbox" id={listId} ref={listRef}>
-            {hits.length === 0 && <div className="tw-palette__empty">{str.noMatchesFor(q)}</div>}
+            {hits.length === 0 && !loading && <div className="tw-palette__empty">{str.noMatchesFor(q)}</div>}
+            {loading && <div className="tw-palette__empty" role="status">Searching…</div>}
+            {failed && !loading && <div className="tw-palette__empty" role="status">Some results could not be loaded.</div>}
             {groups.map((g) => (
               <div key={g || "all"} role="group" aria-label={g || undefined}>
                 {g && <div className="tw-menu__label">{g}</div>}

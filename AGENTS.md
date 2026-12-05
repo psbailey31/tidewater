@@ -90,6 +90,8 @@ useHotkey("s", save, "Save the document");
 <QRCode value={url} size={160} />                     // up to ~200 characters; throws when longer
 <StarRating value={n} onChange={setN} allowHalf />
 <SignaturePad onChange={setSignature} />              // offer a typed-name field as well
+// Maps: <WorldMap markers={many} cluster zoomable />; keep CommandPalette `sources` in useMemo (a new array restarts the search).
+// MediaPlayer `waveform` decodes the whole file in the browser: use `peaks` from the server for long audio. DashboardGrid widget content renders twice when opened full screen.
 // Forms: give every input in a FormWizard step name={key} matching the key its validate returns, or focus cannot find it.
 // EircodeInput, IbanInput and the other local inputs check format only; confirm VAT registration server-side (VIES).
 <StringsProvider strings={stringsGA}>...</StringsProvider> // Irish text; also set locale="ga-IE" on date components

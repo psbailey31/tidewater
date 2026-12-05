@@ -4,7 +4,7 @@ import type { CountryShape } from "./countrymap";
 import { projectPoint } from "./countrymap";
 import { countryName } from "./presets";
 import type { MapGroup } from "./worldmap";
-import { MapControls, MapOverlay, useZoomPan } from "./mapkit";
+import { MapControls, MapOverlay, MapScale, useZoomPan } from "./mapkit";
 import type { MapLine, MapMarker } from "./mapkit";
 
 /** A country split into its regions, from `@psbailey/tidewater/maps/regions/<CODE>` or loadRegionShape(). */
@@ -40,7 +40,10 @@ function useRegionDots(shape: RegionShape, enabled: boolean, count: number) {
  * A country's states, provinces or counties, filled or dotted. Colour them like WorldMap:
  * `colors` per region wins, then `groups`, then `values` (shaded). Region codes match regionOptions().
  */
-export function RegionMap({ shape, variant = "filled", values, groups, colors, markers = [], lines = [], zoomable = false, distanceUnit, onMarkerSelect, selected, onSelect, format = (v: number) => v.toLocaleString(), title, locale, legend = true, dotCount = 70, maxHeight = 460 }: {
+export function RegionMap({ shape, variant = "filled", values, groups, colors, markers = [], lines = [], zoomable = false, distanceUnit, onMarkerSelect, selected, onSelect, format = (v: number) => v.toLocaleString(), title, locale, legend = true, dotCount = 70, maxHeight = 460, cluster, onClusterSelect }: {
+  /** Merge nearby markers into numbered circles that split as people zoom in. */
+  cluster?: boolean | number;
+  onClusterSelect?: (members: MapMarker[]) => void;
   shape: RegionShape;
   variant?: "filled" | "dots";
   values?: Record<string, number>;
@@ -59,7 +62,8 @@ export function RegionMap({ shape, variant = "filled", values, groups, colors, m
   format?: (v: number) => string;
   title?: string;
   locale?: string;
-  legend?: boolean;
+  /** Show the colour key. `"numbers"` writes the value range of each shade. */
+  legend?: boolean | "numbers";
   dotCount?: number;
   maxHeight?: number;
 }) {
@@ -120,7 +124,8 @@ export function RegionMap({ shape, variant = "filled", values, groups, colors, m
                   onMouseEnter={() => setHover(code)} onClick={() => { if (!zoom.dragged()) onSelect?.(code); }} />
               );
             })}
-          <MapOverlay markers={markers} lines={lines} project={project} unit={unit} k={zoom.k} onMarkerSelect={onMarkerSelect} onHover={setOverText} locale={locale} format={format} distanceUnit={distanceUnit} />
+          <MapOverlay markers={markers} lines={lines} project={project} unit={unit} k={zoom.k} onMarkerSelect={onMarkerSelect} onHover={setOverText} locale={locale} format={format} distanceUnit={distanceUnit}
+            cluster={cluster} onClusterSelect={(m, at) => { if (zoomable) zoom.zoomAt(2.5, at.x, at.y); onClusterSelect?.(m); }} />
         </svg>
         <MapControls zoom={zoom} />
       </div>
@@ -130,7 +135,7 @@ export function RegionMap({ shape, variant = "filled", values, groups, colors, m
         {legend && (
           <span className="tw-map__legends">
             {groups?.map((g, i) => <span key={g.label} className="tw-legend__item"><i style={{ background: g.color ?? GROUP_COLORS[i % 5] }} />{g.label}</span>)}
-            {values && <span className="tw-heatmap__legend" aria-hidden="true">Less {[0, 1, 2, 3, 4].map((l) => <i key={l} className={`tw-heatmap__cell--${l}`} />)} More</span>}
+            {values && <MapScale values={values} format={format} numbers={legend === "numbers"} />}
           </span>
         )}
       </figcaption>

@@ -39,6 +39,7 @@ export function NotificationCenterExample() {
 | `items` (required) | `NotificationItem[]` | – | { id, title, body?, time, read?, tone?, icon?, href? }[]. You own the list. |
 | `empty` | `ReactNode` | `You're all caught up.` | Shown instead of rows when there are none. |
 | `footer` | `ReactNode` | – | Content pinned to the bottom. |
+| `groupBy` | `"none" \| "group" \| "day"` | `none` | List under headings: "day" (Today, Yesterday, Earlier) or "group" (each item's `group`). Default "none". |
 | `locale` | `string` | – | BCP 47 tag, for example en-IE. Defaults to the browser's. |
 | `onDismiss` | `((id: string) => void)` | – | Shows a remove button on each item when given. |
 | `onOpen` | `((item: NotificationItem) => void)` | – | Called with the item after it is marked read, to navigate. |

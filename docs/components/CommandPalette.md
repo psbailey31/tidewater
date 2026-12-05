@@ -33,7 +33,10 @@ export function CommandPaletteExample() {
 | `commands` (required) | `Command[]` | – | { id, label, run, group?, hint?, keywords?, icon? }[] |
 | `onClose` (required) | `() => void` | – | Called on Esc, outside click or the close button. |
 | `open` (required) | `boolean` | – | Whether it is shown. |
+| `maxRecent` | `number` | `5` | How many recent commands to show. Default 5. |
 | `placeholder` | `string` | – | Text shown while empty. |
+| `recentKey` | `string` | – | localStorage key. When set, the commands people run are remembered and shown under "Recent" while the box is empty. Only commands still present in `commands` (or returned by a source in this visit) can be shown. |
+| `sources` | `CommandSource[]` | `[]` | Searches that run on the server (people, documents, tickets) as the person types. Results appear under the local commands. |
 
 ## Keyboard and accessibility
 

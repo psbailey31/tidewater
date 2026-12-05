@@ -6,6 +6,75 @@ import { formatDuration } from "./format";
 
 export type MediaTrack = { src: string; label: string; srclang: string; kind?: "subtitles" | "captions"; default?: boolean };
 export type MediaChapter = { time: number; title: string };
+/** One line of a transcript. `end` defaults to the start of the next line. */
+export type TranscriptCue = { start: number; end?: number; text: string; speaker?: string };
+/** A sprite sheet of preview frames: one image of `columns` frames across, one frame every `interval` seconds, each `width` × `height` px. */
+export type MediaThumbnails = { src: string; width: number; height: number; columns: number; interval: number };
+
+/**
+ * Reads an audio file and returns `count` loudness values between 0 and 1, for drawing a waveform.
+ * Decodes the whole file in the browser, so it suits clips of a few minutes. For long recordings, compute peaks on the server and pass them as `peaks`.
+ */
+export async function computePeaks(src: string, count = 120, signal?: AbortSignal): Promise<number[]> {
+  const Ctx = (window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext);
+  if (!Ctx) throw new Error("Audio decoding is not supported in this browser");
+  const buf = await (await fetch(src, { signal })).arrayBuffer();
+  const ctx = new Ctx();
+  try {
+    const audio = await ctx.decodeAudioData(buf);
+    const data = audio.getChannelData(0);
+    const size = Math.max(1, Math.floor(data.length / count));
+    const out: number[] = [];
+    for (let i = 0; i < count; i++) {
+      let max = 0;
+      for (let j = i * size; j < Math.min(data.length, (i + 1) * size); j += Math.max(1, size >> 6)) max = Math.max(max, Math.abs(data[j]));
+      out.push(max);
+    }
+    const top = Math.max(...out, 1e-6);
+    return out.map((v) => v / top);
+  } finally { void ctx.close?.(); }
+}
+
+/** The index of the transcript line playing at `time`, or -1 before the first. */
+export function activeCue(cues: TranscriptCue[], time: number): number {
+  let found = -1;
+  for (let i = 0; i < cues.length; i++) {
+    if (cues[i].start <= time) found = i; else break;
+  }
+  if (found >= 0) { const end = cues[found].end; if (end !== undefined && time >= end && !(cues[found + 1] && cues[found + 1].start <= time)) return found; }
+  return found;
+}
+
+/**
+ * A transcript that follows playback: the current line is highlighted and kept in view, and choosing a line seeks to it.
+ * MediaPlayer shows one when you give it `transcript`; use this directly to place it elsewhere.
+ */
+export function TranscriptPanel({ cues, time, onSeek, label = "Transcript", height = 240 }: { cues: TranscriptCue[]; time: number; onSeek: (seconds: number) => void; label?: string; height?: number }) {
+  const idx = activeCue(cues, time);
+  const list = useRef<HTMLOListElement>(null);
+  const user = useRef(0);
+  useEffect(() => {
+    const el = list.current?.querySelector<HTMLElement>(`[data-i="${idx}"]`);
+    // Leave the list alone for a few seconds after the person scrolls it themselves.
+    if (!el || Date.now() - user.current < 4000) return;
+    const box = list.current!;
+    box.scrollTop = el.offsetTop - box.offsetTop - box.clientHeight / 2 + el.clientHeight / 2;
+  }, [idx]);
+  return (
+    <section className="tw-transcript" aria-label={label}>
+      <ol ref={list} className="tw-transcript__list" style={{ maxHeight: height }} onWheel={() => { user.current = Date.now(); }} onTouchMove={() => { user.current = Date.now(); }}>
+        {cues.map((c, i) => (
+          <li key={i} data-i={i}>
+            <button type="button" className={i === idx ? "is-active" : undefined} aria-current={i === idx ? "true" : undefined} onClick={() => { user.current = 0; onSeek(c.start); }}>
+              <span className="tw-transcript__time tw-num">{formatDuration(c.start * 1000, { style: "clock" })}</span>
+              <span className="tw-transcript__text">{c.speaker && <strong>{c.speaker}: </strong>}{c.text}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
 
 const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
@@ -13,7 +82,15 @@ const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
  * Video or audio with the kit's own controls. Keyboard, when the player has focus:
  * Space or K play/pause · J and L back/forward 10 s · ← → 5 s · ↑ ↓ volume · M mute · F fullscreen · C captions · 0–9 jump to 0–90%.
  */
-export function MediaPlayer({ src, kind = "video", poster, title, tracks = [], chapters = [], autoPlay, loop, muted: startMuted, onEnded, onTimeUpdate, aspect = "16 / 9" }: {
+export function MediaPlayer({ src, kind = "video", poster, title, tracks = [], chapters = [], autoPlay, loop, muted: startMuted, onEnded, onTimeUpdate, aspect = "16 / 9", peaks: peaksProp, waveform, thumbnails, transcript }: {
+  /** Loudness values from 0 to 1 drawn as the seek bar of an audio player. Computed on the server for long files. */
+  peaks?: number[];
+  /** Audio only: decode the file in the browser and draw its waveform. Fine for clips of a few minutes; use `peaks` for long ones. */
+  waveform?: boolean;
+  /** A sprite sheet of preview frames shown above the pointer when hovering the seek bar. */
+  thumbnails?: MediaThumbnails;
+  /** Lines of text synced to playback, shown under the player. The current line is highlighted and choosing one seeks to it. */
+  transcript?: TranscriptCue[];
   src: string;
   kind?: "video" | "audio";
   poster?: string;
@@ -46,6 +123,14 @@ export function MediaPlayer({ src, kind = "video", poster, title, tracks = [], c
   const [idle, setIdle] = useState(false);
   const [announce, setAnnounce] = useState("");
   const idleTimer = useRef<number>();
+  const [decoded, setDecoded] = useState<number[] | null>(null);
+  const peaks = peaksProp ?? decoded;
+  useEffect(() => {
+    if (!waveform || peaksProp || kind !== "audio") return;
+    const ac = new AbortController();
+    computePeaks(src, 120, ac.signal).then(setDecoded).catch(() => { /* no waveform: the plain bar stays */ });
+    return () => ac.abort();
+  }, [waveform, peaksProp, kind, src]);
 
   const m = () => media.current;
   const toggle = useCallback(() => { const el = m(); if (!el) return; if (el.paused) void el.play()?.catch(() => {}); else el.pause(); }, []);
@@ -95,8 +180,8 @@ export function MediaPlayer({ src, kind = "video", poster, title, tracks = [], c
   const pct = duration ? (time / duration) * 100 : 0;
   const isVideo = kind === "video";
 
-  return (
-    <div ref={box} className={`tw-player tw-player--${kind}${playing ? " is-playing" : ""}${idle && isVideo ? " is-idle" : ""}${full ? " is-full" : ""}`}
+  const player = (
+    <div ref={box} className={`tw-player tw-player--${kind}${peaks?.length ? " has-wave" : ""}${playing ? " is-playing" : ""}${idle && isVideo ? " is-idle" : ""}${full ? " is-full" : ""}`}
       tabIndex={0} role="region" aria-label={title} onKeyDown={onKey} onPointerMove={wake} style={isVideo ? { aspectRatio: full ? undefined : aspect } : undefined}>
       {isVideo ? (
         <video ref={media} className="tw-player__media" src={src} poster={poster} autoPlay={autoPlay} loop={loop} playsInline preload="metadata"
@@ -125,12 +210,25 @@ export function MediaPlayer({ src, kind = "video", poster, title, tracks = [], c
           aria-valuetext={`${formatDuration(time * 1000, { style: "clock" })} of ${formatDuration(duration * 1000, { style: "clock" })}`}
           onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); seek(fromPointer(e)); }}
           onPointerMove={(e) => { setHoverAt(fromPointer(e)); if (e.buttons === 1) seek(fromPointer(e)); }} onPointerLeave={() => setHoverAt(null)}>
-          <span className="tw-player__buffer" style={{ width: `${duration ? (buffered / duration) * 100 : 0}%` }} />
-          <span className="tw-player__fill" style={{ width: `${pct}%` }} />
+          {peaks && peaks.length > 0 ? (
+            <span className="tw-player__wave" aria-hidden="true">
+              {peaks.map((p, i) => <i key={i} className={(i + 0.5) / peaks.length * 100 <= pct ? "is-played" : undefined} style={{ height: `${Math.max(8, p * 100)}%` }} />)}
+            </span>
+          ) : (
+            <>
+              <span className="tw-player__buffer" style={{ width: `${duration ? (buffered / duration) * 100 : 0}%` }} />
+              <span className="tw-player__fill" style={{ width: `${pct}%` }} />
+            </>
+          )}
           {chapters.map((c) => <i key={c.time} className="tw-player__chapter" style={{ left: `${duration ? (c.time / duration) * 100 : 0}%` }} />)}
           <span className="tw-player__knob" style={{ left: `${pct}%` }} />
           {hoverAt !== null && duration > 0 && (
-            <span className="tw-player__hover" style={{ left: `${(hoverAt / duration) * 100}%` }}>
+            <span className={`tw-player__hover${thumbnails ? " has-thumb" : ""}`} style={{ left: `${(hoverAt / duration) * 100}%` }}>
+              {thumbnails && (() => {
+                const n = Math.max(0, Math.floor(hoverAt / thumbnails.interval));
+                const col = n % thumbnails.columns, row = Math.floor(n / thumbnails.columns);
+                return <span className="tw-player__thumb" aria-hidden="true" style={{ width: thumbnails.width, height: thumbnails.height, backgroundImage: `url(${thumbnails.src})`, backgroundPosition: `${-col * thumbnails.width}px ${-row * thumbnails.height}px` }} />;
+              })()}
               {formatDuration(hoverAt * 1000, { style: "clock" })}{chapterAt(hoverAt) ? ` · ${chapterAt(hoverAt)}` : ""}
             </span>
           )}
@@ -160,6 +258,13 @@ export function MediaPlayer({ src, kind = "video", poster, title, tracks = [], c
         </div>
       </div>
       <span id={`${id}-sr`} className="tw-sr" aria-live="polite">{announce}</span>
+    </div>
+  );
+  if (!transcript?.length) return player;
+  return (
+    <div className="tw-player-with">
+      {player}
+      <TranscriptPanel cues={transcript} time={time} onSeek={(t) => { seek(t); if (m()?.paused) toggle(); }} />
     </div>
   );
 }

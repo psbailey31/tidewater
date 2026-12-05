@@ -42,7 +42,7 @@ export function AvatarExample() {
 | `name` (required) | `string` | – | The person's or team's name. Used for the initials, the colour and the accessible name. |
 | `className` | `string` | – | Extra class names. |
 | `shape` | `"circle" \| "square"` | `circle` | circle (default) for people, square for teams and organisations. |
-| `size` | `"sm" \| "md" \| "lg" \| "xs" \| "xl"` | `md` | xs 16, sm 20, md 28, lg 40 or xl 56 pixels. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl"` | `md` | xs 16, sm 20, md 28, lg 40 or xl 56 pixels. |
 | `src` | `string` | – | Photo URL. Initials show while it loads, and stay if it fails to load. |
 | `status` | `Presence` | – | online, away, busy or offline. |
 | `statusLabel` | `string` | – | Replaces the status in the accessible name and shows as a tooltip. |
@@ -56,7 +56,7 @@ export function AvatarExample() {
 | `names` | `string[]` | – | Names only. Use `people` for photos and presence. |
 | `people` | `Pick<AvatarProps, "status" \| "name" \| "src" \| "statusLabel">[]` | – | AvatarGroup: { name, src?, status?, statusLabel? }[]. Use names for plain names. |
 | `shape` | `"circle" \| "square"` | `circle` | circle (default) for people, square for teams and organisations. |
-| `size` | `"sm" \| "md" \| "lg" \| "xs" \| "xl"` | `md` | xs 16, sm 20, md 28, lg 40 or xl 56 pixels. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl"` | `md` | xs 16, sm 20, md 28, lg 40 or xl 56 pixels. |
 
 ## Hook
 

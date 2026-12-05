@@ -36,8 +36,12 @@ export function MediaPlayerExample() {
 | `muted` | `boolean` | – |  |
 | `onEnded` | `(() => void)` | – |  |
 | `onTimeUpdate` | `((seconds: number) => void)` | – |  |
+| `peaks` | `number[]` | – | Loudness values from 0 to 1 drawn as the seek bar of an audio player. Computed on the server for long files. |
 | `poster` | `string` | – |  |
+| `thumbnails` | `MediaThumbnails` | – | A sprite sheet of preview frames shown above the pointer when hovering the seek bar. |
 | `tracks` | `MediaTrack[]` | `[]` | WebVTT caption files: { src, label, srclang, kind?, default? }[]. Cross-origin files need CORS. |
+| `transcript` | `TranscriptCue[]` | – | Lines of text synced to playback, shown under the player. The current line is highlighted and choosing one seeks to it. |
+| `waveform` | `boolean` | – | Audio only: decode the file in the browser and draw its waveform. Fine for clips of a few minutes; use `peaks` for long ones. |
 
 ## Keyboard and accessibility
 

@@ -76,6 +76,115 @@
       }
     ]
   },
+  "clampCrop": {
+    "description": "Keeps the image covering the whole window. `pos` is where the image's top-left corner sits in the window (0 or negative).",
+    "props": []
+  },
+  "zoomCrop": {
+    "description": "Zooming about the window centre: the pixel under the centre stays there.",
+    "props": []
+  },
+  "cropSource": {
+    "description": "The part of the original image inside the window, in image pixels.",
+    "props": []
+  },
+  "AvatarUpload": {
+    "description": "An avatar with a \"Change photo\" button. People choose an image, move and zoom it inside a square window, and get back a\ncropped, resized copy as a Blob, ready to upload. Nothing leaves the browser until you send it.",
+    "props": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(result: { blob: Blob; url: string; width: number; height: number; }) => void",
+        "required": true,
+        "default": null,
+        "description": "Called with the cropped image. `url` is an object URL you can show straight away; revoke it when done."
+      },
+      {
+        "name": "cropTitle",
+        "type": "string",
+        "required": false,
+        "default": "Crop your photo",
+        "description": ""
+      },
+      {
+        "name": "format",
+        "type": "\"jpeg\" | \"png\" | \"webp\"",
+        "required": false,
+        "default": "jpeg",
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Change photo",
+        "description": ""
+      },
+      {
+        "name": "maxBytes",
+        "type": "number",
+        "required": false,
+        "default": "8 * 1024 * 1024",
+        "description": "Largest file accepted. Default 8 MB."
+      },
+      {
+        "name": "onRemove",
+        "type": "(() => void)",
+        "required": false,
+        "default": null,
+        "description": "Adds a Remove button while there is a photo."
+      },
+      {
+        "name": "outputSize",
+        "type": "number",
+        "required": false,
+        "default": "256",
+        "description": "Width and height of the saved image in px. Default 256."
+      },
+      {
+        "name": "quality",
+        "type": "number",
+        "required": false,
+        "default": "0.9",
+        "description": "0 to 1, for jpeg and webp."
+      },
+      {
+        "name": "shape",
+        "type": "\"circle\" | \"square\"",
+        "required": false,
+        "default": "circle",
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
+        "required": false,
+        "default": "xl",
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "URL of the current photo."
+      }
+    ]
+  },
+  "cropScale": {
+    "description": "How many px one image pixel covers on screen at `zoom` (1 = the image just fills the window).",
+    "props": []
+  },
+  "centreCrop": {
+    "description": "The window centred on the image.",
+    "props": []
+  },
   "reorderList": {
     "description": "Moves `from` to position `to` in a copy of the list. Use it to build your own reorder handlers.",
     "props": []
@@ -2334,7 +2443,7 @@
       },
       {
         "name": "size",
-        "type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\"",
+        "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
         "required": false,
         "default": "md",
         "description": ""
@@ -2833,6 +2942,13 @@
         "description": ""
       },
       {
+        "name": "cluster",
+        "type": "number | boolean",
+        "required": false,
+        "default": null,
+        "description": "Merge nearby markers into numbered circles that split as people zoom in."
+      },
+      {
         "name": "color",
         "type": "string",
         "required": false,
@@ -2880,6 +2996,13 @@
         "required": false,
         "default": "420",
         "description": "Tallest the map may be, in pixels. Width follows."
+      },
+      {
+        "name": "onClusterSelect",
+        "type": "((members: MapMarker[]) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
       },
       {
         "name": "onMarkerSelect",
@@ -3769,7 +3892,7 @@
       },
       {
         "name": "size",
-        "type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\"",
+        "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
         "required": false,
         "default": "md",
         "description": ""
@@ -4331,6 +4454,13 @@
         "description": "Turns on dragging, resizing and the keyboard controls."
       },
       {
+        "name": "fullscreen",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Adds \"Full screen\" to each widget menu, which shows that widget over the whole page. Set false to hide it."
+      },
+      {
         "name": "gap",
         "type": "number",
         "required": false,
@@ -4377,6 +4507,144 @@
         "type": "number",
         "required": false,
         "default": "640",
+        "description": ""
+      }
+    ]
+  },
+  "WidgetPicker": {
+    "description": "A button that opens a list of widgets people can add to a dashboard. Widgets already on the dashboard\n(`added`) are marked and cannot be added twice unless `allowDuplicates` is set.\nCall your own state setter in `onAdd`; DashboardGrid places a widget without a layout entry below the others.",
+    "props": [
+      {
+        "name": "catalog",
+        "type": "WidgetChoice[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onAdd",
+        "type": "(id: string) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "added",
+        "type": "string[]",
+        "required": false,
+        "default": "[]",
+        "description": "Ids of the widgets already shown."
+      },
+      {
+        "name": "allowDuplicates",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Add widget",
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": "Add a widget",
+        "description": ""
+      }
+    ]
+  },
+  "useLayoutTabs": {
+    "description": "Several named dashboard layouts, saved in localStorage under `key`.\n  const lt = useLayoutTabs(\"ops\", [{ id: \"main\", name: \"Overview\", layout: DEFAULT }]);\n  <LayoutTabs {...lt} />   <DashboardGrid layout={lt.current.layout} onLayoutChange={lt.setLayout} … />",
+    "props": []
+  },
+  "LayoutTabs": {
+    "description": "The tab strip for useLayoutTabs. Arrow keys move between tabs, F2 or double-click renames, and the + button saves the current layout as a new tab.",
+    "props": [
+      {
+        "name": "active",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "select",
+        "type": "(id: string) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "tabs",
+        "type": "LayoutTab[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "add",
+        "type": "((name: string) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "editable",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Show the add, rename and remove controls."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Dashboard layouts",
+        "description": ""
+      },
+      {
+        "name": "remove",
+        "type": "((id: string) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "rename",
+        "type": "((id: string, name: string) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "FullScreenPanel": {
+    "description": "Shows `children` over the whole page with a title and a Close button. Used by DashboardGrid's \"Full screen\" item.",
+    "props": [
+      {
+        "name": "onClose",
+        "type": "() => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "subtitle",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
         "description": ""
       }
     ]
@@ -5745,6 +6013,119 @@
     "description": "A blank address in `country`.",
     "props": []
   },
+  "PlaceSearch": {
+    "description": "A search box for places, filled from the `cities` data set. Picking one calls `onSelect` with the city,\nwhich you can turn into a marker or use to centre a map: `onSelect={(c) => setMarkers([{ lat: c.lat, lon: c.lon, label: c.name }])}`.",
+    "props": [
+      {
+        "name": "data",
+        "type": "CityData",
+        "required": true,
+        "default": null,
+        "description": "`import cities from \"@psbailey/tidewater/maps/cities\"`."
+      },
+      {
+        "name": "onSelect",
+        "type": "(city: City) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "clearOnSelect",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Empty the box after a pick, for \"add a place\" boxes."
+      },
+      {
+        "name": "country",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "Only places in this country (ISO code). Typing \"Cork, IE\" also works."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Search for a place",
+        "description": "Accessible name of the box."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "required": false,
+        "default": "8",
+        "description": ""
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "minPopulation",
+        "type": "number",
+        "required": false,
+        "default": "0",
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "default": "Search for a place",
+        "description": ""
+      }
+    ]
+  },
+  "useMapDrill": {
+    "description": "Where a drill-down map is: the world, then a country, then a region. Keep the steps here and show them with MapBreadcrumbs.\n  const drill = useMapDrill({ id: \"world\", label: \"World\" });\n  onSelect={(code) => drill.push({ id: code, label: countryName(code) })}",
+    "props": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "MapBreadcrumbs": {
+    "description": "The trail for a drill-down map. Earlier steps are buttons; the last one is the current page.",
+    "props": [
+      {
+        "name": "onNavigate",
+        "type": "(index: number) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "path",
+        "type": "DrillStep[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Map level",
+        "description": ""
+      }
+    ]
+  },
   "useZoomPan": {
     "description": "Zoom and pan for an SVG map of the given size. Ctrl/⌘ + wheel or double-click zooms at the pointer,\ndragging pans once zoomed in, and the returned buttons zoom about the centre.",
     "props": []
@@ -5754,8 +6135,49 @@
     "props": [
       {
         "name": "zoom",
-        "type": "{ k: number; viewBox: string; svgProps: { onWheel: (e: WheelEvent<SVGSVGElement>) => void; onDoubleClick: (e: MouseEvent<SVGSVGElement, MouseEvent>) => void; onPointerDown: (e: PointerEvent<...>) => void; onPointerMove: (e: PointerEvent<...>) => void; onPointerUp: () => void; } | { ...; }; ... 5 more ...; enabled: b...",
+        "type": "{ k: number; viewBox: string; svgProps: { onWheel: (e: WheelEvent<SVGSVGElement>) => void; onDoubleClick: (e: MouseEvent<SVGSVGElement, MouseEvent>) => void; onPointerDown: (e: PointerEvent<...>) => void; onPointerMove: (e: PointerEvent<...>) => void; onPointerUp: () => void; } | { ...; }; ... 6 more ...; enabled: b...",
         "required": true,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "clusterMarkers": {
+    "description": "Groups items whose projected positions are within `radius` map units of each other.\nItems that project to nothing are dropped. A lone item comes back as a cluster of one.",
+    "props": []
+  },
+  "valueBreaks": {
+    "description": "Break points between the five shades of a value map: the quartiles of the positive values.",
+    "props": []
+  },
+  "MapScale": {
+    "description": "The shade scale of a value map with the number range each shade stands for. `numbers={false}` gives \"Less … More\".",
+    "props": [
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => v.toLocaleString()",
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Scale",
+        "description": ""
+      },
+      {
+        "name": "numbers",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": ""
+      },
+      {
+        "name": "values",
+        "type": "Record<string, number>",
+        "required": false,
         "default": null,
         "description": ""
       }
@@ -5777,6 +6199,13 @@
         "required": true,
         "default": null,
         "description": ""
+      },
+      {
+        "name": "cluster",
+        "type": "number | boolean",
+        "required": false,
+        "default": null,
+        "description": "Merge markers closer than this many marker widths into one numbered circle. `true` is 4. Clusters split as the map zooms in."
       },
       {
         "name": "distanceUnit",
@@ -5821,6 +6250,13 @@
         "description": ""
       },
       {
+        "name": "onClusterSelect",
+        "type": "((members: MapMarker[], at: { x: number; y: number; }) => void)",
+        "required": false,
+        "default": null,
+        "description": "A cluster was clicked. `at` is its position in map units, for zooming to it."
+      },
+      {
         "name": "onHover",
         "type": "((text: string | null) => void)",
         "required": false,
@@ -5839,6 +6275,54 @@
         "type": "number",
         "required": false,
         "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "computePeaks": {
+    "description": "Reads an audio file and returns `count` loudness values between 0 and 1, for drawing a waveform.\nDecodes the whole file in the browser, so it suits clips of a few minutes. For long recordings, compute peaks on the server and pass them as `peaks`.",
+    "props": []
+  },
+  "activeCue": {
+    "description": "The index of the transcript line playing at `time`, or -1 before the first.",
+    "props": []
+  },
+  "TranscriptPanel": {
+    "description": "A transcript that follows playback: the current line is highlighted and kept in view, and choosing a line seeks to it.\nMediaPlayer shows one when you give it `transcript`; use this directly to place it elsewhere.",
+    "props": [
+      {
+        "name": "cues",
+        "type": "TranscriptCue[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onSeek",
+        "type": "(seconds: number) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "time",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "default": "240",
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Transcript",
         "description": ""
       }
     ]
@@ -5917,6 +6401,13 @@
         "description": ""
       },
       {
+        "name": "peaks",
+        "type": "number[]",
+        "required": false,
+        "default": null,
+        "description": "Loudness values from 0 to 1 drawn as the seek bar of an audio player. Computed on the server for long files."
+      },
+      {
         "name": "poster",
         "type": "string",
         "required": false,
@@ -5924,11 +6415,32 @@
         "description": ""
       },
       {
+        "name": "thumbnails",
+        "type": "MediaThumbnails",
+        "required": false,
+        "default": null,
+        "description": "A sprite sheet of preview frames shown above the pointer when hovering the seek bar."
+      },
+      {
         "name": "tracks",
         "type": "MediaTrack[]",
         "required": false,
         "default": "[]",
         "description": "WebVTT caption files."
+      },
+      {
+        "name": "transcript",
+        "type": "TranscriptCue[]",
+        "required": false,
+        "default": null,
+        "description": "Lines of text synced to playback, shown under the player. The current line is highlighted and choosing one seeks to it."
+      },
+      {
+        "name": "waveform",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "Audio only: decode the file in the browser and draw its waveform. Fine for clips of a few minutes; use `peaks` for long ones."
       }
     ]
   },
@@ -6177,6 +6689,18 @@
       }
     ]
   },
+  "dayGroup": {
+    "description": "\"Today\", \"Yesterday\", or \"Earlier\" for a time, relative to `now`.",
+    "props": []
+  },
+  "groupNotifications": {
+    "description": "Splits items into headed groups, keeping each group's items in their given order and the groups in order of first appearance.",
+    "props": []
+  },
+  "useBrowserNotifications": {
+    "description": "Desktop notifications from the browser, for things that matter when the tab is in the background.\nAsk for permission from a button click (browsers ignore it otherwise), then call `notify`.\n  const bn = useBrowserNotifications();\n  if (bn.permission === \"default\") <Button onClick={bn.request}>Turn on alerts</Button>\n  bn.notify(\"Deploy failed\", { body: \"api-gateway · production\", onClick: () => open() });",
+    "props": []
+  },
   "NotificationCenter": {
     "description": "A bell with an unread count that opens the notification list. You own the list:\nmark items read in onRead / onReadAll, remove them in onDismiss.",
     "props": [
@@ -6200,6 +6724,13 @@
         "required": false,
         "default": null,
         "description": ""
+      },
+      {
+        "name": "groupBy",
+        "type": "\"none\" | \"group\" | \"day\"",
+        "required": false,
+        "default": "none",
+        "description": "List under headings: \"day\" (Today, Yesterday, Earlier) or \"group\" (each item's `group`). Default \"none\"."
       },
       {
         "name": "locale",
@@ -6380,11 +6911,32 @@
         "description": ""
       },
       {
+        "name": "maxRecent",
+        "type": "number",
+        "required": false,
+        "default": "5",
+        "description": "How many recent commands to show. Default 5."
+      },
+      {
         "name": "placeholder",
         "type": "string",
         "required": false,
         "default": null,
         "description": ""
+      },
+      {
+        "name": "recentKey",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": "localStorage key. When set, the commands people run are remembered and shown under \"Recent\" while the box is empty. Only commands still present in `commands` (or returned by a source in this visit) can be shown."
+      },
+      {
+        "name": "sources",
+        "type": "CommandSource[]",
+        "required": false,
+        "default": "[]",
+        "description": "Searches that run on the server (people, documents, tickets) as the person types. Results appear under the local commands."
       }
     ]
   },
@@ -6623,6 +7175,13 @@
         "description": ""
       },
       {
+        "name": "cluster",
+        "type": "number | boolean",
+        "required": false,
+        "default": null,
+        "description": "Merge nearby markers into numbered circles that split as people zoom in."
+      },
+      {
         "name": "colors",
         "type": "Record<string, string>",
         "required": false,
@@ -6659,10 +7218,10 @@
       },
       {
         "name": "legend",
-        "type": "boolean",
+        "type": "boolean | \"numbers\"",
         "required": false,
         "default": "true",
-        "description": ""
+        "description": "Show the colour key. `\"numbers\"` writes the value range of each shade."
       },
       {
         "name": "lines",
@@ -6690,6 +7249,13 @@
         "type": "number",
         "required": false,
         "default": "460",
+        "description": ""
+      },
+      {
+        "name": "onClusterSelect",
+        "type": "((members: MapMarker[]) => void)",
+        "required": false,
+        "default": null,
         "description": ""
       },
       {
@@ -7605,6 +8171,13 @@
     "description": "A map of the world, dotted (default) or filled with real outlines. Colour countries three ways, which combine:\n`colors` per country wins, then `groups` (named sets, each its own colour, with a legend), then `values` (shaded by amount).",
     "props": [
       {
+        "name": "cluster",
+        "type": "number | boolean",
+        "required": false,
+        "default": null,
+        "description": "Merge nearby markers into numbered circles that split as people zoom in. Clicking one zooms to it (when `zoomable`)."
+      },
+      {
         "name": "colors",
         "type": "Record<string, string>",
         "required": false,
@@ -7634,10 +8207,10 @@
       },
       {
         "name": "legend",
-        "type": "boolean",
+        "type": "boolean | \"numbers\"",
         "required": false,
         "default": "true",
-        "description": ""
+        "description": "Show the colour key. `\"numbers\"` writes the value range of each shade instead of \"Less … More\"."
       },
       {
         "name": "lines",
@@ -7666,6 +8239,13 @@
         "required": false,
         "default": null,
         "description": "Shades the half of the world where it is night: true for now (kept up to date), or a date."
+      },
+      {
+        "name": "onClusterSelect",
+        "type": "((members: MapMarker[]) => void)",
+        "required": false,
+        "default": null,
+        "description": "Called with the markers inside a clicked cluster."
       },
       {
         "name": "onMarkerSelect",

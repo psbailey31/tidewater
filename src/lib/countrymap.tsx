@@ -61,7 +61,10 @@ function useDots(shape: CountryShape, enabled: boolean, count: number) {
  * One country on its own, filled or dotted, with optional markers. Import its shape first:
  * `import ie from "@psbailey/tidewater/maps/IE"` then `<CountryMap shape={ie} />`. Each shape loads only when imported.
  */
-export function CountryMap({ shape, variant = "filled", color, markers = [], lines = [], zoomable = false, distanceUnit, onMarkerSelect, title, locale, dotCount = 60, maxHeight = 420 }: {
+export function CountryMap({ shape, variant = "filled", color, markers = [], lines = [], zoomable = false, distanceUnit, onMarkerSelect, title, locale, dotCount = 60, maxHeight = 420, cluster, onClusterSelect }: {
+  /** Merge nearby markers into numbered circles that split as people zoom in. */
+  cluster?: boolean | number;
+  onClusterSelect?: (members: MapMarker[]) => void;
   shape: CountryShape;
   variant?: "filled" | "dots";
   /** Fill or dot colour. Defaults to the accent at low strength. */
@@ -100,7 +103,8 @@ export function CountryMap({ shape, variant = "filled", color, markers = [], lin
         {dots && mounted
           ? dots.pts.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={dots.r} fill={color ?? "color-mix(in srgb, var(--accent) 45%, var(--surface-2))"} />)
           : <path d={shape.d} fill={fill} className="tw-cmap__shape" />}
-        <MapOverlay markers={markers} lines={lines} project={project} unit={unit * 1.2} k={zoom.k} onMarkerSelect={onMarkerSelect} onHover={setHover} locale={locale} distanceUnit={distanceUnit} />
+        <MapOverlay markers={markers} lines={lines} project={project} unit={unit * 1.2} k={zoom.k} onMarkerSelect={onMarkerSelect} onHover={setHover} locale={locale} distanceUnit={distanceUnit}
+          cluster={cluster} onClusterSelect={(m, at) => { if (zoomable) zoom.zoomAt(2.5, at.x, at.y); onClusterSelect?.(m); }} />
       </svg>
       <MapControls zoom={zoom} />
       </div>

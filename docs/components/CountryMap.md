@@ -37,6 +37,7 @@ export function CountryMapExample() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `shape` (required) | `CountryShape` | – | From @psbailey/tidewater/maps/<CODE>. Natural Earth 1:50m; far-off territories such as French Guiana and Hawaii are left out. |
+| `cluster` | `number \| boolean` | – | Merge nearby markers into numbered circles that split as people zoom in. |
 | `color` | `string` | – | Fill or dot colour. |
 | `distanceUnit` | `"km" \| "mi"` | – |  |
 | `dotCount` | `number` | `60` | Dots across the long side. |
@@ -44,6 +45,7 @@ export function CountryMapExample() {
 | `locale` | `string` | – | BCP 47 tag, for example en-IE. Defaults to the browser's. |
 | `markers` | `MapMarker[]` | `[]` | Pins, or sized bubbles when given a `value`. |
 | `maxHeight` | `number` | `420` | Tallest the map may be; the width follows the country's shape. |
+| `onClusterSelect` | `((members: MapMarker[]) => void)` | – |  |
 | `onMarkerSelect` | `((m: MapMarker) => void)` | – |  |
 | `title` | `string` | – | Accessible name. Defaults to the country's name. |
 | `variant` | `"filled" \| "dots"` | `filled` | filled or dots. Dots are worked out in the browser from the outline. |
