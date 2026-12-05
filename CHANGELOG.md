@@ -2,6 +2,18 @@
 
 All notable changes to `@psbailey/tidewater`. Versions follow [semver](https://semver.org); before 1.0, a minor version can change APIs.
 
+## 0.15.0 — 2026-12-05
+
+### Added
+- **Boards and planning** (docs group "Planning").
+  - `KanbanBoard`: cards move between columns by drag or keyboard (Space, arrows, Space, Esc), with announcements and per-column `limit`. Keyboard moves step over full columns. `moveCard` is exported.
+  - `SortableList` and `reorderList`: drag a row, or use the grip with the keyboard.
+  - `Checklist`: a "Get started" panel with progress, optional tick boxes, action buttons, collapse and dismiss.
+  - `Tour`: a spotlight card that points at elements by selector, with Back, Next, Skip and Esc.
+  - `EventCalendar`: month and week views, overlapping events side by side, all-day and multi-day events, "+N more", `onEventClick`, `onDayClick`.
+  - `Gantt`: day, week and month scales, dependency arrows, today line, progress; drag, resize or arrow keys when `onChange` is set.
+- New strings for all of the above (`grabHint`, `tourStep`, `today`, and others).
+
 ## 0.14.0 — 2026-12-05
 
 ### Added

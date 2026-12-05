@@ -607,5 +607,99 @@
     "a11y": [
       "The scrolling area is a focusable region named “Table, N rows”. Rows carry aria-rowindex, so screen readers announce their real position."
     ]
+  },
+  "KanbanBoard": {
+    "group": "Planning",
+    "file": "planning",
+    "summary": "Columns of cards that move between columns by drag or keyboard.",
+    "when": "Work that moves through stages: tasks, tickets, leads, approvals. The board is controlled: keep the columns in state and pass the new ones from onChange. A column with a limit refuses cards once it is full.",
+    "instead": "SortableList for one list in a set order. DataTable when people need to sort and filter many rows.",
+    "a11y": [
+      "Focus a card and press Space to pick it up. Arrow keys move it (up and down in a column, left and right between columns), Space drops it, Esc puts it back.",
+      "Each step is announced in a live region, for example “Fix export moved to Done, position 2 of 3”.",
+      "Mouse drag uses the browser's drag and drop, which does not work on touch screens. Offer a “Move to…” menu on the card if touch matters."
+    ],
+    "props": {
+      "columns": "The columns, each with its cards in order.",
+      "onChange": "Called with the new columns after every move.",
+      "itemKey": "A stable unique id for a card.",
+      "itemLabel": "Plain-text card name, for accessible names and announcements.",
+      "renderCard": "The card's content."
+    },
+    "hooks": "moveCard(columns, itemKey, key, { col, index }) → columns\n\nThe function the board uses. Call it from a “Move to…” menu or a keyboard shortcut of your own."
+  },
+  "SortableList": {
+    "group": "Planning",
+    "file": "planning",
+    "summary": "A list people put in order by dragging rows or with the keyboard.",
+    "when": "Priorities, pinned items, steps in a flow, anything where the order is the point. Controlled: pass items and onChange.",
+    "instead": "KanbanBoard when items also move between groups.",
+    "a11y": [
+      "Each row has a grip. Focus it, press Space to pick the row up, use the up and down arrows to move it, Space to drop, Esc to cancel. Moves are announced."
+    ],
+    "hooks": "reorderList(list, from, to) → list\n\nA copy of the list with one item moved. Use it in your own handlers."
+  },
+  "Checklist": {
+    "group": "Planning",
+    "file": "planning",
+    "summary": "A “Get started” panel with a progress bar and steps to tick off.",
+    "when": "First-run setup and onboarding. Pass onToggle to let people tick steps themselves. Leave it out when steps complete on their own, and the list becomes read-only with “done” or “to do” read out for each step. A step's action button hides once it is done.",
+    "instead": "Stepper when the steps must be done in order, one per screen.",
+    "a11y": [
+      "Steps are real checkboxes when onToggle is set. The progress bar has a value and a name. The panel header button says whether it expands or collapses."
+    ]
+  },
+  "Tour": {
+    "group": "Planning",
+    "file": "planning",
+    "summary": "A guided tour: a card that points at one element at a time and dims the page.",
+    "when": "Showing a new interface to someone for the first time. Each step names a CSS selector or a function that returns the element. A step with no target, or one that matches nothing, is shown in the middle of the page. Remember that the tour was seen, for example with useLocalStorage, so it does not start again.",
+    "instead": "Tooltip for one hint. Checklist for a to-do list of setup tasks.",
+    "a11y": [
+      "The card is a modal dialog: focus moves into it, Tab stays inside, and Esc skips the tour. Focus returns to where it was when the tour closes. Each step's title is read out as it appears.",
+      "The dimming and highlight are decoration. Everything a step says is in the card's text."
+    ],
+    "props": {
+      "steps": "The stops: target, title, body, placement.",
+      "open": "Whether the tour is showing.",
+      "onClose": "Called with “finish” or “skip”.",
+      "step": "Controls the current step (0-based).",
+      "onStepChange": "Called when Back or Next changes the step."
+    }
+  },
+  "EventCalendar": {
+    "group": "Planning",
+    "file": "planning",
+    "summary": "Events in a month grid or a week with an hour scale.",
+    "when": "Schedules, rotas, bookings, release dates. Events are buttons that call onEventClick. Overlapping events share the width of their hour. All-day and multi-day events sit in a row above the hours in the week view, and across the days of the month. “+N more” in a crowded day opens that week.",
+    "instead": "Calendar or DatePicker to choose a date. Timeline for a log of what happened.",
+    "a11y": [
+      "Day numbers are buttons named with the full date. Events are buttons named with their title and time, so they can be reached with Tab and opened with Enter.",
+      "Today is marked with aria-current=“date”. The heading is a live region, so moving to another month is announced."
+    ],
+    "props": {
+      "events": "The events to show.",
+      "date": "The day being shown. Leave out to let the calendar keep its own.",
+      "view": "“month” or “week”.",
+      "onEventClick": "Called with the event.",
+      "onDayClick": "Called with a day, or with an hour in the week view."
+    }
+  },
+  "Gantt": {
+    "group": "Planning",
+    "file": "planning",
+    "summary": "Tasks as bars on a timeline, with dependency arrows and a line for today.",
+    "when": "Project plans and release schedules. Drag a bar to move it and drag either end to change its length. Pass onChange to allow edits; without it the chart is read-only. Choose day, week or month scale with the control above the chart. Dependencies are drawn from the end of one task to the start of the next.",
+    "instead": "EventCalendar for single events. Timeline for something that already happened.",
+    "a11y": [
+      "Each bar is a button named with the task, its dates, its progress and what it depends on. With onChange set, the left and right arrows move a focused bar by a day, and Shift with the arrows lengthens or shortens it.",
+      "The task names and dates in the left column are plain text, so the plan can be read without the bars."
+    ],
+    "props": {
+      "tasks": "Tasks with start and end dates (the end day is included), progress, deps and tone.",
+      "onChange": "Called with the full list after a move or resize.",
+      "zoom": "“day”, “week” or “month”.",
+      "onTaskClick": "Called when a bar is clicked or Enter is pressed on it."
+    }
   }
 }

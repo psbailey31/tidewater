@@ -114,3 +114,9 @@ export { ChartGroup, useChartGroup, RangeSelect, CHART_RANGE_PRESETS, rangeFromP
 export type { ChartMarker, ChartRange, RangePresetId, ChartZoom, ChartZoomProps } from "./chartgroup";
 export { useTweened, AnimatedNumber, useNow, useLiveData, Freshness } from "./live";
 export type { LiveData } from "./live";
+export { KanbanBoard, SortableList, Checklist, reorderList, moveCard } from "./boards";
+export type { KanbanColumn, ChecklistItem } from "./boards";
+export { Tour } from "./tour";
+export type { TourStep } from "./tour";
+export { EventCalendar, Gantt } from "./schedule";
+export type { CalendarEvent, GanttTask, ScheduleTone } from "./schedule";

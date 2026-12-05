@@ -1,6 +1,6 @@
 {
  "package": "@psbailey/tidewater",
- "version": "0.14.0",
+ "version": "0.15.0",
  "components": [
   {
    "name": "ThemeProvider",
@@ -75,7 +75,7 @@
     {
      "component": "ThemeProvider",
      "name": "strings",
-     "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 58 more ...; resize: string; }>",
+     "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 90 more ...; dependsOn: (names: string) => string; }>",
      "required": false,
      "default": null,
      "description": "Replaces some or all of the kit's interface text, for translation or rewording."
@@ -3882,7 +3882,7 @@
     {
      "component": "StringsProvider",
      "name": "strings",
-     "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 58 more ...; resize: string; }>",
+     "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 90 more ...; dependsOn: (names: string) => string; }>",
      "required": false,
      "default": null,
      "description": "Partial<Strings>. Only the keys you pass change; the rest fall back to the parent or to English."
@@ -8271,6 +8271,504 @@
    "props": [],
    "a11y": [
     "The scrolling area is a focusable region named “Table, N rows”. Rows carry aria-rowindex, so screen readers announce their real position."
+   ]
+  },
+  {
+   "name": "KanbanBoard",
+   "group": "Planning",
+   "summary": "Columns of cards that move between columns by drag or keyboard.",
+   "when": "Work that moves through stages: tasks, tickets, leads, approvals. The board is controlled: keep the columns in state and pass the new ones from onChange. A column with a limit refuses cards once it is full.",
+   "instead": "SortableList for one list in a set order. DataTable when people need to sort and filter many rows.",
+   "doc": "components/KanbanBoard.md",
+   "imports": [
+    "Badge",
+    "Card",
+    "KanbanBoard",
+    "KanbanColumn"
+   ],
+   "example": "import { useState } from \"react\";\nimport { Badge, Card, KanbanBoard } from \"@psbailey/tidewater\";\nimport type { KanbanColumn } from \"@psbailey/tidewater\";\n\ntype Card = { id: string; title: string; owner: string; tag: \"bug\" | \"feature\" | \"chore\" };\nconst TAG_TONE = { bug: \"bad\", feature: \"accent\", chore: \"neutral\" } as const;\nconst day = (offset: number, hour = 0, minute = 0) => {\n  const d = new Date();\n  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset, hour, minute);\n};\n\nexport function KanbanBoardExample() {\n  const [columns, setColumns] = useState<KanbanColumn<Card>[]>([\n    { id: \"todo\", title: \"To do\", items: [\n      { id: \"c1\", title: \"Fix the export that drops the last row\", owner: \"Aoife\", tag: \"bug\" },\n      { id: \"c2\", title: \"Saved filters for the orders table\", owner: \"Cian\", tag: \"feature\" },\n      { id: \"c3\", title: \"Remove unused icons\", owner: \"Niamh\", tag: \"chore\" },\n    ] },\n    { id: \"doing\", title: \"In progress\", limit: 2, items: [\n      { id: \"c4\", title: \"Dark mode for the invoice PDF\", owner: \"Oisín\", tag: \"feature\" },\n    ] },\n    { id: \"done\", title: \"Done\", items: [\n      { id: \"c5\", title: \"Upgrade the build image\", owner: \"Saoirse\", tag: \"chore\" },\n    ] },\n  ]);\n  return (\n    <KanbanBoard label=\"Sprint board\" columns={columns} onChange={setColumns}\n      itemKey={(c) => c.id} itemLabel={(c) => c.title}\n      renderCard={(c) => (\n        <div style={{ display: \"grid\", gap: 6 }}>\n          <span>{c.title}</span>\n          <span style={{ display: \"flex\", gap: 8, alignItems: \"center\" }}>\n            <Badge tone={TAG_TONE[c.tag]}>{c.tag}</Badge>\n            <span className=\"tw-sub\">{c.owner}</span>\n          </span>\n        </div>\n      )} />\n  );\n}",
+   "props": [
+    {
+     "component": "KanbanBoard",
+     "name": "columns",
+     "type": "KanbanColumn<T>[]",
+     "required": true,
+     "default": null,
+     "description": "The columns, each with its cards in order."
+    },
+    {
+     "component": "KanbanBoard",
+     "name": "itemKey",
+     "type": "(item: T) => string",
+     "required": true,
+     "default": null,
+     "description": "A stable unique id for a card."
+    },
+    {
+     "component": "KanbanBoard",
+     "name": "itemLabel",
+     "type": "(item: T) => string",
+     "required": true,
+     "default": null,
+     "description": "Plain-text card name, for accessible names and announcements."
+    },
+    {
+     "component": "KanbanBoard",
+     "name": "onChange",
+     "type": "(columns: KanbanColumn<T>[]) => void",
+     "required": true,
+     "default": null,
+     "description": "Called with the new columns after every move."
+    },
+    {
+     "component": "KanbanBoard",
+     "name": "renderCard",
+     "type": "(item: T) => ReactNode",
+     "required": true,
+     "default": null,
+     "description": "The card's content."
+    },
+    {
+     "component": "KanbanBoard",
+     "name": "empty",
+     "type": "ReactNode",
+     "required": false,
+     "default": null,
+     "description": "Shown in a column with no cards."
+    },
+    {
+     "component": "KanbanBoard",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "Board",
+     "description": "Accessible name of the board."
+    }
+   ],
+   "hooks": "moveCard(columns, itemKey, key, { col, index }) → columns\n\nThe function the board uses. Call it from a “Move to…” menu or a keyboard shortcut of your own.",
+   "a11y": [
+    "Focus a card and press Space to pick it up. Arrow keys move it (up and down in a column, left and right between columns), Space drops it, Esc puts it back.",
+    "Each step is announced in a live region, for example “Fix export moved to Done, position 2 of 3”.",
+    "Mouse drag uses the browser's drag and drop, which does not work on touch screens. Offer a “Move to…” menu on the card if touch matters."
+   ]
+  },
+  {
+   "name": "SortableList",
+   "group": "Planning",
+   "summary": "A list people put in order by dragging rows or with the keyboard.",
+   "when": "Priorities, pinned items, steps in a flow, anything where the order is the point. Controlled: pass items and onChange.",
+   "instead": "KanbanBoard when items also move between groups.",
+   "doc": "components/SortableList.md",
+   "imports": [
+    "SortableList"
+   ],
+   "example": "import { useState } from \"react\";\nimport { SortableList } from \"@psbailey/tidewater\";\n\nexport function SortableListExample() {\n  const [items, setItems] = useState([\n    { id: \"a\", name: \"Payments outage runbook\", note: \"Updated Tuesday\" },\n    { id: \"b\", name: \"Onboarding checklist\", note: \"Updated last week\" },\n    { id: \"c\", name: \"Quarter-end close\", note: \"Updated today\" },\n    { id: \"d\", name: \"Vendor review\", note: \"Updated in March\" },\n  ]);\n  return (\n    <div style={{ maxWidth: 420 }}>\n      <SortableList label=\"Pinned pages\" items={items} onChange={setItems}\n        itemKey={(i) => i.id} itemLabel={(i) => i.name}\n        renderItem={(i, index) => (\n          <div style={{ display: \"flex\", justifyContent: \"space-between\", gap: 12 }}>\n            <span>{index + 1}. {i.name}</span>\n            <span className=\"tw-sub\">{i.note}</span>\n          </div>\n        )} />\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "SortableList",
+     "name": "itemKey",
+     "type": "(item: T) => string",
+     "required": true,
+     "default": null,
+     "description": "A stable unique id for an item."
+    },
+    {
+     "component": "SortableList",
+     "name": "itemLabel",
+     "type": "(item: T) => string",
+     "required": true,
+     "default": null,
+     "description": "Plain-text name of an item, for the grip's accessible name and for announcements."
+    },
+    {
+     "component": "SortableList",
+     "name": "items",
+     "type": "T[]",
+     "required": true,
+     "default": null,
+     "description": "The entries to show."
+    },
+    {
+     "component": "SortableList",
+     "name": "onChange",
+     "type": "(items: T[]) => void",
+     "required": true,
+     "default": null,
+     "description": "Called with the new value."
+    },
+    {
+     "component": "SortableList",
+     "name": "renderItem",
+     "type": "(item: T, index: number) => ReactNode",
+     "required": true,
+     "default": null,
+     "description": "The row's content. The grip is added for you."
+    },
+    {
+     "component": "SortableList",
+     "name": "className",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "Extra class names."
+    },
+    {
+     "component": "SortableList",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "List",
+     "description": "Accessible name of the list."
+    }
+   ],
+   "hooks": "reorderList(list, from, to) → list\n\nA copy of the list with one item moved. Use it in your own handlers.",
+   "a11y": [
+    "Each row has a grip. Focus it, press Space to pick the row up, use the up and down arrows to move it, Space to drop, Esc to cancel. Moves are announced."
+   ]
+  },
+  {
+   "name": "Checklist",
+   "group": "Planning",
+   "summary": "A “Get started” panel with a progress bar and steps to tick off.",
+   "when": "First-run setup and onboarding. Pass onToggle to let people tick steps themselves. Leave it out when steps complete on their own, and the list becomes read-only with “done” or “to do” read out for each step. A step's action button hides once it is done.",
+   "instead": "Stepper when the steps must be done in order, one per screen.",
+   "doc": "components/Checklist.md",
+   "imports": [
+    "Button",
+    "Checklist",
+    "ChecklistItem"
+   ],
+   "example": "import { useState } from \"react\";\nimport { Button, Checklist } from \"@psbailey/tidewater\";\nimport type { ChecklistItem } from \"@psbailey/tidewater\";\n\nexport function ChecklistExample() {\n  const [items, setItems] = useState<ChecklistItem[]>([\n    { id: \"profile\", label: \"Add your company details\", description: \"Name, address and VAT number.\", done: true },\n    { id: \"team\", label: \"Invite your team\", description: \"People you invite can see the dashboard.\", done: false, action: <Button size=\"sm\">Invite</Button> },\n    { id: \"source\", label: \"Connect a data source\", description: \"Orders, payments or a CSV file.\", done: false, action: <Button size=\"sm\">Connect</Button> },\n    { id: \"alert\", label: \"Set up one alert\", done: false },\n  ]);\n  return (\n    <Checklist title=\"Get started\" items={items} doneMessage=\"You are all set. Nice work.\"\n      onToggle={(id, done) => setItems((list) => list.map((i) => (i.id === id ? { ...i, done } : i)))} />\n  );\n}",
+   "props": [
+    {
+     "component": "Checklist",
+     "name": "items",
+     "type": "ChecklistItem[]",
+     "required": true,
+     "default": null,
+     "description": "The entries to show."
+    },
+    {
+     "component": "Checklist",
+     "name": "defaultOpen",
+     "type": "boolean",
+     "required": false,
+     "default": "true",
+     "description": "Ids that start open."
+    },
+    {
+     "component": "Checklist",
+     "name": "doneMessage",
+     "type": "ReactNode",
+     "required": false,
+     "default": null,
+     "description": "Shown in place of the list when every step is done."
+    },
+    {
+     "component": "Checklist",
+     "name": "onDismiss",
+     "type": "(() => void)",
+     "required": false,
+     "default": null,
+     "description": "Adds a close button. Hide the panel yourself and remember that it was dismissed."
+    },
+    {
+     "component": "Checklist",
+     "name": "onToggle",
+     "type": "((id: string, done: boolean) => void)",
+     "required": false,
+     "default": null,
+     "description": ""
+    },
+    {
+     "component": "Checklist",
+     "name": "title",
+     "type": "ReactNode",
+     "required": false,
+     "default": "Get started",
+     "description": "Heading text."
+    }
+   ],
+   "a11y": [
+    "Steps are real checkboxes when onToggle is set. The progress bar has a value and a name. The panel header button says whether it expands or collapses."
+   ]
+  },
+  {
+   "name": "Tour",
+   "group": "Planning",
+   "summary": "A guided tour: a card that points at one element at a time and dims the page.",
+   "when": "Showing a new interface to someone for the first time. Each step names a CSS selector or a function that returns the element. A step with no target, or one that matches nothing, is shown in the middle of the page. Remember that the tour was seen, for example with useLocalStorage, so it does not start again.",
+   "instead": "Tooltip for one hint. Checklist for a to-do list of setup tasks.",
+   "doc": "components/Tour.md",
+   "imports": [
+    "Button",
+    "Input",
+    "Tour",
+    "useLocalStorage",
+    "TourStep"
+   ],
+   "example": "import { useState } from \"react\";\nimport { Button, Input, Tour, useLocalStorage } from \"@psbailey/tidewater\";\nimport type { TourStep } from \"@psbailey/tidewater\";\n\nexport function TourExample() {\n  const [open, setOpen] = useState(false);\n  const [seen, setSeen] = useLocalStorage(\"tour-demo-seen\", false);\n  const steps: TourStep[] = [\n    { target: \"#tour-search\", title: \"Search everything\", body: \"Find an order, a customer or a report from one place.\" },\n    { target: \"#tour-new\", title: \"Create something\", body: \"New orders, invoices and reports start here.\", placement: \"top\" },\n    { title: \"That is it\", body: \"You can run this tour again from the Help menu.\" },\n  ];\n  return (\n    <div style={{ display: \"grid\", gap: 14 }}>\n      <div style={{ display: \"flex\", gap: 10, alignItems: \"center\", flexWrap: \"wrap\" }}>\n        <Input id=\"tour-search\" aria-label=\"Search\" placeholder=\"Search…\" style={{ maxWidth: 220 }} />\n        <Button id=\"tour-new\" variant=\"primary\">New order</Button>\n        <Button onClick={() => setOpen(true)}>{seen ? \"Replay the tour\" : \"Start the tour\"}</Button>\n      </div>\n      <Tour steps={steps} open={open} onClose={() => { setOpen(false); setSeen(true); }} />\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "Tour",
+     "name": "onClose",
+     "type": "(reason: \"finish\" | \"skip\") => void",
+     "required": true,
+     "default": null,
+     "description": "Called with “finish” or “skip”."
+    },
+    {
+     "component": "Tour",
+     "name": "open",
+     "type": "boolean",
+     "required": true,
+     "default": null,
+     "description": "Whether the tour is showing."
+    },
+    {
+     "component": "Tour",
+     "name": "steps",
+     "type": "TourStep[]",
+     "required": true,
+     "default": null,
+     "description": "The stops: target, title, body, placement."
+    },
+    {
+     "component": "Tour",
+     "name": "onStepChange",
+     "type": "((step: number) => void)",
+     "required": false,
+     "default": null,
+     "description": "Called when Back or Next changes the step."
+    },
+    {
+     "component": "Tour",
+     "name": "step",
+     "type": "number",
+     "required": false,
+     "default": null,
+     "description": "Controls the current step (0-based)."
+    }
+   ],
+   "a11y": [
+    "The card is a modal dialog: focus moves into it, Tab stays inside, and Esc skips the tour. Focus returns to where it was when the tour closes. Each step's title is read out as it appears.",
+    "The dimming and highlight are decoration. Everything a step says is in the card's text."
+   ]
+  },
+  {
+   "name": "EventCalendar",
+   "group": "Planning",
+   "summary": "Events in a month grid or a week with an hour scale.",
+   "when": "Schedules, rotas, bookings, release dates. Events are buttons that call onEventClick. Overlapping events share the width of their hour. All-day and multi-day events sit in a row above the hours in the week view, and across the days of the month. “+N more” in a crowded day opens that week.",
+   "instead": "Calendar or DatePicker to choose a date. Timeline for a log of what happened.",
+   "doc": "components/EventCalendar.md",
+   "imports": [
+    "Card",
+    "EventCalendar",
+    "CalendarEvent"
+   ],
+   "example": "import { useState } from \"react\";\nimport { Card, EventCalendar } from \"@psbailey/tidewater\";\nimport type { CalendarEvent } from \"@psbailey/tidewater\";\n\ntype Card = { id: string; title: string; owner: string; tag: \"bug\" | \"feature\" | \"chore\" };\nconst TAG_TONE = { bug: \"bad\", feature: \"accent\", chore: \"neutral\" } as const;\nconst day = (offset: number, hour = 0, minute = 0) => {\n  const d = new Date();\n  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset, hour, minute);\n};\n\nexport function EventCalendarExample() {\n  const events: CalendarEvent[] = [\n    { id: \"e1\", title: \"Sprint planning\", start: day(0, 10), end: day(0, 11, 30) },\n    { id: \"e2\", title: \"Design review\", start: day(0, 10, 30), end: day(0, 11, 15), tone: \"warn\" },\n    { id: \"e3\", title: \"Release 2.4\", start: day(2, 15), end: day(2, 16), tone: \"ok\" },\n    { id: \"e4\", title: \"Offsite\", start: day(3), end: day(5), allDay: true, tone: \"neutral\" },\n    { id: \"e5\", title: \"Incident review\", start: day(-2, 9), end: day(-2, 10), tone: \"bad\" },\n    { id: \"e6\", title: \"1:1 with Aoife\", start: day(1, 14), end: day(1, 14, 30) },\n    { id: \"e7\", title: \"Standup\", start: day(1, 9), end: day(1, 9, 15) },\n    { id: \"e8\", title: \"Retro\", start: day(1, 16), end: day(1, 17) },\n    { id: \"e9\", title: \"Planning prep\", start: day(1, 11), end: day(1, 12) },\n  ];\n  const [picked, setPicked] = useState<string>(\"Nothing chosen yet.\");\n  return (\n    <div style={{ display: \"grid\", gap: 10 }}>\n      <EventCalendar events={events}\n        onEventClick={(e) => setPicked(`Opened “${e.title}”.`)}\n        onDayClick={(d) => setPicked(`New event on ${d.toLocaleString(\"en-IE\", { dateStyle: \"medium\", timeStyle: d.getHours() ? \"short\" : undefined })}.`)} />\n      <p className=\"tw-sub\" role=\"status\">{picked}</p>\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "EventCalendar",
+     "name": "events",
+     "type": "CalendarEvent[]",
+     "required": true,
+     "default": null,
+     "description": "The events to show."
+    },
+    {
+     "component": "EventCalendar",
+     "name": "date",
+     "type": "Date",
+     "required": false,
+     "default": null,
+     "description": "The day being shown. Leave out to let the calendar keep its own."
+    },
+    {
+     "component": "EventCalendar",
+     "name": "defaultDate",
+     "type": "Date",
+     "required": false,
+     "default": null,
+     "description": ""
+    },
+    {
+     "component": "EventCalendar",
+     "name": "defaultView",
+     "type": "\"month\" | \"week\"",
+     "required": false,
+     "default": "month",
+     "description": ""
+    },
+    {
+     "component": "EventCalendar",
+     "name": "endHour",
+     "type": "number",
+     "required": false,
+     "default": "20",
+     "description": ""
+    },
+    {
+     "component": "EventCalendar",
+     "name": "locale",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "BCP 47 tag, for example en-IE. Defaults to the browser's."
+    },
+    {
+     "component": "EventCalendar",
+     "name": "maxPerDay",
+     "type": "number",
+     "required": false,
+     "default": "3",
+     "description": "Events a month cell shows before \"+N more\"."
+    },
+    {
+     "component": "EventCalendar",
+     "name": "onDateChange",
+     "type": "((date: Date) => void)",
+     "required": false,
+     "default": null,
+     "description": ""
+    },
+    {
+     "component": "EventCalendar",
+     "name": "onDayClick",
+     "type": "((day: Date) => void)",
+     "required": false,
+     "default": null,
+     "description": "Called with a day, or with an hour in the week view."
+    },
+    {
+     "component": "EventCalendar",
+     "name": "onEventClick",
+     "type": "((event: CalendarEvent) => void)",
+     "required": false,
+     "default": null,
+     "description": "Called with the event."
+    },
+    {
+     "component": "EventCalendar",
+     "name": "onViewChange",
+     "type": "((view: \"month\" | \"week\") => void)",
+     "required": false,
+     "default": null,
+     "description": ""
+    },
+    {
+     "component": "EventCalendar",
+     "name": "startHour",
+     "type": "number",
+     "required": false,
+     "default": "7",
+     "description": "First and last hour shown in the week view. Events outside it are clipped."
+    },
+    {
+     "component": "EventCalendar",
+     "name": "view",
+     "type": "\"month\" | \"week\"",
+     "required": false,
+     "default": null,
+     "description": "“month” or “week”."
+    },
+    {
+     "component": "EventCalendar",
+     "name": "weekStartsOn",
+     "type": "0 | 1",
+     "required": false,
+     "default": "1",
+     "description": "1 = Monday (default), 0 = Sunday."
+    }
+   ],
+   "a11y": [
+    "Day numbers are buttons named with the full date. Events are buttons named with their title and time, so they can be reached with Tab and opened with Enter.",
+    "Today is marked with aria-current=“date”. The heading is a live region, so moving to another month is announced."
+   ]
+  },
+  {
+   "name": "Gantt",
+   "group": "Planning",
+   "summary": "Tasks as bars on a timeline, with dependency arrows and a line for today.",
+   "when": "Project plans and release schedules. Drag a bar to move it and drag either end to change its length. Pass onChange to allow edits; without it the chart is read-only. Choose day, week or month scale with the control above the chart. Dependencies are drawn from the end of one task to the start of the next.",
+   "instead": "EventCalendar for single events. Timeline for something that already happened.",
+   "doc": "components/Gantt.md",
+   "imports": [
+    "Card",
+    "Gantt",
+    "GanttTask"
+   ],
+   "example": "import { useState } from \"react\";\nimport { Card, Gantt } from \"@psbailey/tidewater\";\nimport type { GanttTask } from \"@psbailey/tidewater\";\n\ntype Card = { id: string; title: string; owner: string; tag: \"bug\" | \"feature\" | \"chore\" };\nconst TAG_TONE = { bug: \"bad\", feature: \"accent\", chore: \"neutral\" } as const;\nconst day = (offset: number, hour = 0, minute = 0) => {\n  const d = new Date();\n  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset, hour, minute);\n};\n\nexport function GanttExample() {\n  const [tasks, setTasks] = useState<GanttTask[]>([\n    { id: \"design\", name: \"Design\", start: day(-6), end: day(2), progress: 100, tone: \"ok\" },\n    { id: \"build\", name: \"Build the API\", start: day(3), end: day(16), progress: 40, deps: [\"design\"] },\n    { id: \"ui\", name: \"Build the screens\", start: day(5), end: day(19), progress: 20, deps: [\"design\"] },\n    { id: \"test\", name: \"Test and fix\", start: day(20), end: day(27), deps: [\"build\", \"ui\"], tone: \"warn\" },\n    { id: \"launch\", name: \"Launch\", start: day(28), end: day(29), deps: [\"test\"], tone: \"neutral\" },\n  ]);\n  return <Gantt label=\"Project plan\" tasks={tasks} onChange={setTasks} />;\n}",
+   "props": [
+    {
+     "component": "Gantt",
+     "name": "tasks",
+     "type": "GanttTask[]",
+     "required": true,
+     "default": null,
+     "description": "Tasks with start and end dates (the end day is included), progress, deps and tone."
+    },
+    {
+     "component": "Gantt",
+     "name": "defaultZoom",
+     "type": "\"month\" | \"week\" | \"day\"",
+     "required": false,
+     "default": "week",
+     "description": ""
+    },
+    {
+     "component": "Gantt",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "Timeline",
+     "description": "Accessible name of the chart."
+    },
+    {
+     "component": "Gantt",
+     "name": "locale",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "BCP 47 tag, for example en-IE. Defaults to the browser's."
+    },
+    {
+     "component": "Gantt",
+     "name": "onChange",
+     "type": "((tasks: GanttTask[]) => void)",
+     "required": false,
+     "default": null,
+     "description": "Called with the full list after a move or resize."
+    },
+    {
+     "component": "Gantt",
+     "name": "onTaskClick",
+     "type": "((task: GanttTask) => void)",
+     "required": false,
+     "default": null,
+     "description": "Called when a bar is clicked or Enter is pressed on it."
+    },
+    {
+     "component": "Gantt",
+     "name": "onZoomChange",
+     "type": "((zoom: \"month\" | \"week\" | \"day\") => void)",
+     "required": false,
+     "default": null,
+     "description": ""
+    },
+    {
+     "component": "Gantt",
+     "name": "zoom",
+     "type": "\"month\" | \"week\" | \"day\"",
+     "required": false,
+     "default": null,
+     "description": "“day”, “week” or “month”."
+    }
+   ],
+   "a11y": [
+    "Each bar is a button named with the task, its dates, its progress and what it depends on. With onChange set, the left and right arrows move a focused bar by a day, and Shift with the arrows lengthens or shortens it.",
+    "The task names and dates in the left column are plain text, so the plan can be read without the bars."
    ]
   }
  ]

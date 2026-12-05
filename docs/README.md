@@ -134,6 +134,15 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 - [TableViews](components/TableViews.md): Save the current filters, sort, columns, order and widths under a name, and bring them back later.
 - [TableVirtual](components/TableVirtual.md): Thousands of rows without slowdown: only the rows in view are drawn.
 
+## Planning
+
+- [KanbanBoard](components/KanbanBoard.md): Columns of cards that move between columns by drag or keyboard.
+- [SortableList](components/SortableList.md): A list people put in order by dragging rows or with the keyboard.
+- [Checklist](components/Checklist.md): A “Get started” panel with a progress bar and steps to tick off.
+- [Tour](components/Tour.md): A guided tour: a card that points at one element at a time and dims the page.
+- [EventCalendar](components/EventCalendar.md): Events in a month grid or a week with an hour scale.
+- [Gantt](components/Gantt.md): Tasks as bars on a timeline, with dependency arrows and a line for today.
+
 ## Data sets
 
 - [Countries](components/Countries.md): Every ISO country as select options, with names in the user's language and flags.

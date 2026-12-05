@@ -40,6 +40,7 @@ import { ThemeProvider } from "@psbailey/tidewater";
    - `virtual` (with `height`, `rowHeight`) for thousands of rows. It ignores `pageSize` and `expandable`, so don't combine them.
    - Group subtotals cover the whole group, including rows on other pages. Don't use `groupBy` with `pageSize` unless repeated group headers are acceptable.
    - Saved setups: put everything that defines the view (sorts, hidden columns, order, widths, search) in one object, pass it to `<SavedViews current={…} onApply={…} {...useSavedViews("key")} />`, and apply it back to the table props.
+10. **Boards and planning:** `KanbanBoard` and `SortableList` are controlled: keep the data in state and set it from `onChange`. Give every item a stable `itemKey` and a text `itemLabel`. Mouse drag does not work on touch, so add a "Move to…" menu using `moveCard` if phones matter. `Tour` targets are CSS selectors; save "seen" with `useLocalStorage`. `Gantt` end dates are inclusive and must be midnight dates; it is read-only unless `onChange` is passed.
 10. **Maps are separate imports** so apps only load what they use:
    - `import world from "@psbailey/tidewater/maps/world"` for `<WorldMap variant="filled" shapes={world} />` (dot maps need nothing);
    - `import ie from "@psbailey/tidewater/maps/IE"` for `CountryMap`;

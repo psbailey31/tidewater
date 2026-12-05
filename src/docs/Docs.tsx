@@ -14,6 +14,7 @@ import { DashboardGridExample } from "./examples/dashboard";
 import { TableExample } from "./examples/data";
 import { CodeBlockExample, ColumnToggleExample, DescriptionListExample, TableToolbarExample, TimelineExample, VirtualTableExample } from "./examples/data2";
 import { TableCardsAndExportExample, TableExpandableExample, TableInlineEditExample } from "./examples/data3";
+import { ChecklistExample, EventCalendarExample, GanttExample, KanbanBoardExample, SortableListExample, TourExample } from "./examples/planning";
 import { TableBulkActionsExample, TableColumnsExample, TableGroupsExample, TableMultiSortExample, TableViewsExample, TableVirtualExample } from "./examples/tables";
 import { CountryMapExample, IllustrationExample, MapDrillDownExample, RegionMapExample } from "./examples/datasets";
 import { DateRangePickerExample, InputGroupExample, OtpInputExample, PasswordInputExample, TimeInputExample } from "./examples/inputs2";
@@ -347,6 +348,15 @@ export function Docs() {
         <Ex label="TableBulkActions" wide><TableBulkActionsExample /></Ex>
         <Ex label="TableViews" wide><TableViewsExample /></Ex>
         <Ex label="TableVirtual" wide><TableVirtualExample /></Ex>
+      </Section>
+
+      <Section id="planning" title="Boards and planning" desc="KanbanBoard, SortableList, Checklist, Tour, EventCalendar, Gantt.">
+        <Ex label="KanbanBoard" wide><KanbanBoardExample /></Ex>
+        <Ex label="SortableList"><SortableListExample /></Ex>
+        <Ex label="Checklist"><ChecklistExample /></Ex>
+        <Ex label="Tour" wide><TourExample /></Ex>
+        <Ex label="EventCalendar" wide><EventCalendarExample /></Ex>
+        <Ex label="Gantt" wide><GanttExample /></Ex>
       </Section>
 
       <Section id="patterns" title="Patterns" desc="Feed and PageTitle, for activity lists and page headers.">

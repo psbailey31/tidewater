@@ -26,7 +26,7 @@ export function StringsExample() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 58 more ...; resize: string; }>` | – | Partial<Strings>. Only the keys you pass change; the rest fall back to the parent or to English. |
+| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 90 more ...; dependsOn: (names: string) => string; }>` | – | Partial<Strings>. Only the keys you pass change; the rest fall back to the parent or to English. |
 
 ## Hook
 

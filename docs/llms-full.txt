@@ -40,6 +40,7 @@ import { ThemeProvider } from "@psbailey/tidewater";
    - `virtual` (with `height`, `rowHeight`) for thousands of rows. It ignores `pageSize` and `expandable`, so don't combine them.
    - Group subtotals cover the whole group, including rows on other pages. Don't use `groupBy` with `pageSize` unless repeated group headers are acceptable.
    - Saved setups: put everything that defines the view (sorts, hidden columns, order, widths, search) in one object, pass it to `<SavedViews current={…} onApply={…} {...useSavedViews("key")} />`, and apply it back to the table props.
+10. **Boards and planning:** `KanbanBoard` and `SortableList` are controlled: keep the data in state and set it from `onChange`. Give every item a stable `itemKey` and a text `itemLabel`. Mouse drag does not work on touch, so add a "Move to…" menu using `moveCard` if phones matter. `Tour` targets are CSS selectors; save "seen" with `useLocalStorage`. `Gantt` end dates are inclusive and must be midnight dates; it is read-only unless `onChange` is passed.
 10. **Maps are separate imports** so apps only load what they use:
    - `import world from "@psbailey/tidewater/maps/world"` for `<WorldMap variant="filled" shapes={world} />` (dot maps need nothing);
    - `import ie from "@psbailey/tidewater/maps/IE"` for `CountryMap`;
@@ -134,7 +135,7 @@ function ThemeSwitch() {
 | `font` | `string` | – | CSS font-family for body text, such as `"Atkinson Hyperlegible", system-ui, sans-serif`. Load the font yourself. |
 | `fullHeight` | `boolean` | – | Makes the wrapper at least the viewport height. |
 | `radius` | `"none" \| "small" \| "medium" \| "large"` | `medium` | Scales every corner radius together. |
-| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 58 more ...; resize: string; }>` | – | Replaces some or all of the kit's interface text, for translation or rewording. |
+| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 90 more ...; dependsOn: (names: string) => string; }>` | – | Replaces some or all of the kit's interface text, for translation or rewording. |
 | `style` | `CSSProperties` | – | Inline styles for the wrapper. |
 | `theme` | `ThemeName \| "system"` | `dusk` | dusk (dark), sand (light) or system. |
 
@@ -2611,7 +2612,7 @@ export function StringsExample() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 58 more ...; resize: string; }>` | – | Partial<Strings>. Only the keys you pass change; the rest fall back to the parent or to English. |
+| `strings` | `Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 90 more ...; dependsOn: (names: string) => string; }>` | – | Partial<Strings>. Only the keys you pass change; the rest fall back to the parent or to English. |
 
 ## Hook
 
@@ -6978,3 +6979,376 @@ export function TableVirtualExample() {
 ## Keyboard and accessibility
 
 - The scrolling area is a focusable region named “Table, N rows”. Rows carry aria-rowindex, so screen readers announce their real position.
+
+
+---
+
+# KanbanBoard
+
+Columns of cards that move between columns by drag or keyboard.
+
+**Use it for:** Work that moves through stages: tasks, tickets, leads, approvals. The board is controlled: keep the columns in state and pass the new ones from onChange. A column with a limit refuses cards once it is full.
+
+**Use something else:** SortableList for one list in a set order. DataTable when people need to sort and filter many rows.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { Badge, Card, KanbanBoard } from "@psbailey/tidewater";
+import type { KanbanColumn } from "@psbailey/tidewater";
+
+type Card = { id: string; title: string; owner: string; tag: "bug" | "feature" | "chore" };
+const TAG_TONE = { bug: "bad", feature: "accent", chore: "neutral" } as const;
+const day = (offset: number, hour = 0, minute = 0) => {
+  const d = new Date();
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset, hour, minute);
+};
+
+export function KanbanBoardExample() {
+  const [columns, setColumns] = useState<KanbanColumn<Card>[]>([
+    { id: "todo", title: "To do", items: [
+      { id: "c1", title: "Fix the export that drops the last row", owner: "Aoife", tag: "bug" },
+      { id: "c2", title: "Saved filters for the orders table", owner: "Cian", tag: "feature" },
+      { id: "c3", title: "Remove unused icons", owner: "Niamh", tag: "chore" },
+    ] },
+    { id: "doing", title: "In progress", limit: 2, items: [
+      { id: "c4", title: "Dark mode for the invoice PDF", owner: "Oisín", tag: "feature" },
+    ] },
+    { id: "done", title: "Done", items: [
+      { id: "c5", title: "Upgrade the build image", owner: "Saoirse", tag: "chore" },
+    ] },
+  ]);
+  return (
+    <KanbanBoard label="Sprint board" columns={columns} onChange={setColumns}
+      itemKey={(c) => c.id} itemLabel={(c) => c.title}
+      renderCard={(c) => (
+        <div style={{ display: "grid", gap: 6 }}>
+          <span>{c.title}</span>
+          <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <Badge tone={TAG_TONE[c.tag]}>{c.tag}</Badge>
+            <span className="tw-sub">{c.owner}</span>
+          </span>
+        </div>
+      )} />
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `columns` (required) | `KanbanColumn<T>[]` | – | The columns, each with its cards in order. |
+| `itemKey` (required) | `(item: T) => string` | – | A stable unique id for a card. |
+| `itemLabel` (required) | `(item: T) => string` | – | Plain-text card name, for accessible names and announcements. |
+| `onChange` (required) | `(columns: KanbanColumn<T>[]) => void` | – | Called with the new columns after every move. |
+| `renderCard` (required) | `(item: T) => ReactNode` | – | The card's content. |
+| `empty` | `ReactNode` | – | Shown in a column with no cards. |
+| `label` | `string` | `Board` | Accessible name of the board. |
+
+## Hook
+
+```ts
+moveCard(columns, itemKey, key, { col, index }) → columns
+
+The function the board uses. Call it from a “Move to…” menu or a keyboard shortcut of your own.
+```
+
+## Keyboard and accessibility
+
+- Focus a card and press Space to pick it up. Arrow keys move it (up and down in a column, left and right between columns), Space drops it, Esc puts it back.
+- Each step is announced in a live region, for example “Fix export moved to Done, position 2 of 3”.
+- Mouse drag uses the browser's drag and drop, which does not work on touch screens. Offer a “Move to…” menu on the card if touch matters.
+
+
+---
+
+# SortableList
+
+A list people put in order by dragging rows or with the keyboard.
+
+**Use it for:** Priorities, pinned items, steps in a flow, anything where the order is the point. Controlled: pass items and onChange.
+
+**Use something else:** KanbanBoard when items also move between groups.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { SortableList } from "@psbailey/tidewater";
+
+export function SortableListExample() {
+  const [items, setItems] = useState([
+    { id: "a", name: "Payments outage runbook", note: "Updated Tuesday" },
+    { id: "b", name: "Onboarding checklist", note: "Updated last week" },
+    { id: "c", name: "Quarter-end close", note: "Updated today" },
+    { id: "d", name: "Vendor review", note: "Updated in March" },
+  ]);
+  return (
+    <div style={{ maxWidth: 420 }}>
+      <SortableList label="Pinned pages" items={items} onChange={setItems}
+        itemKey={(i) => i.id} itemLabel={(i) => i.name}
+        renderItem={(i, index) => (
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+            <span>{index + 1}. {i.name}</span>
+            <span className="tw-sub">{i.note}</span>
+          </div>
+        )} />
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `itemKey` (required) | `(item: T) => string` | – | A stable unique id for an item. |
+| `itemLabel` (required) | `(item: T) => string` | – | Plain-text name of an item, for the grip's accessible name and for announcements. |
+| `items` (required) | `T[]` | – | The entries to show. |
+| `onChange` (required) | `(items: T[]) => void` | – | Called with the new value. |
+| `renderItem` (required) | `(item: T, index: number) => ReactNode` | – | The row's content. The grip is added for you. |
+| `className` | `string` | – | Extra class names. |
+| `label` | `string` | `List` | Accessible name of the list. |
+
+## Hook
+
+```ts
+reorderList(list, from, to) → list
+
+A copy of the list with one item moved. Use it in your own handlers.
+```
+
+## Keyboard and accessibility
+
+- Each row has a grip. Focus it, press Space to pick the row up, use the up and down arrows to move it, Space to drop, Esc to cancel. Moves are announced.
+
+
+---
+
+# Checklist
+
+A “Get started” panel with a progress bar and steps to tick off.
+
+**Use it for:** First-run setup and onboarding. Pass onToggle to let people tick steps themselves. Leave it out when steps complete on their own, and the list becomes read-only with “done” or “to do” read out for each step. A step's action button hides once it is done.
+
+**Use something else:** Stepper when the steps must be done in order, one per screen.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { Button, Checklist } from "@psbailey/tidewater";
+import type { ChecklistItem } from "@psbailey/tidewater";
+
+export function ChecklistExample() {
+  const [items, setItems] = useState<ChecklistItem[]>([
+    { id: "profile", label: "Add your company details", description: "Name, address and VAT number.", done: true },
+    { id: "team", label: "Invite your team", description: "People you invite can see the dashboard.", done: false, action: <Button size="sm">Invite</Button> },
+    { id: "source", label: "Connect a data source", description: "Orders, payments or a CSV file.", done: false, action: <Button size="sm">Connect</Button> },
+    { id: "alert", label: "Set up one alert", done: false },
+  ]);
+  return (
+    <Checklist title="Get started" items={items} doneMessage="You are all set. Nice work."
+      onToggle={(id, done) => setItems((list) => list.map((i) => (i.id === id ? { ...i, done } : i)))} />
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `items` (required) | `ChecklistItem[]` | – | The entries to show. |
+| `defaultOpen` | `boolean` | `true` | Ids that start open. |
+| `doneMessage` | `ReactNode` | – | Shown in place of the list when every step is done. |
+| `onDismiss` | `(() => void)` | – | Adds a close button. Hide the panel yourself and remember that it was dismissed. |
+| `onToggle` | `((id: string, done: boolean) => void)` | – |  |
+| `title` | `ReactNode` | `Get started` | Heading text. |
+
+## Keyboard and accessibility
+
+- Steps are real checkboxes when onToggle is set. The progress bar has a value and a name. The panel header button says whether it expands or collapses.
+
+
+---
+
+# Tour
+
+A guided tour: a card that points at one element at a time and dims the page.
+
+**Use it for:** Showing a new interface to someone for the first time. Each step names a CSS selector or a function that returns the element. A step with no target, or one that matches nothing, is shown in the middle of the page. Remember that the tour was seen, for example with useLocalStorage, so it does not start again.
+
+**Use something else:** Tooltip for one hint. Checklist for a to-do list of setup tasks.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { Button, Input, Tour, useLocalStorage } from "@psbailey/tidewater";
+import type { TourStep } from "@psbailey/tidewater";
+
+export function TourExample() {
+  const [open, setOpen] = useState(false);
+  const [seen, setSeen] = useLocalStorage("tour-demo-seen", false);
+  const steps: TourStep[] = [
+    { target: "#tour-search", title: "Search everything", body: "Find an order, a customer or a report from one place." },
+    { target: "#tour-new", title: "Create something", body: "New orders, invoices and reports start here.", placement: "top" },
+    { title: "That is it", body: "You can run this tour again from the Help menu." },
+  ];
+  return (
+    <div style={{ display: "grid", gap: 14 }}>
+      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+        <Input id="tour-search" aria-label="Search" placeholder="Search…" style={{ maxWidth: 220 }} />
+        <Button id="tour-new" variant="primary">New order</Button>
+        <Button onClick={() => setOpen(true)}>{seen ? "Replay the tour" : "Start the tour"}</Button>
+      </div>
+      <Tour steps={steps} open={open} onClose={() => { setOpen(false); setSeen(true); }} />
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `onClose` (required) | `(reason: "finish" \| "skip") => void` | – | Called with “finish” or “skip”. |
+| `open` (required) | `boolean` | – | Whether the tour is showing. |
+| `steps` (required) | `TourStep[]` | – | The stops: target, title, body, placement. |
+| `onStepChange` | `((step: number) => void)` | – | Called when Back or Next changes the step. |
+| `step` | `number` | – | Controls the current step (0-based). |
+
+## Keyboard and accessibility
+
+- The card is a modal dialog: focus moves into it, Tab stays inside, and Esc skips the tour. Focus returns to where it was when the tour closes. Each step's title is read out as it appears.
+- The dimming and highlight are decoration. Everything a step says is in the card's text.
+
+
+---
+
+# EventCalendar
+
+Events in a month grid or a week with an hour scale.
+
+**Use it for:** Schedules, rotas, bookings, release dates. Events are buttons that call onEventClick. Overlapping events share the width of their hour. All-day and multi-day events sit in a row above the hours in the week view, and across the days of the month. “+N more” in a crowded day opens that week.
+
+**Use something else:** Calendar or DatePicker to choose a date. Timeline for a log of what happened.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { Card, EventCalendar } from "@psbailey/tidewater";
+import type { CalendarEvent } from "@psbailey/tidewater";
+
+type Card = { id: string; title: string; owner: string; tag: "bug" | "feature" | "chore" };
+const TAG_TONE = { bug: "bad", feature: "accent", chore: "neutral" } as const;
+const day = (offset: number, hour = 0, minute = 0) => {
+  const d = new Date();
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset, hour, minute);
+};
+
+export function EventCalendarExample() {
+  const events: CalendarEvent[] = [
+    { id: "e1", title: "Sprint planning", start: day(0, 10), end: day(0, 11, 30) },
+    { id: "e2", title: "Design review", start: day(0, 10, 30), end: day(0, 11, 15), tone: "warn" },
+    { id: "e3", title: "Release 2.4", start: day(2, 15), end: day(2, 16), tone: "ok" },
+    { id: "e4", title: "Offsite", start: day(3), end: day(5), allDay: true, tone: "neutral" },
+    { id: "e5", title: "Incident review", start: day(-2, 9), end: day(-2, 10), tone: "bad" },
+    { id: "e6", title: "1:1 with Aoife", start: day(1, 14), end: day(1, 14, 30) },
+    { id: "e7", title: "Standup", start: day(1, 9), end: day(1, 9, 15) },
+    { id: "e8", title: "Retro", start: day(1, 16), end: day(1, 17) },
+    { id: "e9", title: "Planning prep", start: day(1, 11), end: day(1, 12) },
+  ];
+  const [picked, setPicked] = useState<string>("Nothing chosen yet.");
+  return (
+    <div style={{ display: "grid", gap: 10 }}>
+      <EventCalendar events={events}
+        onEventClick={(e) => setPicked(`Opened “${e.title}”.`)}
+        onDayClick={(d) => setPicked(`New event on ${d.toLocaleString("en-IE", { dateStyle: "medium", timeStyle: d.getHours() ? "short" : undefined })}.`)} />
+      <p className="tw-sub" role="status">{picked}</p>
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `events` (required) | `CalendarEvent[]` | – | The events to show. |
+| `date` | `Date` | – | The day being shown. Leave out to let the calendar keep its own. |
+| `defaultDate` | `Date` | – |  |
+| `defaultView` | `"month" \| "week"` | `month` |  |
+| `endHour` | `number` | `20` |  |
+| `locale` | `string` | – | BCP 47 tag, for example en-IE. Defaults to the browser's. |
+| `maxPerDay` | `number` | `3` | Events a month cell shows before "+N more". |
+| `onDateChange` | `((date: Date) => void)` | – |  |
+| `onDayClick` | `((day: Date) => void)` | – | Called with a day, or with an hour in the week view. |
+| `onEventClick` | `((event: CalendarEvent) => void)` | – | Called with the event. |
+| `onViewChange` | `((view: "month" \| "week") => void)` | – |  |
+| `startHour` | `number` | `7` | First and last hour shown in the week view. Events outside it are clipped. |
+| `view` | `"month" \| "week"` | – | “month” or “week”. |
+| `weekStartsOn` | `0 \| 1` | `1` | 1 = Monday (default), 0 = Sunday. |
+
+## Keyboard and accessibility
+
+- Day numbers are buttons named with the full date. Events are buttons named with their title and time, so they can be reached with Tab and opened with Enter.
+- Today is marked with aria-current=“date”. The heading is a live region, so moving to another month is announced.
+
+
+---
+
+# Gantt
+
+Tasks as bars on a timeline, with dependency arrows and a line for today.
+
+**Use it for:** Project plans and release schedules. Drag a bar to move it and drag either end to change its length. Pass onChange to allow edits; without it the chart is read-only. Choose day, week or month scale with the control above the chart. Dependencies are drawn from the end of one task to the start of the next.
+
+**Use something else:** EventCalendar for single events. Timeline for something that already happened.
+
+## Example
+
+```tsx
+import { useState } from "react";
+import { Card, Gantt } from "@psbailey/tidewater";
+import type { GanttTask } from "@psbailey/tidewater";
+
+type Card = { id: string; title: string; owner: string; tag: "bug" | "feature" | "chore" };
+const TAG_TONE = { bug: "bad", feature: "accent", chore: "neutral" } as const;
+const day = (offset: number, hour = 0, minute = 0) => {
+  const d = new Date();
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset, hour, minute);
+};
+
+export function GanttExample() {
+  const [tasks, setTasks] = useState<GanttTask[]>([
+    { id: "design", name: "Design", start: day(-6), end: day(2), progress: 100, tone: "ok" },
+    { id: "build", name: "Build the API", start: day(3), end: day(16), progress: 40, deps: ["design"] },
+    { id: "ui", name: "Build the screens", start: day(5), end: day(19), progress: 20, deps: ["design"] },
+    { id: "test", name: "Test and fix", start: day(20), end: day(27), deps: ["build", "ui"], tone: "warn" },
+    { id: "launch", name: "Launch", start: day(28), end: day(29), deps: ["test"], tone: "neutral" },
+  ]);
+  return <Gantt label="Project plan" tasks={tasks} onChange={setTasks} />;
+}
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `tasks` (required) | `GanttTask[]` | – | Tasks with start and end dates (the end day is included), progress, deps and tone. |
+| `defaultZoom` | `"month" \| "week" \| "day"` | `week` |  |
+| `label` | `string` | `Timeline` | Accessible name of the chart. |
+| `locale` | `string` | – | BCP 47 tag, for example en-IE. Defaults to the browser's. |
+| `onChange` | `((tasks: GanttTask[]) => void)` | – | Called with the full list after a move or resize. |
+| `onTaskClick` | `((task: GanttTask) => void)` | – | Called when a bar is clicked or Enter is pressed on it. |
+| `onZoomChange` | `((zoom: "month" \| "week" \| "day") => void)` | – |  |
+| `zoom` | `"month" \| "week" \| "day"` | – | “day”, “week” or “month”. |
+
+## Keyboard and accessibility
+
+- Each bar is a button named with the task, its dates, its progress and what it depends on. With onChange set, the left and right arrows move a focused bar by a day, and Shift with the arrows lengthens or shortens it.
+- The task names and dates in the left column are plain text, so the plan can be read without the bars.

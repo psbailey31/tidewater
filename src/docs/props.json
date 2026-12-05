@@ -76,6 +76,169 @@
       }
     ]
   },
+  "reorderList": {
+    "description": "Moves `from` to position `to` in a copy of the list. Use it to build your own reorder handlers.",
+    "props": []
+  },
+  "moveCard": {
+    "description": "Returns the columns with the card with this key taken out and put at `to`. Returns the input when the card is not found.",
+    "props": []
+  },
+  "KanbanBoard": {
+    "description": "Columns of cards that move between columns by drag and drop or by keyboard.\nKeyboard: focus a card, press Space to pick it up, move it with the arrow keys\n(up and down inside a column, left and right between columns), Space to drop, Esc to put it back.\nEvery step is announced to screen readers. The board is controlled: it calls `onChange` with the new columns.\nMouse drag uses the browser's drag and drop, which does not work on touch screens; the keyboard route\nand your own \"Move to…\" menu are the way there.",
+    "props": [
+      {
+        "name": "columns",
+        "type": "KanbanColumn<T>[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "itemKey",
+        "type": "(item: T) => string",
+        "required": true,
+        "default": null,
+        "description": "A stable unique id for a card."
+      },
+      {
+        "name": "itemLabel",
+        "type": "(item: T) => string",
+        "required": true,
+        "default": null,
+        "description": "Plain-text name of a card, used for its accessible name and for announcements."
+      },
+      {
+        "name": "onChange",
+        "type": "(columns: KanbanColumn<T>[]) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "renderCard",
+        "type": "(item: T) => ReactNode",
+        "required": true,
+        "default": null,
+        "description": "The card's content."
+      },
+      {
+        "name": "empty",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": "Shown in a column with no cards."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Board",
+        "description": "Accessible name of the board."
+      }
+    ]
+  },
+  "SortableList": {
+    "description": "A list people can put in order by dragging a row or by keyboard: focus the grip, press Space,\nmove with the up and down arrows, Space to drop, Esc to cancel. Controlled: it calls `onChange` with the new order.",
+    "props": [
+      {
+        "name": "itemKey",
+        "type": "(item: T) => string",
+        "required": true,
+        "default": null,
+        "description": "A stable unique id for an item."
+      },
+      {
+        "name": "itemLabel",
+        "type": "(item: T) => string",
+        "required": true,
+        "default": null,
+        "description": "Plain-text name of an item, for the grip's accessible name and for announcements."
+      },
+      {
+        "name": "items",
+        "type": "T[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(items: T[]) => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "renderItem",
+        "type": "(item: T, index: number) => ReactNode",
+        "required": true,
+        "default": null,
+        "description": "The row's content. The grip is added for you."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "List",
+        "description": "Accessible name of the list."
+      }
+    ]
+  },
+  "Checklist": {
+    "description": "A \"Get started\" panel: a title, progress bar and a list of steps people tick off.\nControlled: `onToggle` is called with the step id and the new state. Leave `onToggle` out when steps complete by themselves.\nIt collapses to its header, and `onDismiss` adds a close button.",
+    "props": [
+      {
+        "name": "items",
+        "type": "ChecklistItem[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": ""
+      },
+      {
+        "name": "doneMessage",
+        "type": "ReactNode",
+        "required": false,
+        "default": null,
+        "description": "Shown in place of the list when every step is done."
+      },
+      {
+        "name": "onDismiss",
+        "type": "(() => void)",
+        "required": false,
+        "default": null,
+        "description": "Adds a close button. Hide the panel yourself and remember that it was dismissed."
+      },
+      {
+        "name": "onToggle",
+        "type": "((id: string, done: boolean) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "default": "Get started",
+        "description": ""
+      }
+    ]
+  },
   "rangeFromPreset": {
     "description": "The range a preset covers, ending now (or at `now`).",
     "props": []
@@ -5777,12 +5940,176 @@
       }
     ]
   },
+  "EventCalendar": {
+    "description": "A calendar of events in a month grid or a week with an hour scale. Events are buttons, so they can be\nfocused and opened with the keyboard. It is controlled by `date` and `view` when you pass them, and keeps its own state otherwise.\nClicking an empty day calls `onDayClick`; \"+N more\" in the month view opens that week.",
+    "props": [
+      {
+        "name": "events",
+        "type": "CalendarEvent[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "date",
+        "type": "Date",
+        "required": false,
+        "default": null,
+        "description": "The day being shown (the month or week containing it)."
+      },
+      {
+        "name": "defaultDate",
+        "type": "Date",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "defaultView",
+        "type": "\"month\" | \"week\"",
+        "required": false,
+        "default": "month",
+        "description": ""
+      },
+      {
+        "name": "endHour",
+        "type": "number",
+        "required": false,
+        "default": "20",
+        "description": ""
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "maxPerDay",
+        "type": "number",
+        "required": false,
+        "default": "3",
+        "description": "Events a month cell shows before \"+N more\"."
+      },
+      {
+        "name": "onDateChange",
+        "type": "((date: Date) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onDayClick",
+        "type": "((day: Date) => void)",
+        "required": false,
+        "default": null,
+        "description": "Called with a day (at midnight) when someone clicks its number or an empty part of it. In the week view an empty hour passes that hour."
+      },
+      {
+        "name": "onEventClick",
+        "type": "((event: CalendarEvent) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onViewChange",
+        "type": "((view: \"month\" | \"week\") => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "startHour",
+        "type": "number",
+        "required": false,
+        "default": "7",
+        "description": "First and last hour shown in the week view. Events outside it are clipped."
+      },
+      {
+        "name": "view",
+        "type": "\"month\" | \"week\"",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "weekStartsOn",
+        "type": "0 | 1",
+        "required": false,
+        "default": "1",
+        "description": "1 = Monday (default), 0 = Sunday."
+      }
+    ]
+  },
+  "Gantt": {
+    "description": "Tasks as bars on a timeline, with dependency arrows and a line for today.\nDrag a bar to move it and drag its ends to change its length, or use the keyboard:\nfocus a bar, then the left and right arrows move it by a day and Shift with the arrows moves its end.\nControlled: it calls `onChange` with the full updated list. Leave `onChange` out for a read-only chart.",
+    "props": [
+      {
+        "name": "tasks",
+        "type": "GanttTask[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "defaultZoom",
+        "type": "\"month\" | \"week\" | \"day\"",
+        "required": false,
+        "default": "week",
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Timeline",
+        "description": "Accessible name of the chart."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "((tasks: GanttTask[]) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onTaskClick",
+        "type": "((task: GanttTask) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onZoomChange",
+        "type": "((zoom: \"month\" | \"week\" | \"day\") => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "zoom",
+        "type": "\"month\" | \"week\" | \"day\"",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
   "StringsProvider": {
     "description": "Overrides some or all strings for everything inside. Nested providers merge with their parent.",
     "props": [
       {
         "name": "strings",
-        "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 58 more ...; resize: string; }>",
+        "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 90 more ...; dependsOn: (names: string) => string; }>",
         "required": false,
         "default": null,
         "description": ""
@@ -5838,6 +6165,26 @@
     "props": []
   },
   "deleteView": {
+    "description": "",
+    "props": []
+  },
+  "cancelledMove": {
+    "description": "",
+    "props": []
+  },
+  "dragHandle": {
+    "description": "",
+    "props": []
+  },
+  "moreEvents": {
+    "description": "",
+    "props": []
+  },
+  "newEventOn": {
+    "description": "",
+    "props": []
+  },
+  "dependsOn": {
     "description": "",
     "props": []
   },
@@ -5969,7 +6316,7 @@
       },
       {
         "name": "strings",
-        "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 58 more ...; resize: string; }>",
+        "type": "Partial<{ select: string; add: string; pickDate: string; pickRange: string; pickTime: string; noMatches: string; noMatchesFor: (q: string) => string; clear: string; clearSearch: string; clearDate: string; ... 90 more ...; dependsOn: (names: string) => string; }>",
         "required": false,
         "default": null,
         "description": "Replaces some or all of the kit's interface text, for translation or rewording."
@@ -6063,6 +6410,46 @@
   "THEME_FONTS": {
     "description": "Typefaces the builder offers. `google` is the Google Fonts family name, used when loadFonts is on.",
     "props": []
+  },
+  "Tour": {
+    "description": "A guided tour: a card that points at one element at a time and dims the rest of the page.\n`open` shows it. Back, Next and Finish move through `steps`; Esc or Skip calls `onClose(\"skip\")`\nand Finish calls `onClose(\"finish\")`. Remember that the tour was seen (for example with `useLocalStorage`)\nso it does not start again.",
+    "props": [
+      {
+        "name": "onClose",
+        "type": "(reason: \"finish\" | \"skip\") => void",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "steps",
+        "type": "TourStep[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onStepChange",
+        "type": "((step: number) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "required": false,
+        "default": null,
+        "description": "Controls the current step (0-based). Leave it out and the tour keeps its own count."
+      }
+    ]
   },
   "WorldMap": {
     "description": "A map of the world, dotted (default) or filled with real outlines. Colour countries three ways, which combine:\n`colors` per country wins, then `groups` (named sets, each its own colour, with a legend), then `values` (shaded by amount).",
