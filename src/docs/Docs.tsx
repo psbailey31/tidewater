@@ -9,6 +9,19 @@ import {
   Accordion, Calendar, Combobox, DatePicker, FileDrop, Icon, iconNames, MultiSelect, NumberInput, ToggleGroup,
 } from "../lib";
 import type { DataColumn, DateRange, Option } from "../lib";
+import { NavbarExample, NotificationCenterExample, UndoToastExample } from "./examples/app";
+import { DashboardGridExample } from "./examples/dashboard";
+import { TableExample } from "./examples/data";
+import { CodeBlockExample, ColumnToggleExample, DescriptionListExample, TableToolbarExample, TimelineExample, VirtualTableExample } from "./examples/data2";
+import { TableCardsAndExportExample, TableExpandableExample, TableInlineEditExample } from "./examples/data3";
+import { CountryMapExample, IllustrationExample, MapDrillDownExample, RegionMapExample } from "./examples/datasets";
+import { DateRangePickerExample, InputGroupExample, OtpInputExample, PasswordInputExample, TimeInputExample } from "./examples/inputs2";
+import { AppShellExample, BottomTabsExample, ConfirmExample, ContextMenuExample, HoverCardExample, SplitPaneExample, StackExample, TopBarExample } from "./examples/layout";
+import { ChartGroupExample, FreshnessExample } from "./examples/live";
+import { CountryRouteExample, DistancesExample, MapBubblesExample, MapRoutesExample } from "./examples/mapwork";
+import { MediaPlayerExample, MediaPlaylistExample } from "./examples/media";
+import { DropdownExample, SidebarExample } from "./examples/navigation";
+import { CityLookupExample, DayNightMapExample, WorldClockExample } from "./examples/places";
 import { WorldMapExample } from "./examples/datasets";
 import { CalendarHeatmapExample, GaugeExample, MeterExample, MultiLineChartExample, StackedAreaChartExample, StackedBarChartExample } from "./examples/charts2";
 import { FunnelChartExample, SankeyChartExample } from "./examples/charts3";
@@ -44,7 +57,7 @@ const Ex = ({ label, children, wide }: { label: string; children: ReactNode; wid
 export const DOC_SECTIONS = [
   ["foundations", "Foundations"], ["icons", "Icons"], ["buttons", "Buttons"], ["forms", "Form controls"], ["pickers", "Pickers"], ["display", "Status and display"],
   ["feedback", "Feedback and loading"], ["navigation", "Navigation"], ["overlays", "Overlays"], ["data", "Data"],
-  ["patterns", "Patterns"], ["charts", "Charts"],
+  ["patterns", "Patterns"], ["charts", "Charts"], ["layout", "Layout"], ["maps", "Maps"],
 ] as const;
 
 type Row = { id: string; name: string; owner: string; runs: number; status: "done" | "failed" | "running" | "queued" };
@@ -184,6 +197,9 @@ export function Docs() {
             <ChoiceCard title="Webhook" text="Runs when Stripe sends an event" selected={choice === "b"} onSelect={() => setChoice("b")} />
           </div>
         </Ex>
+        <Ex label="InputGroup"><InputGroupExample /></Ex>
+        <Ex label="PasswordInput"><PasswordInputExample /></Ex>
+        <Ex label="OtpInput"><OtpInputExample /></Ex>
       </Section>
 
       <Section id="pickers" title="Pickers" desc="Combobox, MultiSelect, DatePicker, Calendar, NumberInput, ToggleGroup, Accordion, FileDrop.">
@@ -217,6 +233,8 @@ export function Docs() {
             { id: "alerts", title: "Alerts", content: "Slack #finance-ops when a run fails or is 3× slower than its median." },
           ]} />
         </Ex>
+        <Ex label="DateRangePicker"><DateRangePickerExample /></Ex>
+        <Ex label="TimeInput"><TimeInputExample /></Ex>
       </Section>
 
       <Section id="display" title="Status and display" desc="Badge, StatusChip, Tag, Avatar, AvatarGroup, Kbd, Divider, Card, StatTile, RunBars.">
@@ -236,6 +254,10 @@ export function Docs() {
             <Card variant="raised" title="Raised">Only for panels that float over others.</Card>
           </div>
         </Ex>
+        <Ex label="Illustration" wide><IllustrationExample /></Ex>
+        <Ex label="WorldClock" wide><WorldClockExample /></Ex>
+        <Ex label="MediaPlayer" wide><MediaPlayerExample /></Ex>
+        <Ex label="MediaPlaylist" wide><MediaPlaylistExample /></Ex>
       </Section>
 
       <Section id="feedback" title="Feedback and loading" desc="Banner, toast, Progress, Spinner, Skeleton, EmptyState, ErrorState, Tooltip.">
@@ -257,6 +279,9 @@ export function Docs() {
         </Ex>
         <Ex label="EmptyState"><EmptyState title="No runs yet" hint="Runs appear once a workflow fires." /></Ex>
         <Ex label="ErrorState"><ErrorState detail="NetSuite did not answer within 30 seconds." onRetry={() => toast("Retrying")} /></Ex>
+        <Ex label="NotificationCenter"><NotificationCenterExample /></Ex>
+        <Ex label="UndoToast"><UndoToastExample /></Ex>
+        <Ex label="Freshness"><FreshnessExample /></Ex>
       </Section>
 
       <Section id="navigation" title="Navigation" desc="Tabs, Breadcrumb, Pagination, Stepper, Tree, Filter. Sidebar, NavGroup and NavItem are shown in the app shell on the left.">
@@ -272,6 +297,9 @@ export function Docs() {
           ]} />
         </Ex>
         <Ex label="Filter"><div className="row"><Filter label="Folder" value="All folders" onChange={() => {}} options={["All folders", "Finance"]} /><Filter label="Owner" value="Any owner" onChange={() => {}} options={["Any owner", "Dana Kim"]} /></div></Ex>
+        <Ex label="Sidebar"><SidebarExample /></Ex>
+        <Ex label="Dropdown"><DropdownExample /></Ex>
+        <Ex label="Navbar" wide><NavbarExample /></Ex>
       </Section>
 
       <Section id="overlays" title="Overlays" desc="Menu, Popover, Modal, Drawer, CommandPalette. All close with Esc or a click outside.">
@@ -288,6 +316,9 @@ export function Docs() {
           </Popover>
         </Ex>
         <Ex label="Modal, Drawer, Palette"><div className="row"><Button onClick={() => setModal(true)}>Modal</Button><Button onClick={() => setDrawer(true)}>Drawer</Button><Button onClick={openPalette}>Palette</Button></div></Ex>
+        <Ex label="Confirm"><ConfirmExample /></Ex>
+        <Ex label="ContextMenu"><ContextMenuExample /></Ex>
+        <Ex label="HoverCard"><HoverCardExample /></Ex>
       </Section>
 
       <Section id="data" title="Data" desc="DataTable with sortable headers, row selection, compact density and loading. Table is the simpler version.">
@@ -299,6 +330,16 @@ export function Docs() {
           <DataTable columns={cols} rows={ROWS.slice(0, 2)} rowKey={(r) => r.id} density="compact" />
           <DataTable columns={cols} rows={[]} rowKey={(r) => r.id} empty={<EmptyState title="No runs match" hint="Clear the filters to see all runs." />} />
         </Ex>
+        <Ex label="Table" wide><TableExample /></Ex>
+        <Ex label="TableToolbar" wide><TableToolbarExample /></Ex>
+        <Ex label="ColumnToggle" wide><ColumnToggleExample /></Ex>
+        <Ex label="VirtualTable" wide><VirtualTableExample /></Ex>
+        <Ex label="DescriptionList"><DescriptionListExample /></Ex>
+        <Ex label="Timeline"><TimelineExample /></Ex>
+        <Ex label="CodeBlock" wide><CodeBlockExample /></Ex>
+        <Ex label="TableExpandable" wide><TableExpandableExample /></Ex>
+        <Ex label="TableInlineEdit" wide><TableInlineEditExample /></Ex>
+        <Ex label="TableCardsAndExport" wide><TableCardsAndExportExample /></Ex>
       </Section>
 
       <Section id="patterns" title="Patterns" desc="Feed and PageTitle, for activity lists and page headers.">
@@ -341,6 +382,28 @@ export function Docs() {
         <Ex label="BulletChart"><BulletChartExample /></Ex>
         <Ex label="Treemap" wide><TreemapExample /></Ex>
         <Ex label="CandlestickChart"><CandlestickChartExample /></Ex>
+        <Ex label="ChartGroup" wide><ChartGroupExample /></Ex>
+      </Section>
+
+      <Section id="layout" title="Layout" desc="AppShell, TopBar, BottomTabs, SplitPane, Stack and DashboardGrid. The frames that hold a page together.">
+        <Ex label="AppShell" wide><AppShellExample /></Ex>
+        <Ex label="TopBar" wide><TopBarExample /></Ex>
+        <Ex label="BottomTabs"><BottomTabsExample /></Ex>
+        <Ex label="SplitPane" wide><SplitPaneExample /></Ex>
+        <Ex label="Stack"><StackExample /></Ex>
+        <Ex label="DashboardGrid" wide><DashboardGridExample /></Ex>
+      </Section>
+
+      <Section id="maps" title="Maps" desc="CountryMap, RegionMap, MapDrillDown, MapRoutes, MapBubbles, CountryRoute, Distances, CityLookup and DayNightMap. Plain SVG; map data loads on demand.">
+        <Ex label="CountryMap" wide><CountryMapExample /></Ex>
+        <Ex label="RegionMap" wide><RegionMapExample /></Ex>
+        <Ex label="MapDrillDown" wide><MapDrillDownExample /></Ex>
+        <Ex label="MapRoutes" wide><MapRoutesExample /></Ex>
+        <Ex label="MapBubbles" wide><MapBubblesExample /></Ex>
+        <Ex label="CountryRoute" wide><CountryRouteExample /></Ex>
+        <Ex label="Distances" wide><DistancesExample /></Ex>
+        <Ex label="CityLookup" wide><CityLookupExample /></Ex>
+        <Ex label="DayNightMap" wide><DayNightMapExample /></Ex>
       </Section>
 
       <Modal open={modal} title="Delete workflow?" onClose={() => setModal(false)}
