@@ -9,6 +9,8 @@ import {
   Accordion, Calendar, Combobox, DatePicker, FileDrop, Icon, iconNames, MultiSelect, NumberInput, ToggleGroup,
 } from "../lib";
 import type { DataColumn, DateRange, Option } from "../lib";
+import { WorldMapExample } from "./examples/datasets";
+import { CalendarHeatmapExample, GaugeExample, MeterExample, MultiLineChartExample, StackedBarChartExample } from "./examples/charts2";
 
 const OWNERS: Option[] = [
   { value: "dana", label: "Dana Kim", description: "Ops lead" }, { value: "priya", label: "Priya Shah", description: "Finance" },
