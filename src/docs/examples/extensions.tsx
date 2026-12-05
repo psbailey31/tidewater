@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  AvatarUpload, Button, CommandPalette, DashboardGrid, LayoutTabs, MapBreadcrumbs, MediaPlayer, NotificationCenter, PlaceSearch, RegionMap, Sparkline, WidgetPicker, WorldMap,
-  cityMarkers, countryName, hasRegions, loadRegionShape, useBrowserNotifications, useHotkey, useLayoutTabs, useMapDrill,
+  AvatarUpload, Button, CommandPalette, DashboardGrid, LayoutTabs, MapBreadcrumbs, MediaPlayer, NotificationCenter, PlaceSearch, RegionMap, Segmented, Sparkline, WidgetPicker, WorldMap,
+  cityMarkers, countryName, hasRegions, loadRegionShape, loadWorldShapes, useBrowserNotifications, useHotkey, useLayoutTabs, useMapDrill,
 } from "../../lib";
-import type { Command, GridItem, MapMarker, NotificationItem, RegionShape } from "../../lib";
+import type { Command, GridItem, MapMarker, NotificationItem, RegionShape, WorldShapes } from "../../lib";
 
 // #region setup
 import cities from "../../maps/cities";
@@ -11,14 +11,24 @@ import cities from "../../maps/cities";
 
 // #region MapClusters
 export function MapClustersExample() {
+  // Works on solid (filled) and dotted maps, with pins or with sized bubbles. A cluster of bubbles is one bubble sized by the total.
+  const [variant, setVariant] = useState<"filled" | "dots">("filled");
+  const [bubbles, setBubbles] = useState(false);
+  const [world, setWorld] = useState<WorldShapes | null>(null);
+  useEffect(() => { loadWorldShapes().then(setWorld); }, []);
   // 30 places: zoomed out they merge into numbered circles; zoom in (buttons, Ctrl/⌘ + wheel, double-click) and they split.
   const names = ["Dublin", "Cork", "Galway", "Limerick", "Belfast", "London", "Manchester", "Birmingham", "Paris", "Lyon", "Berlin", "Munich", "Hamburg", "Madrid", "Barcelona", "Rome", "Milan",
     "Amsterdam", "Brussels", "Vienna", "Zurich", "Lisbon", "Oslo", "Stockholm", "Helsinki", "Warsaw", "Prague", "New York", "Boston", "Chicago"];
-  const { markers } = cityMarkers(cities, names);
+  const { markers: pins } = cityMarkers(cities, names);
+  const markers = useMemo(() => (bubbles ? pins.map((m, i) => ({ ...m, value: 100 + ((i * 37) % 400) })) : pins), [pins, bubbles]);
   const [picked, setPicked] = useState("");
   return (
     <div style={{ display: "grid", gap: 8 }}>
-      <WorldMap markers={markers} cluster zoomable title="Offices" onClusterSelect={(m) => setPicked(`${m.length} offices: ${m.map((x) => x.label).join(", ")}`)} />
+      <div className="row">
+        <Segmented label="Style" value={variant} onChange={setVariant} items={[{ id: "filled", label: "Solid" }, { id: "dots", label: "Dots" }]} />
+        <Segmented label="Markers" value={bubbles ? "bubbles" : "pins"} onChange={(v) => setBubbles(v === "bubbles")} items={[{ id: "pins", label: "Pins" }, { id: "bubbles", label: "Bubbles" }]} />
+      </div>
+      <WorldMap variant={world ? variant : "dots"} shapes={world ?? undefined} markers={markers} cluster zoomable title="Offices" onClusterSelect={(m) => setPicked(`${m.length} offices: ${m.map((x) => x.label).join(", ")}`)} />
       <span className="tw-sub" aria-live="polite">{picked || "Click a numbered circle to zoom to it."}</span>
     </div>
   );

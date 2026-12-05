@@ -1506,3 +1506,4 @@ label.tw-todo__row { cursor: pointer; }
 .tw-crop__win img { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; }
 .tw-crop__zoom { display: flex; align-items: center; gap: 10px; width: 280px; }
 .tw-crop__zoom input { flex: 1; }
+.tw-map__cluster.is-bubble .tw-map__count { fill: var(--text); }

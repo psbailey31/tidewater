@@ -160,7 +160,9 @@ export function MapOverlay({ markers = [], lines = [], project, unit, k = 1, wra
   const u = unit / k;
   const radius = cluster ? u * (typeof cluster === "number" ? cluster : 4) : 0;
   const groups = useMemo(() => clusterMarkers(markers, project, radius), [markers, project, radius]);
-  const maxV = Math.max(0, ...markers.map((m) => m.value ?? 0));
+  // A cluster of valued markers is one bubble sized by the total, so the biggest total sets the scale.
+  const totalOf = (c: { members: MapMarker[] }) => (c.members.some((x) => x.value !== undefined) ? c.members.reduce((s, x) => s + (x.value ?? 0), 0) : undefined);
+  const maxV = Math.max(0, ...groups.map((c) => totalOf(c) ?? 0));
   const paths = useMemo(() => lines.map((l) => {
     const pts = (l.straight ? [l.from, l.to] : greatCircle(l.from, l.to, 72)).map((p) => project(p.lat, p.lon));
     let d = "", prev: { x: number; y: number } | null = null;
@@ -192,11 +194,13 @@ export function MapOverlay({ markers = [], lines = [], project, unit, k = 1, wra
         const m = c.members[0];
         if (c.members.length > 1) {
           const n = c.members.length;
-          const r = u * (1.6 + Math.min(1.4, Math.log10(n) * 0.9));
+          const total = totalOf(c);
+          const sized = total !== undefined && maxV > 0;
+          const r = sized ? u * Math.max(2, 1.2 + 4.2 * Math.sqrt(total / maxV)) : u * (1.6 + Math.min(1.4, Math.log10(n) * 0.9));
           const names = c.members.map((x) => x.label);
-          const text = `${n} places: ${names.slice(0, 4).join(", ")}${n > 4 ? `, and ${n - 4} more` : ""}`;
+          const text = `${n} places${total !== undefined ? `, ${format(total)} in total` : ""}: ${names.slice(0, 4).join(", ")}${n > 4 ? `, and ${n - 4} more` : ""}`;
           return (
-            <g key={`c-${names.join("|")}`} className="tw-map__marker tw-map__cluster is-clickable" onMouseEnter={() => onHover?.(text)} onMouseLeave={() => onHover?.(null)}
+            <g key={`c-${names.join("|")}`} className={`tw-map__marker tw-map__cluster is-clickable${sized ? " is-bubble" : ""}`} onMouseEnter={() => onHover?.(text)} onMouseLeave={() => onHover?.(null)}
               onClick={(e) => { e.stopPropagation(); onClusterSelect?.(c.members, { x: c.x, y: c.y }); }}>
               <circle cx={c.x} cy={c.y} r={r} strokeWidth={u * 0.35} />
               <text x={c.x} y={c.y} fontSize={u * 2.4} className="tw-map__count" dominantBaseline="central">{n}</text>

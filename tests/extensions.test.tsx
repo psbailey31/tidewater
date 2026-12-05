@@ -29,6 +29,21 @@ describe("map clusters", () => {
   });
 });
 
+describe("clusters of bubbles", () => {
+  it("draws one bubble sized by the total and says the total on hover", () => {
+    const onHover = vi.fn();
+    const markers: MapMarker[] = [{ lat: 0, lon: 0, label: "A", value: 100 }, { lat: 0, lon: 1, label: "B", value: 300 }, { lat: 0, lon: 90, label: "C", value: 400 }];
+    const { container } = render(<svg><MapOverlay markers={markers} project={proj} unit={1} cluster onHover={onHover} /></svg>);
+    const cl = container.querySelector(".tw-map__cluster")!;
+    expect(cl.classList.contains("is-bubble")).toBe(true);
+    // 100 + 300 = 400 ties the biggest single marker, so both bubbles have the same radius.
+    const radii = [...container.querySelectorAll(".tw-map__marker.is-bubble circle")].map((c) => c.getAttribute("r"));
+    expect(new Set(radii).size).toBe(1);
+    fireEvent.mouseEnter(cl);
+    expect(onHover.mock.calls[0][0]).toContain("400 in total");
+  });
+});
+
 describe("MapScale", () => {
   const values = { A: 10, B: 20, C: 30, D: 40, E: 50 };
   it("computes quartile breaks", () => expect(valueBreaks(values)).toEqual({ min: 10, cuts: [20, 30, 40], max: 50 }));
