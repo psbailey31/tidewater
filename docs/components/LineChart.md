@@ -20,8 +20,10 @@ export function LineChartExample() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `data` (required) | `number[]` | – | Values to plot, in order. |
+| `animate` | `boolean` | – | When the data changes, lines and bars glide to the new values. On by default; off with reduced motion. |
 | `format` | `((v: number) => string)` | – | Formats the value in the readout. |
 | `labels` | `string[]` | – | Axis labels, spread evenly. |
+| `markers` | `ChartMarker[]` | – | Moments to point out, such as deploys: { at: "Tue" or 3, label, tone? }. A ChartGroup's markers are added. |
 | `pointLabels` | `string[]` | – | Name of each point, e.g. hours or dates. Falls back to the point number. |
 | `summary` | `string \| boolean` | – | Plain-English description worked out from the data ("rose 18% from 212 to 250, peaking on Tue"). Always given to screen readers. true also shows it under the chart, a string replaces it, false turns it off. |
 | `title` | `string` | – | Accessible name of the chart. |

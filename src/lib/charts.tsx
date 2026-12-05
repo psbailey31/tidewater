@@ -1,6 +1,9 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 import type { KeyboardEvent, ReactElement, ReactNode } from "react";
 import { describeParts, describeSeries } from "./summary";
+import { ChartMarkerLines, describeMarkers, useResolvedMarkers, useSyncedIndex } from "./chartgroup";
+import type { ChartMarker } from "./chartgroup";
+import { useTweened } from "./live";
 /* Dependency-free SVG charts. All colours come from CSS variables. */
 const W = 480, H = 200, P = { l: 34, r: 8, t: 10, b: 22 };
 
@@ -55,6 +58,10 @@ export type ChartHoverProps = {
    * Always given to screen readers. true also shows it under the chart, a string replaces it, false turns it off.
    */
   summary?: boolean | string;
+  /** Moments to point out, such as deploys: { at: "Tue" or 3, label, tone? }. A ChartGroup's markers are added. */
+  markers?: ChartMarker[];
+  /** When the data changes, lines and bars glide to the new values. On by default; off with reduced motion. */
+  animate?: boolean;
 };
 
 /* The summary line: visible caption or screen-reader-only text, linked with aria-describedby. */
@@ -64,26 +71,31 @@ export function ChartSummary({ id, text, visible }: { id: string; text: string |
 }
 const fmt = (v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1));
 
-function Frame({ n, data, yAt, title, pointLabels: pl, labels, format = fmt, summary, band, children }: ChartHoverProps & {
+function Frame({ n, data, yAt, title, pointLabels: pl, labels, format = fmt, summary, band, markers, children }: ChartHoverProps & {
   n: number; data: number[]; yAt: (i: number) => number; labels?: string[]; band?: boolean; children: ReactNode;
 }) {
   const cx = (k: number) => (band ? P.l + ((W - P.l - P.r) / n) * (k + 0.5) : x(k, n));
-  const [i, setI] = useState<number | null>(null);
   const sid = useId();
   const pointLabels = pl ?? (labels?.length === data.length ? labels : undefined);
-  const text = summary === false ? null : typeof summary === "string" ? summary : describeSeries(data, { name: title, pointLabels, format });
+  // Shared with the other charts in a ChartGroup, so hovering one shows the same point on all.
+  const { i, set: setI, remote } = useSyncedIndex(n, pointLabels);
+  const marks = useResolvedMarkers(markers, n, pointLabels);
+  const text = summary === false ? null : typeof summary === "string" ? summary
+    : describeSeries(data, { name: title, pointLabels, format }) + describeMarkers(marks, pointLabels);
   const step = (W - P.l - P.r) / (band ? n : Math.max(n - 1, 1));
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === "ArrowRight") { e.preventDefault(); setI((c) => Math.min(n - 1, (c ?? -1) + 1)); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); setI((c) => Math.max(0, (c ?? n) - 1)); }
+    if (e.key === "ArrowRight") { e.preventDefault(); setI(Math.min(n - 1, (i ?? -1) + 1)); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); setI(Math.max(0, (i ?? n) - 1)); }
     else if (e.key === "Escape") setI(null);
   };
   const name = i !== null ? (pointLabels?.[i] ?? `#${i + 1}`) : "";
+  const here = i !== null ? marks.filter((m) => m.index === i) : [];
   return (
     <div className="tw-chartwrap" tabIndex={0} role="group" aria-label={`${title ?? "Chart"}. Use left and right arrows to read values.`} aria-describedby={text ? sid : undefined}
       onKeyDown={onKey} onBlur={() => setI(null)} onMouseLeave={() => setI(null)}>
       <svg className="tw-chart" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
         {children}
+        <ChartMarkerLines markers={marks} x={cx} top={P.t} bottom={H - P.b} width={W} />
         {i !== null && !band && <line className="tw-chart__guide" x1={cx(i)} x2={cx(i)} y1={P.t} y2={H - P.b} />}
         {i !== null && <circle className="tw-chart__dot" cx={cx(i)} cy={yAt(i)} r={3.5} />}
         {Array.from({ length: n }, (_, k) => (
@@ -91,11 +103,12 @@ function Frame({ n, data, yAt, title, pointLabels: pl, labels, format = fmt, sum
         ))}
       </svg>
       {i !== null && (
-        <div className="tw-chart-tip" style={{ left: `${(cx(i) / W) * 100}%`, top: `${(yAt(i) / H) * 100}%` }}>
+        <div className={`tw-chart-tip${remote ? " is-remote" : ""}`} style={{ left: `${(cx(i) / W) * 100}%`, top: `${(yAt(i) / H) * 100}%` }}>
           <span>{name}</span><strong className="tw-num">{format(data[i])}</strong>
+          {here.map((m) => <span key={m.label} className={`tw-chart-tip__mark tw-chart-tip__mark--${m.tone ?? "accent"}`}>{m.label}</span>)}
         </div>
       )}
-      <span className="tw-sr" aria-live="polite">{i !== null ? `${name}: ${format(data[i])}` : ""}</span>
+      <span className="tw-sr" aria-live="polite">{i !== null && !remote ? `${name}: ${format(data[i])}${here.length ? `. ${here.map((m) => m.label).join(", ")}` : ""}` : ""}</span>
       <ChartSummary id={sid} text={text} visible={summary === true || typeof summary === "string"} />
     </div>
   );
@@ -103,28 +116,33 @@ function Frame({ n, data, yAt, title, pointLabels: pl, labels, format = fmt, sum
 
 const yLine = (data: number[]) => { const hs = scale(data); return (i: number) => H - P.b - hs[i]; };
 
+/* Values drawn on screen: they glide to new data. Readouts and summaries use the real values. */
+const useShown = (data: number[], animate?: boolean) => useTweened(data, animate === false ? 0 : 450);
+
 export function LineChart({ data, labels, ...hover }: { data: number[]; labels?: string[] } & ChartHoverProps) {
+  const v = useShown(data, hover.animate);
   return (
-    <Frame n={data.length} data={data} yAt={yLine(data)} title="Line chart" labels={labels} {...hover}>
-      <Axes n={data.length} labels={labels} max={hover.yAxis === false ? undefined : Math.max(...data, 1)} />
-      <path d={linePath(data)} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+    <Frame n={data.length} data={data} yAt={yLine(v)} title="Line chart" labels={labels} {...hover}>
+      <Axes n={data.length} labels={labels} max={hover.yAxis === false ? undefined : Math.max(...v, 1)} />
+      <path d={linePath(v)} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
     </Frame>
   );
 }
 
 export function AreaChart({ data, labels, ...hover }: { data: number[]; labels?: string[] } & ChartHoverProps) {
   const id = useId();
-  const d = linePath(data);
+  const v = useShown(data, hover.animate);
+  const d = linePath(v);
   const last = x(data.length - 1, data.length), first = x(0, data.length);
   return (
-    <Frame n={data.length} data={data} yAt={yLine(data)} title="Area chart" labels={labels} {...hover}>
+    <Frame n={data.length} data={data} yAt={yLine(v)} title="Area chart" labels={labels} {...hover}>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="var(--accent)" stopOpacity=".32" />
           <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <Axes n={data.length} labels={labels} max={hover.yAxis === false ? undefined : Math.max(...data, 1)} />
+      <Axes n={data.length} labels={labels} max={hover.yAxis === false ? undefined : Math.max(...v, 1)} />
       <path d={`${d} L${last},${H - P.b} L${first},${H - P.b} Z`} fill={`url(#${id})`} />
       <path d={d} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" />
     </Frame>
@@ -132,11 +150,12 @@ export function AreaChart({ data, labels, ...hover }: { data: number[]; labels?:
 }
 
 export function BarChart({ data, labels, highlight, ...hover }: { data: number[]; labels?: string[]; highlight?: number } & ChartHoverProps) {
-  const hs = scale(data);
+  const v = useShown(data, hover.animate);
+  const hs = scale(v);
   const step = (W - P.l - P.r) / data.length, bw = step * 0.62;
   return (
     <Frame n={data.length} data={data} yAt={(i) => H - P.b - hs[i]} title="Bar chart" labels={labels} band {...hover}>
-      <Axes n={data.length} labels={labels} band max={hover.yAxis === false ? undefined : Math.max(...data, 1)} />
+      <Axes n={data.length} labels={labels} band max={hover.yAxis === false ? undefined : Math.max(...v, 1)} />
       {hs.map((h, i) => (
         <rect key={i} x={P.l + step * (i + 0.5) - bw / 2} y={H - P.b - h} width={bw} height={h} rx={2}
           fill="var(--accent)" opacity={highlight === undefined || highlight === i ? 1 : 0.35} />
@@ -149,7 +168,7 @@ export function BarChart({ data, labels, highlight, ...hover }: { data: number[]
 export function TideChart({ data, labels, ...hover }: { data: number[]; labels?: string[] } & ChartHoverProps) {
   const id = useId();
   const base = P.t + (H - P.t - P.b) * 0.68;
-  const hs = scale(data, (H - P.t - P.b) * 0.68);
+  const hs = scale(useShown(data, hover.animate), (H - P.t - P.b) * 0.68);
   const bw = ((W - P.l - P.r) / data.length) * 0.7;
   return (
     <Frame n={data.length} data={data} yAt={(i) => base - hs[i]} title="Tide chart" labels={labels} {...hover}>

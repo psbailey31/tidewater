@@ -962,3 +962,31 @@ img.tw-flag { object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
 @keyframes tw-i-left { 50% { transform: translateX(-2.5px); } }
 @keyframes tw-i-up { 50% { transform: translateY(-2.5px); } }
 @keyframes tw-i-down { 50% { transform: translateY(2.5px); } }
+
+/* ---------- Chart markers and linked hover ---------- */
+.tw-chart__marker line { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 3 3; opacity: .8; }
+.tw-chart__marker .tw-chart__flag { fill: var(--accent); stroke: none; }
+.tw-chart__marker text { font-size: 10px; fill: var(--text); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.tw-chart__marker--ok line { stroke: var(--ok); } .tw-chart__marker--ok .tw-chart__flag { fill: var(--ok); }
+.tw-chart__marker--warn line { stroke: var(--warn); } .tw-chart__marker--warn .tw-chart__flag { fill: var(--warn); }
+.tw-chart__marker--bad line { stroke: var(--bad); } .tw-chart__marker--bad .tw-chart__flag { fill: var(--bad); }
+/* A crosshair echoed from another chart in the group: same position, quieter. */
+.tw-chart-tip.is-remote { opacity: .82; }
+.tw-chart-tip__mark { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text); margin-top: 2px; }
+.tw-chart-tip__mark::before { content: ""; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid var(--accent); }
+.tw-chart-tip__mark--ok::before { border-top-color: var(--ok); } .tw-chart-tip__mark--warn::before { border-top-color: var(--warn); } .tw-chart-tip__mark--bad::before { border-top-color: var(--bad); }
+.tw-rangesel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tw-rangesel__custom { width: 250px; max-width: 100%; }
+
+/* ---------- Freshness ---------- */
+.tw-fresh { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tw-fresh.is-stale, .tw-fresh.is-failed { color: var(--warn); }
+.tw-fresh__err { color: var(--warn); }
+.tw-fresh__btn { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 0; border-radius: var(--r-sm); background: none; color: inherit; cursor: pointer; }
+.tw-fresh__btn:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+.tw-fresh__btn:disabled { cursor: default; }
+.tw-fresh__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.tw-gridw__sub { display: inline-flex; align-items: center; gap: 0; flex-wrap: wrap; }
+/* Stale widgets dim, so out-of-date numbers don't read as current. */
+.tw-gridw__body { transition: opacity .3s, filter .3s; }
+.tw-gridw:has(.tw-gridw__head .tw-fresh.is-stale) .tw-gridw__body { opacity: .55; filter: grayscale(.6); }

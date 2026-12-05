@@ -59,6 +59,19 @@ undoable("Deleted Nightly sync", { apply: hide, undo: show, commit: () => api.de
 // Charts describe themselves: summary shows the generated sentence under the chart
 <LineChart data={runs} labels={days} title="Runs per day" summary />
 
+// Charts that hover together, share markers and one date range
+const [range, setRange] = useState(() => rangeFromPreset("7d"));
+<ChartGroup range={range} onRangeChange={setRange} markers={[{ at: "Tue", label: "Deploy v2.3" }]}>
+  <RangeSelect custom />
+  <LineChart data={runs} pointLabels={days} title="Runs" />
+  <BarChart data={failed} pointLabels={days} title="Failed runs" />
+</ChartGroup>
+
+// Data that refreshes, with freshness shown and numbers that count up
+const live = useLiveData((signal) => fetch("/api/queue", { signal }).then((r) => r.json()), { interval: 30000 });
+<Freshness updatedAt={live.updatedAt} refreshing={live.refreshing} onRefresh={live.refresh} error={live.error?.message} />
+<AnimatedNumber value={live.data?.depth ?? 0} />
+
 // Rearrangeable dashboard that remembers its layout
 const [layout, setLayout, reset] = useDashboardLayout("home", DEFAULT_LAYOUT);
 <DashboardGrid widgets={widgets} layout={layout} onLayoutChange={setLayout} editable={editing} />

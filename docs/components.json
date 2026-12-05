@@ -1,6 +1,6 @@
 {
  "package": "@psbailey/tidewater",
- "version": "0.10.0",
+ "version": "0.11.0",
  "components": [
   {
    "name": "ThemeProvider",
@@ -3097,6 +3097,14 @@
     },
     {
      "component": "TideChart",
+     "name": "animate",
+     "type": "boolean",
+     "required": false,
+     "default": null,
+     "description": "When the data changes, lines and bars glide to the new values. On by default; off with reduced motion."
+    },
+    {
+     "component": "TideChart",
      "name": "format",
      "type": "((v: number) => string)",
      "required": false,
@@ -3110,6 +3118,14 @@
      "required": false,
      "default": null,
      "description": "Axis labels, spread evenly."
+    },
+    {
+     "component": "TideChart",
+     "name": "markers",
+     "type": "ChartMarker[]",
+     "required": false,
+     "default": null,
+     "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
     },
     {
      "component": "TideChart",
@@ -3168,6 +3184,14 @@
     },
     {
      "component": "LineChart",
+     "name": "animate",
+     "type": "boolean",
+     "required": false,
+     "default": null,
+     "description": "When the data changes, lines and bars glide to the new values. On by default; off with reduced motion."
+    },
+    {
+     "component": "LineChart",
      "name": "format",
      "type": "((v: number) => string)",
      "required": false,
@@ -3181,6 +3205,14 @@
      "required": false,
      "default": null,
      "description": "Axis labels, spread evenly."
+    },
+    {
+     "component": "LineChart",
+     "name": "markers",
+     "type": "ChartMarker[]",
+     "required": false,
+     "default": null,
+     "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
     },
     {
      "component": "LineChart",
@@ -3239,6 +3271,14 @@
     },
     {
      "component": "AreaChart",
+     "name": "animate",
+     "type": "boolean",
+     "required": false,
+     "default": null,
+     "description": "When the data changes, lines and bars glide to the new values. On by default; off with reduced motion."
+    },
+    {
+     "component": "AreaChart",
      "name": "format",
      "type": "((v: number) => string)",
      "required": false,
@@ -3252,6 +3292,14 @@
      "required": false,
      "default": null,
      "description": "Axis labels, spread evenly."
+    },
+    {
+     "component": "AreaChart",
+     "name": "markers",
+     "type": "ChartMarker[]",
+     "required": false,
+     "default": null,
+     "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
     },
     {
      "component": "AreaChart",
@@ -3307,6 +3355,14 @@
     },
     {
      "component": "BarChart",
+     "name": "animate",
+     "type": "boolean",
+     "required": false,
+     "default": null,
+     "description": "When the data changes, lines and bars glide to the new values. On by default; off with reduced motion."
+    },
+    {
+     "component": "BarChart",
      "name": "format",
      "type": "((v: number) => string)",
      "required": false,
@@ -3328,6 +3384,14 @@
      "required": false,
      "default": null,
      "description": "Axis labels, spread evenly."
+    },
+    {
+     "component": "BarChart",
+     "name": "markers",
+     "type": "ChartMarker[]",
+     "required": false,
+     "default": null,
+     "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
     },
     {
      "component": "BarChart",
@@ -4624,6 +4688,14 @@
     },
     {
      "component": "MultiLineChart",
+     "name": "animate",
+     "type": "boolean",
+     "required": false,
+     "default": null,
+     "description": "When the data changes, the series glide to the new values. On by default; off with reduced motion."
+    },
+    {
+     "component": "MultiLineChart",
      "name": "format",
      "type": "((v: number) => string)",
      "required": false,
@@ -4637,6 +4709,14 @@
      "required": false,
      "default": null,
      "description": "Axis labels, spread evenly."
+    },
+    {
+     "component": "MultiLineChart",
+     "name": "markers",
+     "type": "ChartMarker[]",
+     "required": false,
+     "default": null,
+     "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
     },
     {
      "component": "MultiLineChart",
@@ -4697,11 +4777,27 @@
     },
     {
      "component": "StackedBarChart",
+     "name": "animate",
+     "type": "boolean",
+     "required": false,
+     "default": null,
+     "description": "When the data changes, the series glide to the new values. On by default; off with reduced motion."
+    },
+    {
+     "component": "StackedBarChart",
      "name": "format",
      "type": "((v: number) => string)",
      "required": false,
      "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
      "description": ""
+    },
+    {
+     "component": "StackedBarChart",
+     "name": "markers",
+     "type": "ChartMarker[]",
+     "required": false,
+     "default": null,
+     "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
     },
     {
      "component": "StackedBarChart",
@@ -6421,7 +6517,7 @@
     "GridItem",
     "DashboardWidget"
    ],
-   "example": "import { useState } from \"react\";\nimport { AreaChart, BarChart, Button, DashboardGrid, Donut, Icon, StatusChip, WorldMap, toCSV, useDashboardLayout } from \"@psbailey/tidewater\";\nimport type { GridItem, DashboardWidget } from \"@psbailey/tidewater\";\n\nconst DEFAULT_LAYOUT: GridItem[] = [\n  { id: \"runs\", x: 0, y: 0, w: 8, h: 4 },\n  { id: \"status\", x: 8, y: 0, w: 4, h: 4 },\n  { id: \"map\", x: 0, y: 4, w: 6, h: 4 },\n  { id: \"latency\", x: 6, y: 4, w: 6, h: 4 },\n];\n\nexport function DashboardGridExample() {\n  const [editing, setEditing] = useState(false);\n  // Saved in localStorage, so the layout survives a reload. reset() goes back to the default.\n  const [layout, setLayout, reset] = useDashboardLayout(\"tw-docs-dashboard\", DEFAULT_LAYOUT);\n  const [hidden, setHidden] = useState<string[]>([]);\n  const days = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"];\n  const runs = [312, 284, 330, 346, 295, 120, 96];\n  const rows = days.map((d, i) => ({ day: d, runs: runs[i] }));\n  const widgets: DashboardWidget[] = [\n    { id: \"runs\", title: \"Runs per day\", subtitle: \"Last 7 days\", content: <BarChart data={runs} labels={days} title=\"Runs per day\" summary />,\n      csv: () => toCSV(rows, [{ key: \"day\", header: \"Day\", render: (r) => r.day }, { key: \"runs\", header: \"Runs\", render: (r) => r.runs }]) },\n    { id: \"status\", title: \"Run outcomes\", content: (\n      <div style={{ display: \"grid\", justifyItems: \"center\", gap: 10 }}>\n        <Donut title=\"Run outcomes\" parts={[{ label: \"Done\", value: 1640, color: \"var(--ok)\" }, { label: \"Retried\", value: 96, color: \"var(--warn)\" }, { label: \"Failed\", value: 27, color: \"var(--bad)\" }]} />\n        <div className=\"row\"><StatusChip status=\"done\" /><StatusChip status=\"failed\" /></div>\n      </div>\n    ) },\n    { id: \"map\", title: \"Where runs start\", content: <WorldMap values={{ IE: 420, GB: 238, US: 912, DE: 173 }} legend={false} title=\"Where runs start\" />, minW: 4 },\n    { id: \"latency\", title: \"p95 latency\", subtitle: \"ms\", content: <AreaChart data={[180, 176, 190, 210, 181, 178, 180]} labels={days} format={(v) => `${v} ms`} title=\"p95 latency\" />, minW: 3 },\n  ].filter((w) => !hidden.includes(w.id));\n  return (\n    <div style={{ display: \"grid\", gap: 12 }}>\n      <div className=\"row\" style={{ justifyContent: \"flex-end\" }}>\n        {editing && <Button size=\"sm\" variant=\"ghost\" onClick={() => { reset(); setHidden([]); }}>Reset layout</Button>}\n        <Button size=\"sm\" variant={editing ? \"primary\" : \"default\"} icon={<Icon name={editing ? \"check\" : \"edit\"} />} onClick={() => setEditing(!editing)}>\n          {editing ? \"Done\" : \"Edit layout\"}\n        </Button>\n      </div>\n      <DashboardGrid widgets={widgets} layout={layout} onLayoutChange={setLayout} editable={editing}\n        onRemove={(id) => setHidden((h) => [...h, id])} rowHeight={64} />\n    </div>\n  );\n}",
+   "example": "import { useState } from \"react\";\nimport { AreaChart, BarChart, Button, DashboardGrid, Donut, Icon, StatusChip, WorldMap, toCSV, useDashboardLayout } from \"@psbailey/tidewater\";\nimport type { GridItem, DashboardWidget } from \"@psbailey/tidewater\";\n\nconst DEFAULT_LAYOUT: GridItem[] = [\n  { id: \"runs\", x: 0, y: 0, w: 8, h: 4 },\n  { id: \"status\", x: 8, y: 0, w: 4, h: 4 },\n  { id: \"map\", x: 0, y: 4, w: 6, h: 4 },\n  { id: \"latency\", x: 6, y: 4, w: 6, h: 4 },\n];\n\nexport function DashboardGridExample() {\n  const [editing, setEditing] = useState(false);\n  const [loadedAt, setLoadedAt] = useState(() => Date.now());\n  // Saved in localStorage, so the layout survives a reload. reset() goes back to the default.\n  const [layout, setLayout, reset] = useDashboardLayout(\"tw-docs-dashboard\", DEFAULT_LAYOUT);\n  const [hidden, setHidden] = useState<string[]>([]);\n  const days = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"];\n  const runs = [312, 284, 330, 346, 295, 120, 96];\n  const rows = days.map((d, i) => ({ day: d, runs: runs[i] }));\n  const widgets: DashboardWidget[] = [\n    // updatedAt shows how fresh the data is; after staleAfter the widget dims.\n    { id: \"runs\", title: \"Runs per day\", subtitle: \"Last 7 days\", updatedAt: loadedAt, staleAfter: 60_000, onRefresh: () => setLoadedAt(Date.now()),\n      content: <BarChart data={runs} labels={days} title=\"Runs per day\" summary />,\n      csv: () => toCSV(rows, [{ key: \"day\", header: \"Day\", render: (r) => r.day }, { key: \"runs\", header: \"Runs\", render: (r) => r.runs }]) },\n    { id: \"status\", title: \"Run outcomes\", content: (\n      <div style={{ display: \"grid\", justifyItems: \"center\", gap: 10 }}>\n        <Donut title=\"Run outcomes\" parts={[{ label: \"Done\", value: 1640, color: \"var(--ok)\" }, { label: \"Retried\", value: 96, color: \"var(--warn)\" }, { label: \"Failed\", value: 27, color: \"var(--bad)\" }]} />\n        <div className=\"row\"><StatusChip status=\"done\" /><StatusChip status=\"failed\" /></div>\n      </div>\n    ) },\n    { id: \"map\", title: \"Where runs start\", content: <WorldMap values={{ IE: 420, GB: 238, US: 912, DE: 173 }} legend={false} title=\"Where runs start\" />, minW: 4 },\n    { id: \"latency\", title: \"p95 latency\", subtitle: \"ms\", content: <AreaChart data={[180, 176, 190, 210, 181, 178, 180]} labels={days} format={(v) => `${v} ms`} title=\"p95 latency\" />, minW: 3 },\n  ].filter((w) => !hidden.includes(w.id));\n  return (\n    <div style={{ display: \"grid\", gap: 12 }}>\n      <div className=\"row\" style={{ justifyContent: \"flex-end\" }}>\n        {editing && <Button size=\"sm\" variant=\"ghost\" onClick={() => { reset(); setHidden([]); }}>Reset layout</Button>}\n        <Button size=\"sm\" variant={editing ? \"primary\" : \"default\"} icon={<Icon name={editing ? \"check\" : \"edit\"} />} onClick={() => setEditing(!editing)}>\n          {editing ? \"Done\" : \"Edit layout\"}\n        </Button>\n      </div>\n      <DashboardGrid widgets={widgets} layout={layout} onLayoutChange={setLayout} editable={editing}\n        onRemove={(id) => setHidden((h) => [...h, id])} rowHeight={64} />\n    </div>\n  );\n}",
    "props": [
     {
      "component": "DashboardGrid",
@@ -6429,7 +6525,7 @@
      "type": "DashboardWidget[]",
      "required": true,
      "default": null,
-     "description": "{ id, title, subtitle?, content, actions?, csv?, png?, defaultSize?, minW?, minH?, maxW?, maxH? }[]"
+     "description": "{ id, title, subtitle?, content, actions?, csv?, png?, updatedAt?, staleAfter?, onRefresh?, refreshing?, error?, defaultSize?, minW?, minH?, maxW?, maxH? }[]. updatedAt shows freshness in the header; stale widgets dim."
     },
     {
      "component": "DashboardGrid",
@@ -6641,6 +6737,245 @@
    "example": "import { useState } from \"react\";\nimport { Segmented, WorldMap, cityMarkers } from \"@psbailey/tidewater\";\n\nimport cities from \"@psbailey/tidewater/maps/cities\";\n\nexport function DayNightMapExample() {\n  const [when, setWhen] = useState<\"now\" | \"solstice\">(\"now\");\n  const zones = cityMarkers(cities, [\"Dublin\", \"New York City\", \"Tokyo\", \"Sydney\", \"São Paulo\"]).markers;\n  return (\n    <div style={{ display: \"grid\", gap: 10 }}>\n      <Segmented label=\"Time\" value={when} onChange={setWhen} items={[{ id: \"now\", label: \"Now\" }, { id: \"solstice\", label: \"21 June, 12:00 UTC\" }]} />\n      {/* night={true} follows the clock and updates each minute. */}\n      <WorldMap night={when === \"now\" ? true : Date.UTC(2026, 5, 21, 12)} markers={zones} title=\"Day and night\" />\n    </div>\n  );\n}",
    "props": [],
    "hooks": "<WorldMap night />            live, updated each minute\n<WorldMap night={date} />     a fixed moment\nnightPolygon(date) → the night area as { lat, lon }[] for your own maps"
+  },
+  {
+   "name": "ChartGroup",
+   "group": "Charts",
+   "summary": "Charts that work together: hovering one shows the same point on all of them, markers such as deploys appear on every chart, and one date range drives the group.",
+   "when": "Dashboards where several charts cover the same time span. Give the charts the same pointLabels (or one label per point) so points match by name; charts without names match by position.",
+   "instead": "For a single chart, pass markers to it directly; no group needed.",
+   "doc": "components/ChartGroup.md",
+   "imports": [
+    "BarChart",
+    "ChartGroup",
+    "LineChart",
+    "MultiLineChart",
+    "RangeSelect",
+    "StackedBarChart",
+    "rangeFromPreset",
+    "ChartMarker",
+    "ChartRange"
+   ],
+   "example": "import { useState, useMemo } from \"react\";\nimport { BarChart, ChartGroup, LineChart, MultiLineChart, RangeSelect, StackedBarChart, rangeFromPreset } from \"@psbailey/tidewater\";\nimport type { ChartMarker, ChartRange } from \"@psbailey/tidewater\";\n\n/* Example data for a range: one point per hour up to two days, one per day after that. */\nfunction dataFor(range: ChartRange) {\n  const span = +range.end - +range.start, hourly = span <= 2 * 864e5;\n  const step = hourly ? 36e5 : 864e5, n = Math.max(2, Math.round(span / step));\n  const names = Array.from({ length: n }, (_, i) => {\n    const d = new Date(+range.end - (n - 1 - i) * step);\n    return hourly ? `${String(d.getHours()).padStart(2, \"0\")}:00` : d.toLocaleDateString(undefined, { day: \"numeric\", month: \"short\" });\n  });\n  const wave = (k: number, base: number) => names.map((_, i) => Math.round(base + base * 0.35 * Math.sin(i / 2.2 + k) + (i % 4) * base * 0.04));\n  return { names, runs: wave(0, 320), failed: wave(2, 9), p95: wave(1, 180), p50: wave(1.3, 90) };\n}\n\nexport function ChartGroupExample() {\n  const [range, setRange] = useState(() => rangeFromPreset(\"7d\"));\n  const d = useMemo(() => dataFor(range), [range]);\n  // Markers name a point, so they land in the right place whatever the range.\n  const at = (f: number) => d.names[Math.floor(d.names.length * f)];\n  const markers: ChartMarker[] = [{ at: at(0.35), label: \"Deploy v2.3\" }, { at: at(0.72), label: \"Stripe outage\", tone: \"bad\" }];\n  const ticks = d.names.filter((_, i) => i % Math.ceil(d.names.length / 6) === 0);\n  return (\n    // Hover any chart and the others show the same point. The range buttons drive every chart.\n    <ChartGroup range={range} onRangeChange={setRange} markers={markers}>\n      <div style={{ display: \"grid\", gap: 16 }}>\n        <RangeSelect presets={[\"24h\", \"7d\", \"30d\", \"90d\"]} custom />\n        <div style={{ display: \"grid\", gap: 18, gridTemplateColumns: \"repeat(auto-fit, minmax(320px, 1fr))\" }}>\n          <LineChart data={d.runs} pointLabels={d.names} labels={ticks} title=\"Runs\" />\n          <BarChart data={d.failed} pointLabels={d.names} labels={ticks} title=\"Failed runs\" />\n          <MultiLineChart series={[{ label: \"p95\", data: d.p95 }, { label: \"p50\", data: d.p50 }]} pointLabels={d.names} labels={ticks} title=\"Latency\" format={(v) => `${v} ms`} />\n          <StackedBarChart labels={d.names} title=\"Outcomes\" series={[{ label: \"Done\", data: d.runs }, { label: \"Failed\", data: d.failed, color: \"var(--bad)\" }]} />\n        </div>\n      </div>\n    </ChartGroup>\n  );\n}",
+   "props": [
+    {
+     "component": "ChartGroup",
+     "name": "defaultRange",
+     "type": "\"1h\" | \"24h\" | \"7d\" | \"30d\" | \"90d\" | \"12m\"",
+     "required": false,
+     "default": "7d",
+     "description": "Preset the group starts with when uncontrolled: 1h, 24h, 7d, 30d, 90d or 12m."
+    },
+    {
+     "component": "ChartGroup",
+     "name": "markers",
+     "type": "ChartMarker[]",
+     "required": false,
+     "default": "[]",
+     "description": "{ at, label, tone? }[]. at is a point's name in pointLabels or its position from 0."
+    },
+    {
+     "component": "ChartGroup",
+     "name": "onRangeChange",
+     "type": "((r: ChartRange) => void)",
+     "required": false,
+     "default": null,
+     "description": "Called when RangeSelect picks a range. Load or filter your data here."
+    },
+    {
+     "component": "ChartGroup",
+     "name": "range",
+     "type": "ChartRange",
+     "required": false,
+     "default": null,
+     "description": "{ preset, start, end }. Controlled; leave out to let the group keep its own."
+    },
+    {
+     "component": "RangeSelect",
+     "name": "custom",
+     "type": "boolean",
+     "required": false,
+     "default": "false",
+     "description": "RangeSelect: adds a date range picker for any range."
+    },
+    {
+     "component": "RangeSelect",
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "default": "Date range",
+     "description": "Accessible name."
+    },
+    {
+     "component": "RangeSelect",
+     "name": "locale",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "BCP 47 tag, for example en-IE. Defaults to the browser's."
+    },
+    {
+     "component": "RangeSelect",
+     "name": "onChange",
+     "type": "((r: ChartRange) => void)",
+     "required": false,
+     "default": null,
+     "description": "Called with the new value."
+    },
+    {
+     "component": "RangeSelect",
+     "name": "presets",
+     "type": "(\"1h\" | \"24h\" | \"7d\" | \"30d\" | \"90d\" | \"12m\")[]",
+     "required": false,
+     "default": "[\"24h\", \"7d\", \"30d\", \"90d\"]",
+     "description": "RangeSelect: which presets to offer."
+    },
+    {
+     "component": "RangeSelect",
+     "name": "value",
+     "type": "ChartRange",
+     "required": false,
+     "default": null,
+     "description": "Current value (controlled)."
+    }
+   ],
+   "hooks": "useChartGroup() → { range, setRange, markers } inside a group\nrangeFromPreset(\"30d\") → { preset, start, end }\ninRange(date, range) → boolean, for filtering rows\n\nEvery chart also takes markers={[...]} and animate={false} on its own.",
+   "a11y": [
+    "Each chart's summary lists the markers, such as \"Marked: Deploy v2.3 (4 Dec)\".",
+    "Only the chart you are using announces values; the others show the crosshair silently.",
+    "RangeSelect is a labelled radio group; the custom range uses the date range picker."
+   ]
+  },
+  {
+   "name": "LiveData",
+   "group": "Data",
+   "summary": "Data that refreshes on a timer: numbers count to their new value, charts glide instead of jumping, and the page says how fresh the data is.",
+   "when": "Queues, throughput, anything watched on a wall screen. useLiveData loads now and every interval, pauses in background tabs, keeps the last good data when a load fails, and marks it stale.",
+   "doc": "components/LiveData.md",
+   "imports": [
+    "AnimatedNumber",
+    "AreaChart",
+    "Freshness",
+    "Switch",
+    "useLiveData"
+   ],
+   "example": "import { useState } from \"react\";\nimport { AnimatedNumber, AreaChart, Freshness, Switch, useLiveData } from \"@psbailey/tidewater\";\n\n/* A pretend API: queue depth and throughput, drifting a little each call. */\nlet depth = 140, rate = 52;\nconst history: number[] = Array.from({ length: 20 }, (_, i) => 40 + Math.round(12 * Math.sin(i / 3)));\nasync function fetchQueue(failing: boolean) {\n  await new Promise((r) => setTimeout(r, 400));\n  if (failing) throw new Error(\"HTTP 503\");\n  depth = Math.max(0, depth + Math.round((Math.random() - 0.5) * 40));\n  rate = Math.max(5, rate + Math.round((Math.random() - 0.5) * 10));\n  history.push(rate); history.shift();\n  return { depth, rate, history: [...history] };\n}\n\nexport function LiveDataExample() {\n  const [paused, setPaused] = useState(false);\n  const [failing, setFailing] = useState(false);\n  // Reloads every 3 s while the tab is visible; stale after 8 s without a good load.\n  const live = useLiveData(() => fetchQueue(failing), { interval: 3000, staleAfter: 8000, enabled: !paused });\n  return (\n    <div style={{ display: \"grid\", gap: 14 }}>\n      <div className=\"row\" style={{ justifyContent: \"space-between\" }}>\n        <Freshness updatedAt={live.updatedAt} staleAfter={8000} refreshing={live.refreshing} onRefresh={() => void live.refresh()} error={live.error?.message} />\n        <div className=\"row\">\n          <Switch label=\"Pause updates\" checked={paused} onChange={setPaused} /><span className=\"tw-sub\" aria-hidden=\"true\">Pause</span>\n          <Switch label=\"Make the API fail\" checked={failing} onChange={setFailing} /><span className=\"tw-sub\" aria-hidden=\"true\">Make the API fail</span>\n        </div>\n      </div>\n      <div className=\"row\" style={{ gap: 32 }}>\n        <div><div className=\"tw-sub\">Queue depth</div><AnimatedNumber value={live.data?.depth ?? 0} className=\"live-kpi\" /></div>\n        <div><div className=\"tw-sub\">Runs per minute</div><AnimatedNumber value={live.data?.rate ?? 0} className=\"live-kpi\" /></div>\n      </div>\n      {/* Charts glide to new values instead of redrawing. */}\n      <AreaChart data={live.data?.history ?? history} title=\"Runs per minute\" format={(v) => `${Math.round(v)}/min`} />\n      <span className=\"tw-sub\">Pause for 8 seconds to see the data marked stale.</span>\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "AnimatedNumber",
+     "name": "value",
+     "type": "number",
+     "required": true,
+     "default": null,
+     "description": "The number to show. Changes animate from the previous value."
+    },
+    {
+     "component": "AnimatedNumber",
+     "name": "className",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "Extra class names."
+    },
+    {
+     "component": "AnimatedNumber",
+     "name": "duration",
+     "type": "number",
+     "required": false,
+     "default": "600",
+     "description": "Milliseconds, default 600."
+    },
+    {
+     "component": "AnimatedNumber",
+     "name": "format",
+     "type": "((v: number) => string)",
+     "required": false,
+     "default": "(v: number) => Math.round(v).toLocaleString()",
+     "description": "Formats the number while it animates and at rest."
+    }
+   ],
+   "hooks": "const live = useLiveData((signal) => fetch(url, { signal }).then((r) => r.json()), { interval: 30000, staleAfter? })\n→ { data, error, updatedAt, stale, loading, refreshing, refresh }\n\nuseTweened(values, ms) → values that glide to new data, for your own SVG\nuseNow(ms) → the current time, updated every ms",
+   "a11y": [
+    "AnimatedNumber gives screen readers the final value once, not every step.",
+    "Charts animate only the drawing; their readouts and summaries use the real values.",
+    "All motion is off when the system asks for reduced motion."
+   ]
+  },
+  {
+   "name": "Freshness",
+   "group": "Feedback",
+   "summary": "\"Updated 12 s ago\", ticking. Turns amber and says \"Stale\" once the data is older than it should be, and can offer a refresh button.",
+   "when": "Next to anything that refreshes: page headers, widgets (DashboardGrid widgets take updatedAt directly), status bars.",
+   "doc": "components/Freshness.md",
+   "imports": [
+    "Button",
+    "Freshness",
+    "Icon"
+   ],
+   "example": "import { useState } from \"react\";\nimport { Button, Freshness, Icon } from \"@psbailey/tidewater\";\n\nexport function FreshnessExample() {\n  const [at, setAt] = useState(() => Date.now() - 20_000);\n  const [busy, setBusy] = useState(false);\n  const refresh = () => { setBusy(true); setTimeout(() => { setAt(Date.now()); setBusy(false); }, 900); };\n  return (\n    <div style={{ display: \"grid\", gap: 10, justifyItems: \"start\" }}>\n      <Freshness updatedAt={at} onRefresh={refresh} refreshing={busy} />\n      <Freshness updatedAt={Date.now() - 6 * 60_000} staleAfter={5 * 60_000} />\n      <Freshness updatedAt={Date.now() - 90_000} error=\"last refresh failed: HTTP 503\" />\n      <Freshness updatedAt={null} />\n      <Button size=\"sm\" variant=\"ghost\" icon={<Icon name=\"history\" />} onClick={() => setAt(Date.now() - 3 * 60_000)}>Pretend it was 3 minutes ago</Button>\n    </div>\n  );\n}",
+   "props": [
+    {
+     "component": "Freshness",
+     "name": "updatedAt",
+     "type": "number | Date | null",
+     "required": true,
+     "default": null,
+     "description": "When the data last loaded, or null before the first load."
+    },
+    {
+     "component": "Freshness",
+     "name": "compact",
+     "type": "boolean",
+     "required": false,
+     "default": "false",
+     "description": "Just the time, for widget headers."
+    },
+    {
+     "component": "Freshness",
+     "name": "error",
+     "type": "string | Error | null",
+     "required": false,
+     "default": null,
+     "description": "Says the last refresh failed, since the data is older than it looks."
+    },
+    {
+     "component": "Freshness",
+     "name": "locale",
+     "type": "string",
+     "required": false,
+     "default": null,
+     "description": "BCP 47 tag, for example en-IE. Defaults to the browser's."
+    },
+    {
+     "component": "Freshness",
+     "name": "onRefresh",
+     "type": "(() => void)",
+     "required": false,
+     "default": null,
+     "description": "Adds a refresh button."
+    },
+    {
+     "component": "Freshness",
+     "name": "refreshing",
+     "type": "boolean",
+     "required": false,
+     "default": "false",
+     "description": "Spins the refresh icon and disables the button."
+    },
+    {
+     "component": "Freshness",
+     "name": "staleAfter",
+     "type": "number",
+     "required": false,
+     "default": "120000",
+     "description": "Milliseconds before it counts as stale. Default 2 minutes."
+    }
+   ],
+   "a11y": [
+    "Stale and failed states use an icon and words, not only colour.",
+    "Only the change to stale or failed is announced, not every tick.",
+    "The time is a <time> element with the exact date as a tooltip."
+   ]
   }
  ]
 }

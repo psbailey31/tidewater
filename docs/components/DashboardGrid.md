@@ -22,6 +22,7 @@ const DEFAULT_LAYOUT: GridItem[] = [
 
 export function DashboardGridExample() {
   const [editing, setEditing] = useState(false);
+  const [loadedAt, setLoadedAt] = useState(() => Date.now());
   // Saved in localStorage, so the layout survives a reload. reset() goes back to the default.
   const [layout, setLayout, reset] = useDashboardLayout("tw-docs-dashboard", DEFAULT_LAYOUT);
   const [hidden, setHidden] = useState<string[]>([]);
@@ -29,7 +30,9 @@ export function DashboardGridExample() {
   const runs = [312, 284, 330, 346, 295, 120, 96];
   const rows = days.map((d, i) => ({ day: d, runs: runs[i] }));
   const widgets: DashboardWidget[] = [
-    { id: "runs", title: "Runs per day", subtitle: "Last 7 days", content: <BarChart data={runs} labels={days} title="Runs per day" summary />,
+    // updatedAt shows how fresh the data is; after staleAfter the widget dims.
+    { id: "runs", title: "Runs per day", subtitle: "Last 7 days", updatedAt: loadedAt, staleAfter: 60_000, onRefresh: () => setLoadedAt(Date.now()),
+      content: <BarChart data={runs} labels={days} title="Runs per day" summary />,
       csv: () => toCSV(rows, [{ key: "day", header: "Day", render: (r) => r.day }, { key: "runs", header: "Runs", render: (r) => r.runs }]) },
     { id: "status", title: "Run outcomes", content: (
       <div style={{ display: "grid", justifyItems: "center", gap: 10 }}>
@@ -59,7 +62,7 @@ export function DashboardGridExample() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `widgets` (required) | `DashboardWidget[]` | – | { id, title, subtitle?, content, actions?, csv?, png?, defaultSize?, minW?, minH?, maxW?, maxH? }[] |
+| `widgets` (required) | `DashboardWidget[]` | – | { id, title, subtitle?, content, actions?, csv?, png?, updatedAt?, staleAfter?, onRefresh?, refreshing?, error?, defaultSize?, minW?, minH?, maxW?, maxH? }[]. updatedAt shows freshness in the header; stale widgets dim. |
 | `columns` | `number` | `12` | Grid columns, default 12. |
 | `editable` | `boolean` | `false` | Turns on dragging, resizing and the keyboard controls. |
 | `gap` | `number` | `12` |  |

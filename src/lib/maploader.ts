@@ -5,7 +5,7 @@ import type { WorldShapes } from "./worldmap";
 /* On-demand map loaders. Each shape is its own file in the package, fetched only when asked for,
    so a drill-down (world → country → regions) never ships every map up front. */
 
-const countryFiles = import.meta.glob<{ default: CountryShape }>(["../maps/*.ts", "!../maps/world.ts"]);
+const countryFiles = import.meta.glob<{ default: CountryShape }>(["../maps/*.ts", "!../maps/world.ts", "!../maps/cities.ts"]);
 const regionFiles = import.meta.glob<{ default: RegionShape }>("../maps/regions/*.ts");
 const key = (dir: string, code: string) => `../maps/${dir}${code.toUpperCase()}.ts`;
 

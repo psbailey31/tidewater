@@ -11,7 +11,7 @@ export type Meta = {
   template?: boolean;
 };
 
-const TYPE_EXPORTS = ["Option", "DateRange", "MenuGroup", "DataColumn", "Column", "TreeNode", "Command", "MenuItem", "IconName", "Status", "AccordionItem", "TimelineItem", "RangePreset", "Series", "ConfirmOptions", "Strings", "TabItem", "MapMarker", "IllustrationName", "SortState", "MapGroup", "WorldShapes", "CountryShape", "RegionShape", "MapLine", "LatLon", "NotificationItem", "NavbarItem", "SankeyLink", "MediaTrack", "MediaChapter", "ThemeChoice", "MapTone", "ZoomState", "City", "CityData", "ClockZone", "GridItem", "DashboardWidget", "SummaryOptions"];
+const TYPE_EXPORTS = ["Option", "DateRange", "MenuGroup", "DataColumn", "Column", "TreeNode", "Command", "MenuItem", "IconName", "Status", "AccordionItem", "TimelineItem", "RangePreset", "Series", "ConfirmOptions", "Strings", "TabItem", "MapMarker", "IllustrationName", "SortState", "MapGroup", "WorldShapes", "CountryShape", "RegionShape", "MapLine", "LatLon", "NotificationItem", "NavbarItem", "SankeyLink", "MediaTrack", "MediaChapter", "ThemeChoice", "MapTone", "ZoomState", "City", "CityData", "ClockZone", "GridItem", "DashboardWidget", "SummaryOptions", "ChartMarker", "ChartRange", "RangePresetId", "LiveData", "Presence", "AvatarProps", "IconAnimation", "IconColor"];
 const REACT_TYPES = ["ReactNode", "CSSProperties", "FormEvent"];
 const OTHER: Record<string, string> = { useForm: "react-hook-form" };
 export const PACKAGE = "@psbailey/tidewater";
@@ -148,5 +148,6 @@ export function libNamesFrom(props: PropsJson): string[] {
     "useMediaQuery", "useLocalStorage", "useClipboard", "usePolling", "useDebounced", "toCSV", "downloadCSV", "useUndoToast", "useZoomPan",
     "distanceKm", "formatDistance", "bearing", "greatCircle", "midpoint", "routeKm", "themeCode", "contrastRatio", "THEME_FONTS",
     "decodeCities", "findCity", "searchCities", "nearestCity", "cityOptions", "cityMarkers", "cityId", "cityById", "subsolarPoint", "sunAltitude", "isDaylight", "nightPolygon", "zoneOffset",
-    "describeSeries", "describeSeriesGroup", "describeParts", "seriesStats", "useDashboardLayout", "compactLayout", "moveInLayout", "svgToPng", "downloadBlob", "downloadElementPng"])];
+    "describeSeries", "describeSeriesGroup", "describeParts", "seriesStats", "useDashboardLayout", "compactLayout", "moveInLayout", "svgToPng", "downloadBlob", "downloadElementPng",
+    "useChartGroup", "rangeFromPreset", "inRange", "CHART_RANGE_PRESETS", "useTweened", "useNow", "useLiveData", "initialsOf", "avatarHue"])];
 }

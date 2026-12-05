@@ -2,6 +2,9 @@ import { useId, useMemo, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import { describeParts, describeSeries, describeSeriesGroup } from "./summary";
 import { ChartSummary } from "./charts";
+import { ChartMarkerLines, describeMarkers, useResolvedMarkers, useSyncedIndex } from "./chartgroup";
+import type { ChartMarker } from "./chartgroup";
+import { useTweened } from "./live";
 
 /* Shared geometry with charts.tsx. */
 const W = 480, H = 200, P = { l: 34, r: 8, t: 10, b: 22 };
@@ -42,80 +45,102 @@ function XLabels({ labels, n, band }: { labels?: string[]; n: number; band?: boo
 }
 
 /* Hover/keyboard readout listing every series at one point. */
-function MultiFrame({ n, title, rows, pointLabels, band, summaryText, summaryVisible, children }: {
+function MultiFrame({ n, title, rows, pointLabels, band, summaryText, summaryVisible, markers, children }: {
   n: number; title: string; rows: (i: number) => { label: string; value: string; color: string }[];
-  pointLabels?: string[]; band?: boolean; summaryText: string | null; summaryVisible: boolean; children: ReactNode;
+  pointLabels?: string[]; band?: boolean; summaryText: string | null; summaryVisible: boolean; markers?: ChartMarker[]; children: ReactNode;
 }) {
-  const [i, setI] = useState<number | null>(null);
+  const { i, set: setI, remote } = useSyncedIndex(n, pointLabels);
+  const marks = useResolvedMarkers(markers, n, pointLabels);
   const sid = useId();
   const step = (W - P.l - P.r) / (band ? n : Math.max(n - 1, 1));
   const cx = (k: number) => (band ? P.l + step * (k + 0.5) : xAt(k, n));
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === "ArrowRight") { e.preventDefault(); setI((c) => Math.min(n - 1, (c ?? -1) + 1)); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); setI((c) => Math.max(0, (c ?? n) - 1)); }
+    if (e.key === "ArrowRight") { e.preventDefault(); setI(Math.min(n - 1, (i ?? -1) + 1)); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); setI(Math.max(0, (i ?? n) - 1)); }
     else if (e.key === "Escape") setI(null);
   };
   const name = i !== null ? pointLabels?.[i] ?? `#${i + 1}` : "";
   const list = i !== null ? rows(i) : [];
+  const here = i !== null ? marks.filter((m) => m.index === i) : [];
+  const text = summaryText === null ? null : summaryText + describeMarkers(marks, pointLabels);
   return (
-    <div className="tw-chartwrap" tabIndex={0} role="group" aria-label={`${title}. Use left and right arrows to read values.`} aria-describedby={summaryText ? sid : undefined}
+    <div className="tw-chartwrap" tabIndex={0} role="group" aria-label={`${title}. Use left and right arrows to read values.`} aria-describedby={text ? sid : undefined}
       onKeyDown={onKey} onBlur={() => setI(null)} onMouseLeave={() => setI(null)}>
       <svg className="tw-chart" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
         {children}
+        <ChartMarkerLines markers={marks} x={cx} top={P.t} bottom={H - P.b} width={W} />
         {i !== null && <line className="tw-chart__guide" x1={cx(i)} x2={cx(i)} y1={P.t} y2={H - P.b} />}
         {Array.from({ length: n }, (_, k) => (
           <rect key={k} x={cx(k) - step / 2} y={0} width={step} height={H} fill="transparent" onMouseEnter={() => setI(k)} />
         ))}
       </svg>
       {i !== null && (
-        <div className="tw-chart-tip tw-chart-tip--multi" style={{ left: `${(cx(i) / W) * 100}%`, top: "8%" }}>
+        <div className={`tw-chart-tip tw-chart-tip--multi${remote ? " is-remote" : ""}`} style={{ left: `${(cx(i) / W) * 100}%`, top: "8%" }}>
           <span>{name}</span>
           {list.map((r) => <div key={r.label} className="tw-chart-tip__row"><i style={{ background: r.color }} />{r.label}<strong className="tw-num">{r.value}</strong></div>)}
+          {here.map((m) => <span key={m.label} className={`tw-chart-tip__mark tw-chart-tip__mark--${m.tone ?? "accent"}`}>{m.label}</span>)}
         </div>
       )}
-      <span className="tw-sr" aria-live="polite">{i !== null ? `${name}: ${list.map((r) => `${r.label} ${r.value}`).join(", ")}` : ""}</span>
-      <ChartSummary id={sid} text={summaryText} visible={summaryVisible} />
+      <span className="tw-sr" aria-live="polite">{i !== null && !remote ? `${name}: ${list.map((r) => `${r.label} ${r.value}`).join(", ")}${here.length ? `. ${here.map((m) => m.label).join(", ")}` : ""}` : ""}</span>
+      <ChartSummary id={sid} text={text} visible={summaryVisible} />
     </div>
   );
 }
 
+/* All series' values glide to new data together. */
+function useShownSeries(series: Series[], animate?: boolean) {
+  const flat = useTweened(series.flatMap((s) => s.data), animate === false ? 0 : 450);
+  let k = 0;
+  return series.map((s) => { const out = flat.slice(k, k + s.data.length); k += s.data.length; return out; });
+}
+
+type SharedProps = {
+  /** Moments to point out, such as deploys: { at: "Tue" or 3, label, tone? }. A ChartGroup's markers are added. */
+  markers?: ChartMarker[];
+  /** When the data changes, the series glide to the new values. On by default; off with reduced motion. */
+  animate?: boolean;
+};
+
 /** Several lines on one scale. Up to 5 series get distinct colours from --chart-1 … --chart-5. */
-export function MultiLineChart({ series, labels, pointLabels, format = fmt, title = "Line chart", summary }: {
+export function MultiLineChart({ series, labels, pointLabels, format = fmt, title = "Line chart", summary, markers, animate }: {
   series: Series[]; labels?: string[]; pointLabels?: string[]; format?: (v: number) => string; title?: string;
   /** Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off. */
   summary?: boolean | string;
-}) {
+} & SharedProps) {
   const summaryText = summary === false ? null : typeof summary === "string" ? summary : describeSeriesGroup(series, { name: title, format });
   const n = Math.max(...series.map((s) => s.data.length), 1);
-  const max = Math.max(...series.flatMap((s) => s.data), 1);
+  const shown = useShownSeries(series, animate);
+  const max = Math.max(...shown.flat(), 1);
   const y = (v: number) => H - P.b - (v / max) * ih;
+  const names = pointLabels ?? (labels?.length === n ? labels : undefined);
   return (
-    <MultiFrame n={n} title={title} pointLabels={pointLabels} summaryText={summaryText} summaryVisible={summary === true || typeof summary === "string"}
+    <MultiFrame n={n} title={title} pointLabels={names} markers={markers} summaryText={summaryText} summaryVisible={summary === true || typeof summary === "string"}
       rows={(i) => series.map((s, k) => ({ label: s.label, value: format(s.data[i] ?? 0), color: s.color ?? SERIES_COLORS[k % 5] }))}>
       <YGrid max={max} />
       <XLabels labels={labels} n={n} />
       {series.map((s, k) => (
         <path key={s.label} fill="none" stroke={s.color ?? SERIES_COLORS[k % 5]} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round"
-          d={s.data.map((v, i) => `${i ? "L" : "M"}${xAt(i, n).toFixed(1)},${y(v).toFixed(1)}`).join(" ")} />
+          d={shown[k].map((v, i) => `${i ? "L" : "M"}${xAt(i, n).toFixed(1)},${y(v).toFixed(1)}`).join(" ")} />
       ))}
     </MultiFrame>
   );
 }
 
 /** Bars split into parts, one colour per series. Good for done / retried / failed per day. */
-export function StackedBarChart({ series, labels, format = fmt, title = "Stacked bar chart", summary }: {
+export function StackedBarChart({ series, labels, format = fmt, title = "Stacked bar chart", summary, markers, animate }: {
   series: Series[]; labels: string[]; format?: (v: number) => string; title?: string;
   /** Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off. */
   summary?: boolean | string;
-}) {
+} & SharedProps) {
+  const shown = useShownSeries(series, animate);
   const n = labels.length;
   const totals = labels.map((_, i) => series.reduce((s, x) => s + (x.data[i] ?? 0), 0));
   const summaryText = summary === false ? null : typeof summary === "string" ? summary
     : `${describeSeries(totals, { name: title === "Stacked bar chart" ? "The total" : `${title} in total`, pointLabels: labels, format })} ${describeParts(series.map((s) => ({ label: s.label, value: s.data.reduce((a, b) => a + b, 0) })), { name: "Across the period", format })}`;
-  const max = Math.max(...totals, 1);
+  const max = Math.max(...labels.map((_, i) => shown.reduce((s, d) => s + (d[i] ?? 0), 0)), 1);
   const step = (W - P.l - P.r) / n, bw = step * 0.6;
   return (
-    <MultiFrame n={n} title={title} pointLabels={labels} band summaryText={summaryText} summaryVisible={summary === true || typeof summary === "string"}
+    <MultiFrame n={n} title={title} pointLabels={labels} band markers={markers} summaryText={summaryText} summaryVisible={summary === true || typeof summary === "string"}
       rows={(i) => [...series.map((s, k) => ({ label: s.label, value: format(s.data[i] ?? 0), color: s.color ?? SERIES_COLORS[k % 5] })),
         { label: "Total", value: format(totals[i]), color: "transparent" }]}>
       <YGrid max={max} />
@@ -125,7 +150,7 @@ export function StackedBarChart({ series, labels, format = fmt, title = "Stacked
         return (
           <g key={i}>
             {series.map((s, k) => {
-              const v = s.data[i] ?? 0, h = (v / max) * ih;
+              const v = shown[k][i] ?? 0, h = (v / max) * ih;
               const yTop = H - P.b - ((acc + v) / max) * ih;
               acc += v;
               return h > 0 ? <rect key={k} x={P.l + step * i + (step - bw) / 2} y={yTop} width={bw} height={Math.max(h - 1, 0.5)} fill={s.color ?? SERIES_COLORS[k % 5]} /> : null;
@@ -187,7 +212,8 @@ export function Gauge({ value, max = 100, label, warnAt, badAt, format = (v: num
   value: number; max?: number; label: string; warnAt?: number; badAt?: number; format?: (v: number) => string; size?: number;
 }) {
   const id = useId();
-  const f = Math.min(1, Math.max(0, value / max));
+  const [shown] = useTweened([value], 600);
+  const f = Math.min(1, Math.max(0, shown / max));
   const tone = badAt !== undefined && value >= badAt ? "bad" : warnAt !== undefined && value >= warnAt ? "warn" : "accent";
   const r = 70, c = Math.PI * r;
   return (
@@ -196,7 +222,7 @@ export function Gauge({ value, max = 100, label, warnAt, badAt, format = (v: num
         <path d="M20 90 A70 70 0 0 1 160 90" className="tw-gauge__track" />
         <path d="M20 90 A70 70 0 0 1 160 90" className={`tw-gauge__bar tw-gauge__bar--${tone}`} strokeDasharray={`${f * c} ${c}`} />
       </svg>
-      <div className="tw-gauge__value tw-num">{format(value)}</div>
+      <div className="tw-gauge__value tw-num" aria-hidden="true">{format(shown)}</div>
       <figcaption id={id} className="tw-sub">{label}</figcaption>
     </figure>
   );

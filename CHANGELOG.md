@@ -2,6 +2,32 @@
 
 All notable changes to `@psbailey/tidewater`. Versions follow [semver](https://semver.org); before 1.0, a minor version can change APIs.
 
+## 0.11.0 — 2026-12-05
+
+### Added
+- **ChartGroup:** charts inside a group work together.
+  - Hovering one chart shows the same point on all of them, matched by point name, or by position when a chart has no names.
+  - The group's `markers` (deploys, incidents) appear on every chart.
+  - One date range drives the whole group.
+  - `RangeSelect` offers presets (1 hour to 12 months) and an optional custom range.
+  - Also exported: `useChartGroup`, `rangeFromPreset` and `inRange`.
+- **Chart markers:** Line, Area, Bar, Tide, MultiLine and StackedBar charts take `markers={[{ at: "Tue", label: "Deploy v2.3", tone? }]}`. Markers show as dashed lines with a label, appear in the tooltip, and are listed in the chart summary for screen readers.
+- **Smooth updates:**
+  - Charts and gauges glide to new values instead of redrawing. Turn it off per chart with `animate={false}`.
+  - `AnimatedNumber` counts to a new value, and screen readers hear only the final value.
+  - `useTweened` does the same for your own SVG.
+  - All of this is off when the system asks for reduced motion.
+- **useLiveData:** loads now and every interval, and pauses in background tabs. It cancels an older request when a newer one starts, keeps the last good data when a reload fails, and reports `stale` once data is older than `staleAfter`.
+- **Freshness:** "Updated 12 s ago", ticking. It turns amber and says "Stale" when data is too old, can say the last refresh failed, and can offer a refresh button. DashboardGrid widgets take `updatedAt`, `staleAfter`, `onRefresh`, `refreshing` and `error` directly, and a stale widget dims.
+
+### Changed
+- **Smaller apps:** the library is now published as one file per module (`dist/lib/*.js`) instead of a single bundle, so an app's bundler keeps only what it imports. Measured in a test app with Vite 5:
+  - An app using only `Button` went from 62 KB of library code, plus 476 unused map files written to its build, down to 1 KB in one file.
+  - The import paths are unchanged.
+
+### Fixed
+- `countryShapeCodes` no longer lists "cities" as a country.
+
 ## 0.10.0 — 2026-12-05
 
 ### Added

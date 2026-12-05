@@ -56,6 +56,7 @@ html, body, #root { margin: 0; min-height: 100%; }
 .doc-icons div { display: grid; justify-items: center; gap: 8px; padding: 14px 6px 10px; border-radius: var(--r-control); color: var(--text); }
 .doc-icons div:hover { background: var(--surface-2); }
 .doc-icons code { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.live-kpi { display: block; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
 .icon-browser { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 2px; max-height: 420px; overflow-y: auto; }
 .icon-browser button { display: grid; justify-items: center; gap: 8px; padding: 12px 4px 9px; border: 0; border-radius: var(--r-control); background: none; color: var(--text); cursor: pointer; font: inherit; }
 .icon-browser button:hover { background: var(--surface-2); }

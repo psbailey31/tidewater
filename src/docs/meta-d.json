@@ -235,7 +235,7 @@
       "Below 640px wide the widgets stack in one column and editing is off."
     ],
     "props": {
-      "widgets": "{ id, title, subtitle?, content, actions?, csv?, png?, defaultSize?, minW?, minH?, maxW?, maxH? }[]",
+      "widgets": "{ id, title, subtitle?, content, actions?, csv?, png?, updatedAt?, staleAfter?, onRefresh?, refreshing?, error?, defaultSize?, minW?, minH?, maxW?, maxH? }[]. updatedAt shows freshness in the header; stale widgets dim.",
       "layout": "{ id, x, y, w, h }[] in grid cells. Widgets missing from it are placed below the rest.",
       "editable": "Turns on dragging, resizing and the keyboard controls.",
       "columns": "Grid columns, default 12.",
@@ -280,5 +280,69 @@
     "summary": "WorldMap with the night side of the earth shaded, live or for any date.",
     "when": "Follow-the-sun support, global teams, showing which regions are awake. night={true} follows the clock; pass a date to show another moment.",
     "hooks": "<WorldMap night />            live, updated each minute\n<WorldMap night={date} />     a fixed moment\nnightPolygon(date) → the night area as { lat, lon }[] for your own maps"
+  },
+  "ChartGroup": {
+    "group": "Charts",
+    "file": "live",
+    "propsOf": [
+      "ChartGroup",
+      "RangeSelect"
+    ],
+    "summary": "Charts that work together: hovering one shows the same point on all of them, markers such as deploys appear on every chart, and one date range drives the group.",
+    "when": "Dashboards where several charts cover the same time span. Give the charts the same pointLabels (or one label per point) so points match by name; charts without names match by position.",
+    "instead": "For a single chart, pass markers to it directly; no group needed.",
+    "a11y": [
+      "Each chart's summary lists the markers, such as \"Marked: Deploy v2.3 (4 Dec)\".",
+      "Only the chart you are using announces values; the others show the crosshair silently.",
+      "RangeSelect is a labelled radio group; the custom range uses the date range picker."
+    ],
+    "props": {
+      "markers": "{ at, label, tone? }[]. at is a point's name in pointLabels or its position from 0.",
+      "range": "{ preset, start, end }. Controlled; leave out to let the group keep its own.",
+      "onRangeChange": "Called when RangeSelect picks a range. Load or filter your data here.",
+      "defaultRange": "Preset the group starts with when uncontrolled: 1h, 24h, 7d, 30d, 90d or 12m.",
+      "presets": "RangeSelect: which presets to offer.",
+      "custom": "RangeSelect: adds a date range picker for any range."
+    },
+    "hooks": "useChartGroup() → { range, setRange, markers } inside a group\nrangeFromPreset(\"30d\") → { preset, start, end }\ninRange(date, range) → boolean, for filtering rows\n\nEvery chart also takes markers={[...]} and animate={false} on its own."
+  },
+  "LiveData": {
+    "group": "Data",
+    "file": "live",
+    "propsOf": [
+      "AnimatedNumber"
+    ],
+    "summary": "Data that refreshes on a timer: numbers count to their new value, charts glide instead of jumping, and the page says how fresh the data is.",
+    "when": "Queues, throughput, anything watched on a wall screen. useLiveData loads now and every interval, pauses in background tabs, keeps the last good data when a load fails, and marks it stale.",
+    "a11y": [
+      "AnimatedNumber gives screen readers the final value once, not every step.",
+      "Charts animate only the drawing; their readouts and summaries use the real values.",
+      "All motion is off when the system asks for reduced motion."
+    ],
+    "props": {
+      "value": "The number to show. Changes animate from the previous value.",
+      "duration": "Milliseconds, default 600.",
+      "format": "Formats the number while it animates and at rest."
+    },
+    "hooks": "const live = useLiveData((signal) => fetch(url, { signal }).then((r) => r.json()), { interval: 30000, staleAfter? })\n→ { data, error, updatedAt, stale, loading, refreshing, refresh }\n\nuseTweened(values, ms) → values that glide to new data, for your own SVG\nuseNow(ms) → the current time, updated every ms"
+  },
+  "Freshness": {
+    "group": "Feedback",
+    "file": "live",
+    "summary": "\"Updated 12 s ago\", ticking. Turns amber and says \"Stale\" once the data is older than it should be, and can offer a refresh button.",
+    "when": "Next to anything that refreshes: page headers, widgets (DashboardGrid widgets take updatedAt directly), status bars.",
+    "a11y": [
+      "Stale and failed states use an icon and words, not only colour.",
+      "Only the change to stale or failed is announced, not every tick.",
+      "The time is a <time> element with the exact date as a tooltip."
+    ],
+    "props": {
+      "updatedAt": "When the data last loaded, or null before the first load.",
+      "staleAfter": "Milliseconds before it counts as stale. Default 2 minutes.",
+      "onRefresh": "Adds a refresh button.",
+      "refreshing": "Spins the refresh icon and disables the button.",
+      "error": "Says the last refresh failed, since the data is older than it looks.",
+      "compact": "Just the time, for widget headers."
+    }
   }
 }

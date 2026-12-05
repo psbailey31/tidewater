@@ -5,6 +5,7 @@ import { Menu } from "./overlays";
 import type { MenuItem } from "./overlays";
 import { useToast } from "./core";
 import { downloadElementPng } from "./export";
+import { Freshness } from "./live";
 
 /** Where a widget sits, in grid columns and rows. */
 export type GridItem = { id: string; x: number; y: number; w: number; h: number };
@@ -21,6 +22,15 @@ export type DashboardWidget = {
   csv?: () => string;
   /** Set false to hide "Save as PNG" (shown by default; it saves the widget's chart or map). */
   png?: boolean;
+  /** When the widget's data last loaded. Shows "Updated 12 s ago" in the header. */
+  updatedAt?: Date | number | null;
+  /** After this many ms the data counts as stale: the time turns amber and the widget dims. Default 2 minutes. */
+  staleAfter?: number;
+  /** Adds a refresh button next to the time. */
+  onRefresh?: () => void;
+  refreshing?: boolean;
+  /** The last refresh failed: said next to the time. */
+  error?: Error | string | null;
   /** Size used when the layout has no entry for this widget. Default 4 × 3. */
   defaultSize?: { w: number; h: number };
   minW?: number; minH?: number; maxW?: number; maxH?: number;
@@ -276,7 +286,12 @@ export function DashboardGrid({ widgets, layout: layoutProp, onLayoutChange, edi
               )}
               <div className="tw-gridw__titles">
                 <h3 className="tw-gridw__title">{w.title}</h3>
-                {w.subtitle && <span className="tw-sub">{w.subtitle}</span>}
+                {(w.subtitle || w.updatedAt !== undefined) && (
+                  <span className="tw-sub tw-gridw__sub">
+                    {w.subtitle}{w.subtitle && w.updatedAt !== undefined && " · "}
+                    {w.updatedAt !== undefined && <Freshness compact updatedAt={w.updatedAt} staleAfter={w.staleAfter} onRefresh={w.onRefresh} refreshing={w.refreshing} error={w.error} />}
+                  </span>
+                )}
               </div>
               <div className="tw-gridw__actions">
                 {w.actions}

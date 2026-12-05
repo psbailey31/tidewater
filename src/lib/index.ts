@@ -104,3 +104,7 @@ export { ChartSummary } from "./charts";
 export { DashboardGrid, useDashboardLayout, compactLayout, moveInLayout } from "./grid";
 export type { GridItem, DashboardWidget } from "./grid";
 export { svgToPng, downloadBlob, downloadElementPng } from "./export";
+export { ChartGroup, useChartGroup, RangeSelect, CHART_RANGE_PRESETS, rangeFromPreset, inRange } from "./chartgroup";
+export type { ChartMarker, ChartRange, RangePresetId } from "./chartgroup";
+export { useTweened, AnimatedNumber, useNow, useLiveData, Freshness } from "./live";
+export type { LiveData } from "./live";

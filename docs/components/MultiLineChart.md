@@ -25,8 +25,10 @@ export function MultiLineChartExample() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `series` (required) | `Series[]` | – | { label, data, color? }[]. Colours default to --chart-1 … --chart-5. |
+| `animate` | `boolean` | – | When the data changes, the series glide to the new values. On by default; off with reduced motion. |
 | `format` | `((v: number) => string)` | `(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))` |  |
 | `labels` | `string[]` | – | Axis labels, spread evenly. |
+| `markers` | `ChartMarker[]` | – | Moments to point out, such as deploys: { at: "Tue" or 3, label, tone? }. A ChartGroup's markers are added. |
 | `pointLabels` | `string[]` | – |  |
 | `summary` | `string \| boolean` | – | Plain-English description from the data. Screen readers always get it; true shows it, a string replaces it, false turns it off. |
 | `title` | `string` | `Line chart` | Heading text. |

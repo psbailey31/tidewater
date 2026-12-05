@@ -76,6 +76,142 @@
       }
     ]
   },
+  "rangeFromPreset": {
+    "description": "The range a preset covers, ending now (or at `now`).",
+    "props": []
+  },
+  "ChartGroup": {
+    "description": "Charts inside a ChartGroup work together: hovering one shows the same point on all of them,\n`markers` appear on every chart, and one date range (RangeSelect) drives the whole group.\nCharts match points by name (pointLabels, or labels when there is one per point), else by position.",
+    "props": [
+      {
+        "name": "defaultRange",
+        "type": "\"1h\" | \"24h\" | \"7d\" | \"30d\" | \"90d\" | \"12m\"",
+        "required": false,
+        "default": "7d",
+        "description": ""
+      },
+      {
+        "name": "markers",
+        "type": "ChartMarker[]",
+        "required": false,
+        "default": "[]",
+        "description": "Markers drawn on every chart in the group, e.g. deploys and incidents."
+      },
+      {
+        "name": "onRangeChange",
+        "type": "((r: ChartRange) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "range",
+        "type": "ChartRange",
+        "required": false,
+        "default": null,
+        "description": "Controlled range. Leave out to let the group keep its own."
+      }
+    ]
+  },
+  "useChartGroup": {
+    "description": "The surrounding ChartGroup's range and setter, for filtering data. Null outside a group.",
+    "props": []
+  },
+  "ChartMarkerLines": {
+    "description": "",
+    "props": [
+      {
+        "name": "bottom",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "markers",
+        "type": "(ChartMarker & { index: number; })[]",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "top",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "x",
+        "type": "(i: number) => number",
+        "required": true,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "RangeSelect": {
+    "description": "Preset ranges (24 hours, 7 days, …) and an optional custom range, for a ChartGroup or your own state.\nInside a ChartGroup it reads and sets the group's range; outside, pass value and onChange.",
+    "props": [
+      {
+        "name": "custom",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Adds a date range picker for any range."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Date range",
+        "description": ""
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "((r: ChartRange) => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "presets",
+        "type": "(\"1h\" | \"24h\" | \"7d\" | \"30d\" | \"90d\" | \"12m\")[]",
+        "required": false,
+        "default": "[\"24h\", \"7d\", \"30d\", \"90d\"]",
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "ChartRange",
+        "required": false,
+        "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "inRange": {
+    "description": "Whether a time falls inside a range, for filtering your data.",
+    "props": []
+  },
+  "describeMarkers": {
+    "description": "Text added to a chart's summary so screen readers hear the markers too.",
+    "props": []
+  },
   "ChartSummary": {
     "description": "",
     "props": [
@@ -113,6 +249,13 @@
         "description": ""
       },
       {
+        "name": "animate",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "When the data changes, lines and bars glide to the new values. On by default; off with reduced motion."
+      },
+      {
         "name": "format",
         "type": "((v: number) => string)",
         "required": false,
@@ -125,6 +268,13 @@
         "required": false,
         "default": null,
         "description": ""
+      },
+      {
+        "name": "markers",
+        "type": "ChartMarker[]",
+        "required": false,
+        "default": null,
+        "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
       },
       {
         "name": "pointLabels",
@@ -167,6 +317,13 @@
         "description": ""
       },
       {
+        "name": "animate",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "When the data changes, lines and bars glide to the new values. On by default; off with reduced motion."
+      },
+      {
         "name": "format",
         "type": "((v: number) => string)",
         "required": false,
@@ -179,6 +336,13 @@
         "required": false,
         "default": null,
         "description": ""
+      },
+      {
+        "name": "markers",
+        "type": "ChartMarker[]",
+        "required": false,
+        "default": null,
+        "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
       },
       {
         "name": "pointLabels",
@@ -221,6 +385,13 @@
         "description": ""
       },
       {
+        "name": "animate",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "When the data changes, lines and bars glide to the new values. On by default; off with reduced motion."
+      },
+      {
         "name": "format",
         "type": "((v: number) => string)",
         "required": false,
@@ -240,6 +411,13 @@
         "required": false,
         "default": null,
         "description": ""
+      },
+      {
+        "name": "markers",
+        "type": "ChartMarker[]",
+        "required": false,
+        "default": null,
+        "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
       },
       {
         "name": "pointLabels",
@@ -282,6 +460,13 @@
         "description": ""
       },
       {
+        "name": "animate",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "When the data changes, lines and bars glide to the new values. On by default; off with reduced motion."
+      },
+      {
         "name": "format",
         "type": "((v: number) => string)",
         "required": false,
@@ -294,6 +479,13 @@
         "required": false,
         "default": null,
         "description": ""
+      },
+      {
+        "name": "markers",
+        "type": "ChartMarker[]",
+        "required": false,
+        "default": null,
+        "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
       },
       {
         "name": "pointLabels",
@@ -452,6 +644,13 @@
         "description": ""
       },
       {
+        "name": "animate",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "When the data changes, the series glide to the new values. On by default; off with reduced motion."
+      },
+      {
         "name": "format",
         "type": "((v: number) => string)",
         "required": false,
@@ -464,6 +663,13 @@
         "required": false,
         "default": null,
         "description": ""
+      },
+      {
+        "name": "markers",
+        "type": "ChartMarker[]",
+        "required": false,
+        "default": null,
+        "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
       },
       {
         "name": "pointLabels",
@@ -506,11 +712,25 @@
         "description": ""
       },
       {
+        "name": "animate",
+        "type": "boolean",
+        "required": false,
+        "default": null,
+        "description": "When the data changes, the series glide to the new values. On by default; off with reduced motion."
+      },
+      {
         "name": "format",
         "type": "((v: number) => string)",
         "required": false,
         "default": "(v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1))",
         "description": ""
+      },
+      {
+        "name": "markers",
+        "type": "ChartMarker[]",
+        "required": false,
+        "default": null,
+        "description": "Moments to point out, such as deploys: { at: \"Tue\" or 3, label, tone? }. A ChartGroup's markers are added."
       },
       {
         "name": "summary",
@@ -3421,6 +3641,105 @@
         "type": "((size: number) => void)",
         "required": false,
         "default": null,
+        "description": ""
+      }
+    ]
+  },
+  "useTweened": {
+    "description": "Numbers that glide to their new values instead of jumping (ease-out, `ms` long).\nThe first render shows the values as they are. A change of length, or reduced motion, snaps straight to the new values.",
+    "props": []
+  },
+  "AnimatedNumber": {
+    "description": "A number that counts to its new value when it changes, for KPIs and stat tiles.\nScreen readers get the final value once, not every step.",
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "required": false,
+        "default": "600",
+        "description": ""
+      },
+      {
+        "name": "format",
+        "type": "((v: number) => string)",
+        "required": false,
+        "default": "(v: number) => Math.round(v).toLocaleString()",
+        "description": ""
+      }
+    ]
+  },
+  "useNow": {
+    "description": "The current time, updated every `ms`.",
+    "props": []
+  },
+  "useLiveData": {
+    "description": "Loads data now and every `interval`, pausing in background tabs. Keeps showing the last good data\nwhen a reload fails, and marks it stale after `staleAfter`. Older requests are cancelled by a newer one.",
+    "props": []
+  },
+  "Freshness": {
+    "description": "How fresh the data is: \"Updated 12 s ago\", ticking. After `staleAfter` it says so in the warning colour.\nWith onRefresh it adds a refresh button that spins while `refreshing`.",
+    "props": [
+      {
+        "name": "updatedAt",
+        "type": "number | Date | null",
+        "required": true,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "compact",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Just the time, for tight spaces such as widget headers."
+      },
+      {
+        "name": "error",
+        "type": "string | Error | null",
+        "required": false,
+        "default": null,
+        "description": "The last load failed: shown next to the time, since the data is older than it looks."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "onRefresh",
+        "type": "(() => void)",
+        "required": false,
+        "default": null,
+        "description": ""
+      },
+      {
+        "name": "refreshing",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": ""
+      },
+      {
+        "name": "staleAfter",
+        "type": "number",
+        "required": false,
+        "default": "120000",
         "description": ""
       }
     ]

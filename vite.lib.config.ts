@@ -27,7 +27,9 @@ export default defineConfig({
     },
     rollupOptions: {
       external: ["react", "react-dom", "react/jsx-runtime"],
-      output: { assetFileNames: "style.css" },
+      // One output file per source module (dist/lib/core.js, dist/lib/charts.js, …), so an app's bundler
+      // keeps only the modules it imports. A single bundled index.js made a Button-only app carry ~60 KB.
+      output: { preserveModules: true, preserveModulesRoot: "src", entryFileNames: "[name].js", assetFileNames: "style.css" },
     },
   },
 });
