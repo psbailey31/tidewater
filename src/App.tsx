@@ -16,21 +16,32 @@ const TEMPLATES = {
   "t-error": { label: "Error", el: <ErrorPageExample /> },
 } as const;
 type TemplateId = keyof typeof TEMPLATES;
+
+// Full-window designs built from the library. They render without the docs sidebar.
+const SHOWCASE = {
+  "x-admin": { label: "Admin dashboard", icon: "overview", el: <AdminShowcase /> },
+  "x-docs": { label: "Documentation site", icon: "file", el: <DocsSiteShowcase /> },
+  "x-status": { label: "Status page", icon: "activity", el: <StatusShowcase /> },
+  "x-project": { label: "Project board", icon: "columns", el: <ProjectShowcase /> },
+} as const;
+type ShowcaseId = keyof typeof SHOWCASE;
 import { APPROVALS, Approvals, Gallery, Overview, RunDetail } from "./screens";
 import type { Chart } from "./screens";
 import { Folder, LiveQueue, WorkflowDetail, Workflows } from "./screens3";
 import { Assistant, Integrations, NewWorkflow } from "./screens4";
+import { AdminShowcase, DocsSiteShowcase, ProjectShowcase, StatusShowcase } from "./showcase";
 
 // "" means the theme's own accent.
 const ACCENTS = ["", "#2f9e7e", "#d0763a", "#cc4f6f"];
 
 type Screen =
-  | TemplateId | "library" | "usage" | "overview" | "live-queue" | "folder" | "assistant" | "integrations"
+  | TemplateId | ShowcaseId | "library" | "usage" | "overview" | "live-queue" | "folder" | "assistant" | "integrations"
   | "workflows" | "workflow-detail" | "new-trigger" | "new-steps" | "new-review" | "workflows-compact"
   | "approvals" | "run" | "components";
 
 const MENU: MenuGroup<Screen>[] = [
   { group: "Library", items: [{ id: "library", label: "Component library" }, { id: "usage", label: "Usage docs" }] },
+  { group: "Showcase", items: (Object.keys(SHOWCASE) as ShowcaseId[]).map((id) => ({ id, label: SHOWCASE[id].label })) },
   { group: "Example screens", items: [
     { id: "overview", label: "Overview" }, { id: "live-queue", label: "Live queue" }, { id: "folder", label: "Folder" },
     { id: "assistant", label: "Assistant" }, { id: "integrations", label: "Integrations" },
@@ -69,14 +80,21 @@ export function App() {
     toast(`${id} ${verb}`);
   };
   const go = (s: Screen) => () => { setScreen(s); window.scrollTo(0, 0); };
+  const full = screen in SHOWCASE;
 
   return (
-    <div className="app">
+    <div className={full ? "app app--full" : "app"}>
+      {full ? <div className="showcase" key={screen}>{SHOWCASE[screen as ShowcaseId].el}</div> : <>
       <div className="side">
         <Sidebar brand={<><span className="side__logo" />Tidewater</>}>
           <NavGroup label="Library">
             <NavItem icon={<Icon name="overview" />} label="Component library" active={screen === "library"} onClick={go("library")} />
             <NavItem icon={<Icon name="file" />} label="Usage docs" active={screen === "usage"} onClick={go("usage")} />
+          </NavGroup>
+          <NavGroup label="Showcase">
+            {(Object.keys(SHOWCASE) as ShowcaseId[]).map((id) => (
+              <NavItem key={id} icon={<Icon name={SHOWCASE[id].icon} />} label={SHOWCASE[id].label} active={false} onClick={go(id)} />
+            ))}
           </NavGroup>
           <NavGroup label="Examples">
             <NavItem icon={<Icon name="overview" />} label="Overview" active={screen === "overview"} onClick={go("overview")} />
@@ -109,6 +127,7 @@ export function App() {
         {screen === "run" && <RunDetail />}
         {screen === "components" && <Gallery />}
       </main>
+      </>}
 
       <div className="pbar">
         <Dropdown label="Screen" value={screen} groups={MENU} onChange={(s) => go(s)()} placement="top" />

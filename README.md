@@ -5,6 +5,12 @@ Over 200 documented components, charts and maps, light and dark themes, and keyb
 
 **[Try the live demo →](https://psbailey31.github.io/tidewater/)** Every component, running in your browser, with code you can copy.
 
+**See it in real designs**, each built only from Tidewater components:
+[Admin dashboard](https://psbailey31.github.io/tidewater/#x-admin) ·
+[Documentation site](https://psbailey31.github.io/tidewater/#x-docs) ·
+[Status page](https://psbailey31.github.io/tidewater/#x-status) ·
+[Project board](https://psbailey31.github.io/tidewater/#x-project)
+
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-ffdd00?logo=buymeacoffee&logoColor=000)](https://www.buymeacoffee.com/psbailey)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 ![Dependencies: React only](https://img.shields.io/badge/dependencies-React%20only-2f5fd0)
