@@ -105,8 +105,8 @@ export function MediaTranscriptExample() {
     `<rect x="${i * 160}" width="160" height="90" fill="hsl(${200 + i * 30} 40% 30%)"/><text x="${i * 160 + 80}" y="52" fill="#fff" font-size="22" text-anchor="middle" font-family="sans-serif">${i * 5}s</text>`).join("")}</svg>`)}`, []);
   return (
     <div style={{ display: "grid", gap: 16, maxWidth: 640 }}>
-      <MediaPlayer src="/media/tide.mp4" title="Walkthrough with previews" thumbnails={{ src: sprite, width: 160, height: 90, columns: 5, interval: 5 }} />
-      <MediaPlayer kind="audio" src="/media/tide.mp3" title="Weekly ops call" waveform transcript={cues} />
+      <MediaPlayer src="media/tide.mp4" title="Walkthrough with previews" thumbnails={{ src: sprite, width: 160, height: 90, columns: 5, interval: 5 }} />
+      <MediaPlayer kind="audio" src="media/tide.mp3" title="Weekly ops call" waveform transcript={cues} />
     </div>
   );
 }

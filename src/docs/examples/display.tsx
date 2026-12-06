@@ -60,7 +60,7 @@ export function AvatarExample() {
       </div>
       <div className="row">
         {/* A broken photo URL falls back to the initials. */}
-        <Avatar name="Saoirse Doyle" src="/media/missing-photo.jpg" size="lg" />
+        <Avatar name="Saoirse Doyle" src="media/missing-photo.jpg" size="lg" />
         <Avatar name="Harbour Logistics" shape="square" size="lg" />
         <Avatar name="Fieldnote" shape="square" size="xl" status="online" />
         {(["xs", "sm", "md", "lg", "xl"] as const).map((s) => <Avatar key={s} name="Fionn Murphy" size={s} />)}

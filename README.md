@@ -3,6 +3,8 @@
 **A React + TypeScript component library for dashboards that people actually read.**
 Over 200 documented components, charts and maps, light and dark themes, and keyboard and screen-reader support throughout. React is the only dependency.
 
+**[Try the live demo →](https://psbailey31.github.io/tidewater/)** Every component, running in your browser, with code you can copy.
+
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-ffdd00?logo=buymeacoffee&logoColor=000)](https://www.buymeacoffee.com/psbailey)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 ![Dependencies: React only](https://img.shields.io/badge/dependencies-React%20only-2f5fd0)
@@ -108,7 +110,7 @@ The full list, with a page per component, is in [`docs/README.md`](docs/README.m
 
 ## Documentation
 
-- **Live docs:** clone the repository, run `npm install` and `npm run dev`, then open the address it prints. Each component has a usage page with a working example you can copy.
+- **Live docs:** [psbailey31.github.io/tidewater](https://psbailey31.github.io/tidewater/). Each component has a usage page with a working example you can copy. To run them yourself, clone the repository and run `npm install` and `npm run dev`.
 - **Markdown:** [`docs/components/`](docs/components) has one page per component, with its example, props and keyboard notes.
 - **For AI coding tools:** point your assistant at `node_modules/@psbailey/tidewater/AGENTS.md`, or at [`docs/llms.txt`](docs/llms.txt).
 
