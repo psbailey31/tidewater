@@ -1,7 +1,7 @@
 {
   "name": "@psbailey/tidewater",
   "version": "0.19.0",
-  "description": "Tidewater: a React + TypeScript dashboard component library with dark and light themes and SVG charts.",
+  "description": "React + TypeScript dashboard components: tables, forms, charts that describe themselves, maps, layout and more. Light and dark themes, accessible, React is the only dependency.",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -78,5 +78,18 @@
   "publishConfig": {
     "registry": "http://localhost:8000/api/packages/admin/npm/"
   },
-  "license": "UNLICENSED"
+  "license": "MIT",
+  "author": "Paul Bailey",
+  "keywords": [
+    "react",
+    "typescript",
+    "components",
+    "ui",
+    "dashboard",
+    "charts",
+    "maps",
+    "data-table",
+    "accessibility",
+    "design-system"
+  ]
 }
