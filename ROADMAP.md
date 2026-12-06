@@ -61,6 +61,7 @@ Then:
   - Never run a command in the same step as a file write it depends on: the batch guard refuses it.
   - Commands over about 20,000 characters are refused.
 - **Dev server:** Paul runs `npm run dev` on 127.0.0.1:5173, and the agent can't start servers. The browser tool may open `localhost:5173`. The `Screen` dock at the bottom of the docs covers part of the page in screenshots.
+- **Docs app CSS:** `package.json` has `"sideEffects": ["**/*.css"]`, so a production build of the docs app skips CSS imports inside re-export-only modules (`src/lib/index.ts`, `src/showcase/index.ts`). `npm run dev` doesn't prune, so it hides this. All docs-app stylesheets are imported from `src/main.tsx`. Add a new one there. After `npm run build:docs`, the CSS in `docs-dist/assets` should be well over 100 KB.
 - **Tree-shaking:** the build keeps one file per module (`preserveModules`). Library modules must not do work at import time. `maploader.ts` uses `import.meta.glob`, so every map stays a lazy chunk.
 - **Testing the package:** npm caches `file:` tarballs by name, so a reinstall can silently use the old build. `check:snippets` deletes the cached copy each time.
 - **Charts:**
