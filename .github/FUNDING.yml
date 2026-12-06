@@ -1,3 +1,2 @@
-# Shows a "Sponsor" button on the GitHub repository page.
-# Replace YOUR-BMC-USER with your Buy Me a Coffee page name (buymeacoffee.com/<name>).
-buy_me_a_coffee: YOUR-BMC-USER
+# Shows a "Sponsor" button on the GitHub repository page, linking to buymeacoffee.com/psbailey.
+buy_me_a_coffee: psbailey

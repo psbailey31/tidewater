@@ -5,7 +5,7 @@ Thanks for helping. This page covers setting up, adding a component, the checks 
 ## Set up
 
 ```bash
-git clone https://github.com/YOUR-GITHUB-USER/tidewater.git
+git clone https://github.com/psbailey31/tidewater.git
 cd tidewater
 npm install
 npm run dev        # docs and example screens, at the address it prints

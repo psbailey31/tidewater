@@ -3,7 +3,7 @@
 **A React + TypeScript component library for dashboards that people actually read.**
 Over 200 documented components, charts and maps, light and dark themes, and keyboard and screen-reader support throughout. React is the only dependency.
 
-[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-ffdd00?logo=buymeacoffee&logoColor=000)](https://www.buymeacoffee.com/YOUR-BMC-USER)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-ffdd00?logo=buymeacoffee&logoColor=000)](https://www.buymeacoffee.com/psbailey)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 ![Dependencies: React only](https://img.shields.io/badge/dependencies-React%20only-2f5fd0)
 
@@ -32,13 +32,13 @@ Tidewater needs React 18 or later.
 Until it's on the npm registry, install a release from GitHub (no build step on your side):
 
 ```bash
-npm install https://github.com/YOUR-GITHUB-USER/tidewater/releases/download/v0.19.0/psbailey-tidewater-0.19.0.tgz
+npm install https://github.com/psbailey31/tidewater/releases/download/v0.19.0/psbailey-tidewater-0.19.0.tgz
 ```
 
 Or build it from the repository (newer npm versions ask you to allow its build script with `npm approve-scripts`):
 
 ```bash
-npm install github:YOUR-GITHUB-USER/tidewater
+npm install github:psbailey31/tidewater
 ```
 
 ## Quick start
@@ -116,9 +116,9 @@ The full list, with a page per component, is in [`docs/README.md`](docs/README.m
 
 ## Support the project
 
-Tidewater is free and MIT licensed. If it saves you time, you can [buy me a coffee](https://www.buymeacoffee.com/YOUR-BMC-USER). It helps me keep adding components and fixing bugs.
+Tidewater is free and MIT licensed. If it saves you time, you can [buy me a coffee](https://www.buymeacoffee.com/psbailey). It helps me keep adding components and fixing bugs.
 
-Bug reports and ideas are welcome in [Issues](https://github.com/YOUR-GITHUB-USER/tidewater/issues). To work on the code, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Bug reports and ideas are welcome in [Issues](https://github.com/psbailey31/tidewater/issues). To work on the code, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

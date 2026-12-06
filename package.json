@@ -73,7 +73,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://git.psbailey.uk/admin/tidewater.git"
+    "url": "git+https://github.com/psbailey31/tidewater.git"
   },
   "publishConfig": {
     "registry": "http://localhost:8000/api/packages/admin/npm/"
@@ -91,5 +91,13 @@
     "data-table",
     "accessibility",
     "design-system"
-  ]
+  ],
+  "homepage": "https://github.com/psbailey31/tidewater#readme",
+  "bugs": {
+    "url": "https://github.com/psbailey31/tidewater/issues"
+  },
+  "funding": {
+    "type": "buymeacoffee",
+    "url": "https://www.buymeacoffee.com/psbailey"
+  }
 }
