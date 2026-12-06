@@ -2,6 +2,15 @@
 
 All notable changes to `@psbailey/tidewater`. Versions follow [semver](https://semver.org); before 1.0, a minor version can change APIs.
 
+## Unreleased
+
+### Changed
+- **TideChart** has a new look, drawn like a tide gauge. Each column is a stack of level marks that get stronger towards the top, standing in a faint post. A dashed waterline joins the column tops, and the marks are reflected below the baseline. It now has value labels on the left like the other charts (`yAxis={false}` hides them). The props are unchanged.
+
+### Added
+- A live docs site on GitHub Pages, rebuilt on every push to `main`.
+- Showcase designs built only from Tidewater: an admin dashboard, a documentation site, a status page and a project board.
+
 ## 0.19.0 — 2026-12-05
 
 ### Added

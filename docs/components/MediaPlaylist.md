@@ -13,9 +13,9 @@ export function MediaPlaylistExample() {
   return (
     <div style={{ maxWidth: 640 }}>
       <MediaPlaylist items={[
-        { src: "/media/tide.mp4", title: "1. Connect a source", duration: "0:24", meta: "Workflows" },
-        { src: "/media/tide.mp4?b", title: "2. Map the fields", duration: "0:24", meta: "Workflows" },
-        { src: "/media/tide.mp4?c", title: "3. Schedule a run", duration: "0:24", meta: "Scheduling" },
+        { src: "media/tide.mp4", title: "1. Connect a source", duration: "0:24", meta: "Workflows" },
+        { src: "media/tide.mp4?b", title: "2. Map the fields", duration: "0:24", meta: "Workflows" },
+        { src: "media/tide.mp4?c", title: "3. Schedule a run", duration: "0:24", meta: "Scheduling" },
       ]} />
     </div>
   );

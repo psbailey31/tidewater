@@ -347,7 +347,7 @@
   "TideChart": {
     "group": "Charts",
     "file": "charts",
-    "summary": "Dense columns with a faded reflection. Good for runs per hour.",
+    "summary": "Drawn like a tide gauge: each column is a stack of level marks with a waterline joining the tops, reflected below the baseline. Good for runs per hour.",
     "a11y": [
       "Focus the chart and use Left and Right to read each value. Values are announced."
     ],

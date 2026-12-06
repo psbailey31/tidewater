@@ -214,7 +214,7 @@ Live versions with working examples: run `npm run dev` and open **Usage docs**.
 
 ## Charts
 
-- [TideChart](components/TideChart.md): Dense columns with a faded reflection. Good for runs per hour.
+- [TideChart](components/TideChart.md): Drawn like a tide gauge: each column is a stack of level marks with a waterline joining the tops, reflected below the baseline. Good for runs per hour.
 - [LineChart](components/LineChart.md): A trend over time.
 - [AreaChart](components/AreaChart.md): A trend where the volume matters.
 - [BarChart](components/BarChart.md): Comparing a few categories.

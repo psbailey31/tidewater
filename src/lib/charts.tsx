@@ -221,30 +221,77 @@ export function BarChart({ data, labels, highlight, ...hover }: { data: number[]
   );
 }
 
-/** "Tide" chart: dense columns with a faded reflection below the baseline. */
+/* Smooth curve through points (Catmull-Rom as cubic Béziers), kept inside the plot so it never dips below the baseline. */
+function smoothPath(pts: { x: number; y: number }[], top: number, bottom: number) {
+  if (!pts.length) return "";
+  const clamp = (y: number) => Math.max(top, Math.min(bottom, y));
+  let d = `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] ?? pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] ?? p2;
+    const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: clamp(p1.y + (p2.y - p0.y) / 6) };
+    const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: clamp(p2.y - (p3.y - p1.y) / 6) };
+    d += ` C${c1.x.toFixed(1)},${c1.y.toFixed(1)} ${c2.x.toFixed(1)},${c2.y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
+
+/**
+ * "Tide" chart, drawn like a tide gauge: each column is a stack of level marks that get stronger towards the top,
+ * standing in a faint post, with a waterline joining the tops and the marks reflected below the baseline.
+ * Good for a day of hourly counts.
+ */
 export function TideChart({ data, labels, ...hover }: { data: number[]; labels?: string[] } & ChartHoverProps) {
-  const id = useId();
-  const base = P.t + (H - P.t - P.b) * 0.68;
-  const hs = scale(useShown(data, hover.animate), (H - P.t - P.b) * 0.68);
-  const bw = ((W - P.l - P.r) / data.length) * 0.7;
+  const v = useShown(data, hover.animate);
+  const n = data.length;
+  const ih = H - P.t - P.b;
+  // The gauge takes the top 70%; below the baseline the marks are mirrored, fading out like a reflection in water.
+  const gaugeH = ih * 0.7, base = P.t + gaugeH, depth = ih - gaugeH - 2;
+  const max = Math.max(...v, 1);
+  const step = (W - P.l - P.r) / Math.max(n - 1, 1);
+  const bw = Math.max(2, Math.min(step * 0.5, 12));
+  // Marks sit on a fixed pitch, like the graduations on a gauge, so columns line up across the chart.
+  const PITCH = 5, MARK = 3;
+  const counts = v.map((val) => (val > 0 ? Math.max(1, Math.round(((val / max) * gaugeH) / PITCH)) : 0));
+  const topAt = (i: number) => base - counts[i] * PITCH + (PITCH - MARK);
+  const water = smoothPath(counts.map((_, i) => ({ x: x(i, n), y: topAt(i) - 3 })), P.t, base);
+  const showY = hover.yAxis !== false;
   return (
-    <Frame n={data.length} data={data} yAt={(i) => base - hs[i]} title="Tide chart" labels={labels} {...hover}>
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--accent)" stopOpacity=".3" />
-          <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <line className="tw-grid" x1={P.l} x2={W - P.r} y1={base} y2={base} />
-      {hs.map((h, i) => (
-        <g key={i}>
-          <rect x={x(i, data.length) - bw / 2} y={base - h} width={bw} height={h} rx={Math.min(bw / 2, h / 2)} fill="var(--accent)" />
-          <rect x={x(i, data.length) - bw / 2} y={base + 3} width={bw} height={h * 0.45} rx={Math.min(bw / 2, h * 0.225)} fill={`url(#${id})`} />
-        </g>
-      ))}
-      {labels?.map((l, i) => (
-        <text key={i} x={P.l + (i / Math.max(labels.length - 1, 1)) * (W - P.l - P.r)} y={H - 6} textAnchor={i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"}>{l}</text>
-      ))}
+    <Frame n={n} data={data} yAt={topAt} title="Tide chart" labels={labels} {...hover}>
+      <g>
+        {[0, 0.5, 1].map((f) => {
+          const y = base - f * gaugeH;
+          return (
+            <g key={f}>
+              <line className="tw-grid" x1={P.l} x2={W - P.r} y1={y} y2={y} />
+              {showY && <text x={P.l - 6} y={y + 3} textAnchor="end">{tick(max * f)}</text>}
+            </g>
+          );
+        })}
+        {labels?.map((l, i) => (
+          <text key={i} x={P.l + (i / Math.max(labels.length - 1, 1)) * (W - P.l - P.r)} y={H - 6} textAnchor={i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"}>{l}</text>
+        ))}
+      </g>
+      <g className="tw-tide">
+        {counts.map((c, i) => {
+          const cx = x(i, n) - bw / 2;
+          // Reflection: about 45% as many marks as the column, within the space below the baseline.
+          const r = Math.min(Math.round(c * 0.45), Math.floor(depth / PITCH));
+          return (
+            <g key={i}>
+              <rect className="tw-tide__post" x={cx} y={P.t} width={bw} height={gaugeH} rx={Math.min(2, bw / 2)} />
+              {Array.from({ length: c }, (_, k) => (
+                <rect key={k} className="tw-tide__mark" x={cx} y={base - (k + 1) * PITCH + (PITCH - MARK)} width={bw} height={MARK} rx={1}
+                  opacity={0.3 + (0.7 * (k + 1)) / c} />
+              ))}
+              {Array.from({ length: r }, (_, k) => (
+                <rect key={`r${k}`} className="tw-tide__mark tw-tide__mark--reflect" x={cx} y={base + 2 + k * PITCH} width={bw} height={MARK} rx={1}
+                  opacity={0.26 * (1 - k / Math.max(r, 1))} />
+              ))}
+            </g>
+          );
+        })}
+        <path className="tw-tide__water" d={water} />
+      </g>
     </Frame>
   );
 }

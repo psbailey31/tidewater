@@ -1,6 +1,6 @@
 # TideChart
 
-Dense columns with a faded reflection. Good for runs per hour.
+Drawn like a tide gauge: each column is a stack of level marks with a waterline joining the tops, reflected below the baseline. Good for runs per hour.
 
 ## Example
 

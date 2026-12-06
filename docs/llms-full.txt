@@ -1164,7 +1164,7 @@ export function AvatarExample() {
       </div>
       <div className="row">
         {/* A broken photo URL falls back to the initials. */}
-        <Avatar name="Saoirse Doyle" src="/media/missing-photo.jpg" size="lg" />
+        <Avatar name="Saoirse Doyle" src="media/missing-photo.jpg" size="lg" />
         <Avatar name="Harbour Logistics" shape="square" size="lg" />
         <Avatar name="Fieldnote" shape="square" size="xl" status="online" />
         {(["xs", "sm", "md", "lg", "xl"] as const).map((s) => <Avatar key={s} name="Fionn Murphy" size={s} />)}
@@ -2312,7 +2312,7 @@ export function FeedExample() {
 
 # TideChart
 
-Dense columns with a faded reflection. Good for runs per hour.
+Drawn like a tide gauge: each column is a stack of level marks with a waterline joining the tops, reflected below the baseline. Good for runs per hour.
 
 ## Example
 
@@ -4903,10 +4903,10 @@ import { MediaPlayer } from "@psbailey/tidewater";
 export function MediaPlayerExample() {
   return (
     <div style={{ display: "grid", gap: 16, maxWidth: 640 }}>
-      <MediaPlayer src="/media/tide.mp4" title="Onboarding walkthrough"
-        tracks={[{ src: "/media/tide.en.vtt", label: "English", srclang: "en" }]}
+      <MediaPlayer src="media/tide.mp4" title="Onboarding walkthrough"
+        tracks={[{ src: "media/tide.en.vtt", label: "English", srclang: "en" }]}
         chapters={[{ time: 0, title: "Intro" }, { time: 9.5, title: "Captions" }, { time: 15.5, title: "Chapters" }]} />
-      <MediaPlayer kind="audio" src="/media/tide.mp3" title="Weekly ops call"
+      <MediaPlayer kind="audio" src="media/tide.mp3" title="Weekly ops call"
         chapters={[{ time: 0, title: "Incidents" }, { time: 12, title: "Releases" }]} />
     </div>
   );
@@ -4958,9 +4958,9 @@ export function MediaPlaylistExample() {
   return (
     <div style={{ maxWidth: 640 }}>
       <MediaPlaylist items={[
-        { src: "/media/tide.mp4", title: "1. Connect a source", duration: "0:24", meta: "Workflows" },
-        { src: "/media/tide.mp4?b", title: "2. Map the fields", duration: "0:24", meta: "Workflows" },
-        { src: "/media/tide.mp4?c", title: "3. Schedule a run", duration: "0:24", meta: "Scheduling" },
+        { src: "media/tide.mp4", title: "1. Connect a source", duration: "0:24", meta: "Workflows" },
+        { src: "media/tide.mp4?b", title: "2. Map the fields", duration: "0:24", meta: "Workflows" },
+        { src: "media/tide.mp4?c", title: "3. Schedule a run", duration: "0:24", meta: "Scheduling" },
       ]} />
     </div>
   );
@@ -8672,8 +8672,8 @@ export function MediaTranscriptExample() {
     `<rect x="${i * 160}" width="160" height="90" fill="hsl(${200 + i * 30} 40% 30%)"/><text x="${i * 160 + 80}" y="52" fill="#fff" font-size="22" text-anchor="middle" font-family="sans-serif">${i * 5}s</text>`).join("")}</svg>`)}`, []);
   return (
     <div style={{ display: "grid", gap: 16, maxWidth: 640 }}>
-      <MediaPlayer src="/media/tide.mp4" title="Walkthrough with previews" thumbnails={{ src: sprite, width: 160, height: 90, columns: 5, interval: 5 }} />
-      <MediaPlayer kind="audio" src="/media/tide.mp3" title="Weekly ops call" waveform transcript={cues} />
+      <MediaPlayer src="media/tide.mp4" title="Walkthrough with previews" thumbnails={{ src: sprite, width: 160, height: 90, columns: 5, interval: 5 }} />
+      <MediaPlayer kind="audio" src="media/tide.mp3" title="Weekly ops call" waveform transcript={cues} />
     </div>
   );
 }

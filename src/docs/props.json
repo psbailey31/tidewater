@@ -862,7 +862,7 @@
     ]
   },
   "TideChart": {
-    "description": "\"Tide\" chart: dense columns with a faded reflection below the baseline.",
+    "description": "\"Tide\" chart, drawn like a tide gauge: each column is a stack of level marks that get stronger towards the top,\nstanding in a faint post, with a waterline joining the tops and the marks reflected below the baseline.\nGood for a day of hourly counts.",
     "props": [
       {
         "name": "data",
