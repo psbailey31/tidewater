@@ -7,12 +7,10 @@ Over 200 documented components, charts and maps, light and dark themes, and keyb
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 ![Dependencies: React only](https://img.shields.io/badge/dependencies-React%20only-2f5fd0)
 
-<!-- Screenshots: add .github/assets/dusk.png and .github/assets/sand.png, then uncomment.
 <p align="center">
-  <img src=".github/assets/dusk.png" alt="Tidewater dashboard in the dark theme" width="49%">
+  <img src=".github/assets/dusk.png" alt="Tidewater example dashboard in the dark theme: a runs-per-hour chart, key figures, a workflows table and an approvals list" width="49%">
   <img src=".github/assets/sand.png" alt="The same dashboard in the light theme" width="49%">
 </p>
--->
 
 ## Why Tidewater
 
